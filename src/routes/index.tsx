@@ -6,9 +6,9 @@ import cableAsset from "@/assets/altonex-cable.jpg.asset.json";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Frizbee — Tecnologia que se move com você" },
-      { name: "description", content: "Fones, smartwatches e casa inteligente Frizbee. Design do futuro, desempenho de hoje." },
-      { property: "og:title", content: "Frizbee — Tecnologia que se move com você" },
+      { title: "Nexora — Tecnologia que se move com você" },
+      { name: "description", content: "Fones, smartwatches e casa inteligente Nexora. Design do futuro, desempenho de hoje." },
+      { property: "og:title", content: "Nexora — Tecnologia que se move com você" },
       { property: "og:description", content: "Fones, smartwatches e casa inteligente com design do futuro." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -20,10 +20,10 @@ export const Route = createFileRoute("/")({
 type Product = { name: string; tag: string; price: string; oldPrice?: string; desc: string; img?: string };
 
 const products: Product[] = [
-  { name: "Frizbee Pulse", tag: "Fone ANC", price: "R$ 1.299", desc: "Cancelamento de ruído adaptativo, 40h de bateria e áudio espacial." },
-  { name: "Frizbee Orbit", tag: "Smartwatch", price: "R$ 2.199", desc: "Tela AMOLED, monitor cardíaco 24h, GPS e 14 dias de autonomia." },
-  { name: "Frizbee Halo", tag: "Smart Speaker", price: "R$ 899", desc: "Som 360° que preenche o ambiente e controla sua casa por voz." },
-  { name: "Frizbee Lens", tag: "Câmera 4K", price: "R$ 1.649", desc: "Segurança inteligente com visão noturna e detecção por IA." },
+  { name: "Nexora Pulse", tag: "Fone ANC", price: "R$ 1.299", desc: "Cancelamento de ruído adaptativo, 40h de bateria e áudio espacial." },
+  { name: "Nexora Orbit", tag: "Smartwatch", price: "R$ 2.199", desc: "Tela AMOLED, monitor cardíaco 24h, GPS e 14 dias de autonomia." },
+  { name: "Nexora Halo", tag: "Smart Speaker", price: "R$ 899", desc: "Som 360° que preenche o ambiente e controla sua casa por voz." },
+  { name: "Nexora Lens", tag: "Câmera 4K", price: "R$ 1.649", desc: "Segurança inteligente com visão noturna e detecção por IA." },
   { name: "Altonex 4 em 1", tag: "Cabo 65W", price: "R$ 24,90", oldPrice: "R$ 50,00", desc: "Cabo trançado de 1,8 m com 4 pontas, carga rápida de 65W e transferência de dados estável.", img: cableAsset.url },
 ];
 
@@ -78,7 +78,7 @@ function Index() {
       <header className="fixed inset-x-0 top-4 z-40 mx-auto flex max-w-6xl items-center justify-between gap-3 px-4">
         <a href="#" className="flex items-center gap-2 font-semibold tracking-tight">
           <span className="h-6 w-6 rounded-full bg-linear-to-br from-glow-orange via-glow-pink to-glow-blue" />
-          frizbee
+          nexora
         </a>
         <nav className="hidden rounded-full border border-border bg-background/40 px-6 py-2 text-sm backdrop-blur-md md:flex md:gap-8">
           <a href="#produtos" className="text-muted-foreground transition hover:text-foreground">produtos</a>
@@ -120,7 +120,7 @@ function Index() {
         </Reveal>
         <Reveal delay={0.15}>
           <p className="text-lg leading-relaxed text-muted-foreground">
-            Cada produto Frizbee nasce da mesma ideia: <span className="text-foreground">a tecnologia deve prosperar</span> e deixar só a experiência. Materiais premium, software fluido e integração total.
+            Cada produto Nexora nasce da mesma ideia: <span className="text-foreground">a tecnologia deve prosperar</span> e deixar só a experiência. Materiais premium, software fluido e integração total.
           </p>
         </Reveal>
       </section>
@@ -142,7 +142,7 @@ function Index() {
 
       {/* Benefits */}
       <section id="beneficios" className="relative z-10 mx-auto max-w-6xl px-6 py-32">
-        <Reveal><h2 className="mb-14 text-center text-4xl font-semibold tracking-tight md:text-5xl">Por que Frizbee</h2></Reveal>
+        <Reveal><h2 className="mb-14 text-center text-4xl font-semibold tracking-tight md:text-5xl">Por que Nexora</h2></Reveal>
         <div className="grid gap-6 md:grid-cols-3">
           {benefits.map((b, i) => (
             <Reveal key={b.t} delay={i * 0.12}>
@@ -163,12 +163,12 @@ function Index() {
             <div className="blob -bottom-40 left-1/2 -z-10 h-96 w-96 -translate-x-1/2 opacity-70" />
             <h2 className="text-4xl font-semibold tracking-tight md:text-6xl">O futuro já chegou.</h2>
             <p className="mx-auto mt-4 max-w-md text-muted-foreground">Fale com nosso time e receba 10% de desconto na primeira compra.</p>
-            <a href="mailto:contato@frizbee.com.br" className="mt-8 inline-flex rounded-full bg-primary px-8 py-3 font-medium text-primary-foreground transition hover:scale-105">Falar com a Frizbee</a>
+            <a href="mailto:contato@nexora.com.br" className="mt-8 inline-flex rounded-full bg-primary px-8 py-3 font-medium text-primary-foreground transition hover:scale-105">Falar com a Nexora</a>
           </div>
         </Reveal>
         <footer className="mt-16 flex flex-col items-center justify-between gap-4 text-sm text-muted-foreground md:flex-row">
-          <span>© 2026 Frizbee Tecnologia</span>
-          <span>contato@frizbee.com.br</span>
+          <span>© 2026 Nexora Tecnologia</span>
+          <span>contato@nexora.com.br</span>
         </footer>
       </section>
     </div>
