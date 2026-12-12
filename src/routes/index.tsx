@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion, useScroll, useTransform, useSpring, type MotionValue } from "framer-motion";
 import { useRef, type ReactNode } from "react";
+import cableAsset from "@/assets/altonex-cable.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -16,11 +17,14 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const products = [
+type Product = { name: string; tag: string; price: string; oldPrice?: string; desc: string; img?: string };
+
+const products: Product[] = [
   { name: "Frizbee Pulse", tag: "Fone ANC", price: "R$ 1.299", desc: "Cancelamento de ruído adaptativo, 40h de bateria e áudio espacial." },
   { name: "Frizbee Orbit", tag: "Smartwatch", price: "R$ 2.199", desc: "Tela AMOLED, monitor cardíaco 24h, GPS e 14 dias de autonomia." },
   { name: "Frizbee Halo", tag: "Smart Speaker", price: "R$ 899", desc: "Som 360° que preenche o ambiente e controla sua casa por voz." },
   { name: "Frizbee Lens", tag: "Câmera 4K", price: "R$ 1.649", desc: "Segurança inteligente com visão noturna e detecção por IA." },
+  { name: "Altonex 4 em 1", tag: "Cabo 65W", price: "R$ 24,90", oldPrice: "R$ 50,00", desc: "Cabo trançado de 1,8 m com 4 pontas, carga rápida de 65W e transferência de dados estável.", img: cableAsset.url },
 ];
 
 const benefits = [
@@ -116,7 +120,7 @@ function Index() {
         </Reveal>
         <Reveal delay={0.15}>
           <p className="text-lg leading-relaxed text-muted-foreground">
-            Cada produto Frizbee nasce da mesma ideia: <span className="text-foreground">tecnologia deve desaparecer</span> e deixar só a experiência. Materiais premium, software fluido e integração total.
+            Cada produto Frizbee nasce da mesma ideia: <span className="text-foreground">a tecnologia deve prosperar</span> e deixar só a experiência. Materiais premium, software fluido e integração total.
           </p>
         </Reveal>
       </section>
@@ -125,7 +129,7 @@ function Index() {
       <section id="produtos" className="relative z-10 mx-auto max-w-6xl px-6 py-24">
         <Reveal><h2 className="mb-14 text-4xl font-semibold tracking-tight md:text-6xl">Nossos produtos</h2></Reveal>
         <div className="grid gap-6 md:grid-cols-2">
-          {products.map((pr, i) => <ProductCard key={pr.name} i={i} {...pr} />)}
+          {products.map((pr, i) => <ProductCard key={pr.name} i={i} wide={i === products.length - 1 && products.length % 2 === 1} {...pr} />)}
         </div>
       </section>
 
@@ -180,26 +184,43 @@ function Stat({ value, label }: { value: string; label: string }) {
   );
 }
 
-function ProductCard({ name, tag, price, desc, i }: (typeof products)[number] & { i: number }) {
+function ProductCard({ name, tag, price, oldPrice, desc, img, wide, i }: Product & { i: number; wide?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], [i % 2 ? 120 : 60, i % 2 ? -60 : -20]);
   const rot = useTransform(scrollYProgress, [0, 1], [-40, 40]);
-  return <ProductInner refEl={ref} y={y} rot={rot} name={name} tag={tag} price={price} desc={desc} />;
+  return <ProductInner refEl={ref} y={y} rot={rot} name={name} tag={tag} price={price} oldPrice={oldPrice} desc={desc} img={img} wide={wide} />;
 }
 
-function ProductInner({ refEl, y, rot, name, tag, price, desc }: { refEl: React.RefObject<HTMLDivElement | null>; y: MotionValue<number>; rot: MotionValue<number>; name: string; tag: string; price: string; desc: string }) {
+function ProductInner({ refEl, y, rot, name, tag, price, oldPrice, desc, img, wide }: { refEl: React.RefObject<HTMLDivElement | null>; y: MotionValue<number>; rot: MotionValue<number>; name: string; tag: string; price: string; oldPrice?: string | undefined; desc: string; img?: string | undefined; wide?: boolean | undefined }) {
   return (
-    <motion.div ref={refEl} style={{ y }} className="group relative overflow-hidden rounded-3xl border border-border bg-card/60 p-8 backdrop-blur-sm">
-      <motion.div style={{ rotate: rot }} className="relative mx-auto mb-8 h-48 w-48">
-        <div className="blob inset-0 transition-transform duration-700 group-hover:scale-110" />
+    <motion.div
+      ref={refEl}
+      style={{ y }}
+      className={`group relative flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card/60 p-8 backdrop-blur-sm ${wide ? "md:col-span-2 md:flex-row md:items-center md:gap-14" : ""}`}
+    >
+      <motion.div style={{ rotate: rot }} className={`relative mx-auto mb-8 shrink-0 ${wide ? "md:mb-0 md:h-64 md:w-64" : "h-48 w-48"}`}>
+        {img ? (
+          <img src={img} alt={name} className="h-full w-full rounded-2xl object-cover shadow-lg shadow-black/40 brightness-90 contrast-110 transition-transform duration-700 group-hover:scale-110" />
+        ) : (
+          <div className="blob inset-0 transition-transform duration-700 group-hover:scale-110" />
+        )}
       </motion.div>
-      <span className="text-xs uppercase tracking-widest text-primary">{tag}</span>
-      <div className="mt-2 flex items-end justify-between gap-4">
-        <h3 className="text-2xl font-semibold">{name}</h3>
-        <span className="shrink-0 text-lg">{price}</span>
+      <div className={wide ? "md:flex-1" : ""}>
+        <span className="text-xs uppercase tracking-widest text-primary">{tag}</span>
+        <div className="mt-2 flex items-end justify-between gap-4">
+          <h3 className="text-2xl font-semibold">{name}</h3>
+          <span className="shrink-0 text-lg">
+            {oldPrice && <span className="mr-2 text-sm text-muted-foreground line-through">{oldPrice}</span>}
+            {price}
+          </span>
+        </div>
+        <p className="mt-3 text-sm text-muted-foreground">{desc}</p>
+        <a href="#contato" className="mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground transition hover:scale-[1.03] hover:opacity-90">
+          comprar agora
+          <span aria-hidden>→</span>
+        </a>
       </div>
-      <p className="mt-3 text-sm text-muted-foreground">{desc}</p>
     </motion.div>
   );
 }
