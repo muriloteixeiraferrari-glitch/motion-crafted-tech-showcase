@@ -7,5 +7,6 @@
 - [x] Checkout com Pix: QR Code + copia e cola ao clicar em "comprar agora"
 - [x] Substituir a chave Pix provisória pelo e-mail informado pelo usuário
 - [x] Nome do recebedor e cidade no recibo: Murilo Teixeira Ferrari / Franca-SP
-- [ ] Trocar os dados inventados pelos reais: e-mail de contato, números de clientes, e os outros 4 produtos (nomes, fotos, preços) se não forem reais
+- [x] Comprovantes: enviar para muriloteixeiraferrari@gmail.com
+- [ ] Trocar os dados inventados pelos reais: números de clientes, e os outros 4 produtos (nomes, fotos, preços) se não forem reais
 - [ ] Titulo grande do topo ainda em ingles ("future in your hands") — decidir se vai para portugues

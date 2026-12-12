@@ -107,7 +107,7 @@ describe("Pix BR Code", () => {
     expect(payload).not.toContain("+5511999999999");
     expect(payload).toContain("540524.90");
     expect(payload.slice(-4)).toBe(crc16(payload.slice(0, -4)));
-    expect(PIX_CONFIG.comprovanteEmail).toBe("contato@nexora.com.br");
+    expect(PIX_CONFIG.comprovanteEmail).toBe("muriloteixeiraferrari@gmail.com");
   });
 
   it("prints the user's own name and city on the receipt", () => {

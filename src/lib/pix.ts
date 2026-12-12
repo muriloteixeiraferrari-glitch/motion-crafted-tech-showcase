@@ -15,8 +15,8 @@ export const PIX_CONFIG = {
   key: "muriloteixeiraferrari@gmail.com",
   merchantName: "MURILO TEIXEIRA FERRARI",
   merchantCity: "FRANCA-SP",
-  /** Where the buyer sends the receipt. */
-  comprovanteEmail: "contato@nexora.com.br",
+  /** Where the buyer sends the receipt: the same e-mail the user confirmed. */
+  comprovanteEmail: "muriloteixeiraferrari@gmail.com",
 } as const;
 
 const CRC_POLY = 0x1021;
