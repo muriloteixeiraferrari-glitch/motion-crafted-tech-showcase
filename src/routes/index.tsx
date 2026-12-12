@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { motion, useScroll, useTransform, useSpring, type MotionValue } from "framer-motion";
+import { motion, useScroll, useTransform, useSpring, useReducedMotion, type MotionValue } from "framer-motion";
 import { useRef, useState, type ReactNode } from "react";
-import cableAsset from "@/assets/altonex-cable.jpg.asset.json";
+import cableAsset from "@/assets/cabo-sem-fundo.png.asset.json";
 import { PixCheckout, type CheckoutProduct } from "@/components/PixCheckout";
 
 export const Route = createFileRoute("/")({
@@ -68,6 +68,8 @@ function Index() {
   return (
     <div className="relative min-h-screen overflow-hidden bg-background text-foreground">
       <motion.div style={{ scaleX: p }} className="fixed inset-x-0 top-0 z-50 h-0.5 origin-left bg-linear-to-r from-glow-orange via-glow-pink to-glow-blue" />
+
+      <FloatingCable progress={p} />
 
       {/* Floating blobs */}
       <motion.div aria-hidden style={{ y: blobY, rotate: blobRot, scale: blobScale }} className="pointer-events-none absolute left-1/2 top-[8vh] -z-0 h-[70vw] max-h-[620px] w-[60vw] max-w-[540px] -translate-x-1/2">
@@ -183,6 +185,29 @@ function Index() {
   );
 }
 
+function FloatingCable({ progress }: { progress: MotionValue<number> }) {
+  const reducedMotion = useReducedMotion();
+  const x = useTransform(progress, [0, 0.22, 0.5, 0.75, 1], ["64vw", "2vw", "60vw", "4vw", "62vw"]);
+  const y = useTransform(progress, [0, 0.3, 0.6, 1], ["42vh", "12vh", "55vh", "20vh"]);
+  const rotate = useTransform(progress, [0, 1], [-25, 320]);
+  const opacity = useTransform(progress, [0, 0.2, 0.35, 0.65, 0.8, 1], [0.9, 0.9, 0, 0, 0.85, 0.6]);
+
+  if (reducedMotion) return null;
+
+  return (
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[5] overflow-hidden">
+      <motion.img
+        data-testid="floating-cable"
+        src={cableAsset.url}
+        alt=""
+        fetchPriority="high"
+        style={{ x, y, rotate, opacity }}
+        className="absolute left-0 top-0 w-[clamp(160px,32vw,430px)] object-contain drop-shadow-[0_0_24px_var(--glow-blue)] will-change-transform"
+      />
+    </div>
+  );
+}
+
 function Stat({ value, label }: { value: string; label: string }) {
   return (
     <div>
@@ -207,9 +232,9 @@ function ProductInner({ refEl, y, rot, name, tag, price, oldPrice, desc, img, wi
       style={{ y }}
       className={`group relative flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card/60 p-8 backdrop-blur-sm ${wide ? "md:col-span-2 md:flex-row md:items-center md:gap-14" : ""}`}
     >
-      <motion.div style={{ rotate: rot }} className={`relative mx-auto mb-8 shrink-0 ${wide ? "md:mb-0 md:h-64 md:w-64" : "h-48 w-48"}`}>
+      <motion.div style={{ rotate: rot }} className={`relative mx-auto mb-8 h-48 w-48 shrink-0 ${wide ? "md:mb-0 md:h-64 md:w-64" : ""}`}>
         {img ? (
-          <img src={img} alt={name} className="h-full w-full rounded-2xl object-cover shadow-lg shadow-black/40 brightness-90 contrast-110 transition-transform duration-700 group-hover:scale-110" />
+          <img src={img} alt={name} loading="lazy" className="h-full w-full object-contain drop-shadow-[0_0_18px_var(--glow-blue)] transition-transform duration-700 group-hover:scale-110" />
         ) : (
           <div className="blob inset-0 transition-transform duration-700 group-hover:scale-110" />
         )}

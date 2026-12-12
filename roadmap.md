@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Retirar o fundo da foto do cabo e conferir o recorte transparente
+- [x] Fazer o cabo atravessar a tela durante a rolagem e conferir no computador e celular
+
 - [x] Trocar a frase do manifesto para "a tecnologia deve prosperar"
 - [x] Colocar botão de compra em todos os cartões de produto
 - [x] Adicionar o cabo Altonex 4 em 1 ao site, com a foto enviada

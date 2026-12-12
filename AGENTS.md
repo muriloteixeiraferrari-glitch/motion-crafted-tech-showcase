@@ -30,3 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Landing page animations use framer-motion (scroll-linked useScroll/useTransform); blob visuals are the CSS `blob` utility in src/styles.css — why: no image assets, smooth morphing.
+- The floating cable uses the same transparent asset as its product card, scroll-linked transforms and a pointer-events-none overlay; omit it for reduced motion so decoration never blocks shopping.
