@@ -1,0 +1,75 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  PIX_CONFIG,
+  buildPixPayload,
+  crc16,
+  parseBRL,
+  pixPayloadFor,
+  sanitize,
+} from "@/lib/pix";
+
+describe("Pix BR Code", () => {
+  it("computes the CRC16-CCITT-FALSE check value", () => {
+    expect(crc16("123456789")).toBe("29B1");
+  });
+
+  it("reads the prices the site shows", () => {
+    expect(parseBRL("R$ 24,90")).toBe(24.9);
+    expect(parseBRL("R$ 50,00")).toBe(50);
+    expect(parseBRL("R$ 1.299")).toBe(1299);
+    expect(parseBRL("grátis")).toBe(0);
+  });
+
+  it("strips accents and caps the fields the receipt accepts", () => {
+    expect(sanitize("São Paulo", 15)).toBe("SAO PAULO");
+    expect(sanitize("Nexora Tecnologia", 25)).toBe("NEXORA TECNOLOGIA");
+    expect(sanitize("***", 25, true)).toBe("***");
+    expect(sanitize("***", 25)).toBe("");
+  });
+
+  it("builds a dynamic payload with the cable's promo price", () => {
+    const payload = buildPixPayload({
+      key: "teste@nexora.com.br",
+      merchantName: "NEXORA",
+      merchantCity: "SAO PAULO",
+      amount: 24.9,
+    });
+
+    // payload format "01", point of initiation "12" (dynamic)
+    expect(payload.startsWith("000201010212")).toBe(true);
+    // merchant account info: GUI + key, sized 40 chars
+    expect(payload).toContain("26410014br.gov.bcb.pix0119teste@nexora.com.br");
+    expect(payload).toContain("5303986"); // currency BRL
+    expect(payload).toContain("540524.90"); // amount, 5 chars
+    expect(payload).toContain("5802BR");
+    expect(payload).toContain("5906NEXORA");
+    expect(payload).toContain("6009SAO PAULO");
+    expect(payload).toContain("62070503***");
+  });
+
+  it("closes the payload with a checksum over everything before it", () => {
+    const payload = pixPayloadFor("R$ 24,90", "NEXORA-ALTONEX4EM1");
+    expect(payload.slice(-8, -4)).toBe("6304");
+    expect(payload.slice(-4)).toBe(crc16(payload.slice(0, -4)));
+    expect(payload).toContain("540524.90");
+    expect(payload).toContain("NEXORA-ALTONEX4EM1");
+    expect(payload).toContain(PIX_CONFIG.key);
+  });
+
+  it("leaves the amount out of a static payload", () => {
+    const payload = buildPixPayload({
+      key: "teste@nexora.com.br",
+      merchantName: "NEXORA",
+      merchantCity: "SAO PAULO",
+    });
+    expect(payload.startsWith("000201010211")).toBe(true);
+    expect(payload).not.toContain("5405");
+  });
+
+  it("refuses a payload without a key", () => {
+    expect(() =>
+      buildPixPayload({ key: "  ", merchantName: "NEXORA", merchantCity: "SAO PAULO" }),
+    ).toThrow();
+  });
+});

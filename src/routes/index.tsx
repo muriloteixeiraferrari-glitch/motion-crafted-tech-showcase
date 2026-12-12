@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion, useScroll, useTransform, useSpring, type MotionValue } from "framer-motion";
-import { useRef, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import cableAsset from "@/assets/altonex-cable.jpg.asset.json";
+import { PixCheckout, type CheckoutProduct } from "@/components/PixCheckout";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -48,6 +49,7 @@ function Reveal({ children, delay = 0, className }: { children: ReactNode; delay
 }
 
 function Index() {
+  const [checkout, setCheckout] = useState<CheckoutProduct | null>(null);
   const { scrollYProgress } = useScroll();
   const p = useSpring(scrollYProgress, { stiffness: 80, damping: 20 });
   const heroRef = useRef<HTMLElement>(null);
@@ -129,7 +131,7 @@ function Index() {
       <section id="produtos" className="relative z-10 mx-auto max-w-6xl px-6 py-24">
         <Reveal><h2 className="mb-14 text-4xl font-semibold tracking-tight md:text-6xl">Nossos produtos</h2></Reveal>
         <div className="grid gap-6 md:grid-cols-2">
-          {products.map((pr, i) => <ProductCard key={pr.name} i={i} wide={i === products.length - 1 && products.length % 2 === 1} {...pr} />)}
+          {products.map((pr, i) => <ProductCard key={pr.name} i={i} onBuy={() => setCheckout(pr)} wide={i === products.length - 1 && products.length % 2 === 1} {...pr} />)}
         </div>
       </section>
 
@@ -168,9 +170,15 @@ function Index() {
         </Reveal>
         <footer className="mt-16 flex flex-col items-center justify-between gap-4 text-sm text-muted-foreground md:flex-row">
           <span>© 2026 Nexora Tecnologia</span>
+          <span className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-1.5 text-xs">
+            <span aria-hidden className="text-primary">◆</span>
+            pagamento via Pix — QR Code e copia e cola
+          </span>
           <span>contato@nexora.com.br</span>
         </footer>
       </section>
+
+      <PixCheckout product={checkout} onOpenChange={(o) => { if (!o) setCheckout(null); }} />
     </div>
   );
 }
@@ -184,15 +192,15 @@ function Stat({ value, label }: { value: string; label: string }) {
   );
 }
 
-function ProductCard({ name, tag, price, oldPrice, desc, img, wide, i }: Product & { i: number; wide?: boolean }) {
+function ProductCard({ name, tag, price, oldPrice, desc, img, wide, i, onBuy }: Product & { i: number; wide?: boolean; onBuy: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], [i % 2 ? 120 : 60, i % 2 ? -60 : -20]);
   const rot = useTransform(scrollYProgress, [0, 1], [-40, 40]);
-  return <ProductInner refEl={ref} y={y} rot={rot} name={name} tag={tag} price={price} oldPrice={oldPrice} desc={desc} img={img} wide={wide} />;
+  return <ProductInner refEl={ref} y={y} rot={rot} name={name} tag={tag} price={price} oldPrice={oldPrice} desc={desc} img={img} wide={wide} onBuy={onBuy} />;
 }
 
-function ProductInner({ refEl, y, rot, name, tag, price, oldPrice, desc, img, wide }: { refEl: React.RefObject<HTMLDivElement | null>; y: MotionValue<number>; rot: MotionValue<number>; name: string; tag: string; price: string; oldPrice?: string | undefined; desc: string; img?: string | undefined; wide?: boolean | undefined }) {
+function ProductInner({ refEl, y, rot, name, tag, price, oldPrice, desc, img, wide, onBuy }: { refEl: React.RefObject<HTMLDivElement | null>; y: MotionValue<number>; rot: MotionValue<number>; name: string; tag: string; price: string; oldPrice?: string | undefined; desc: string; img?: string | undefined; wide?: boolean | undefined; onBuy: () => void }) {
   return (
     <motion.div
       ref={refEl}
@@ -216,10 +224,10 @@ function ProductInner({ refEl, y, rot, name, tag, price, oldPrice, desc, img, wi
           </span>
         </div>
         <p className="mt-3 text-sm text-muted-foreground">{desc}</p>
-        <a href="#contato" className="mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground transition hover:scale-[1.03] hover:opacity-90">
+        <button type="button" onClick={onBuy} className="mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground transition hover:scale-[1.03] hover:opacity-90">
           comprar agora
           <span aria-hidden>→</span>
-        </a>
+        </button>
       </div>
     </motion.div>
   );
