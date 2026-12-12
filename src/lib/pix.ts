@@ -9,12 +9,12 @@
  * Payment Systems, Merchant-Presented Mode.
  */
 
-/** User-provided payment key; merchant name and city still need confirmation. */
+/** Payment key, merchant name and city confirmed by the user. */
 export const PIX_CONFIG = {
-  /** The user supplied an e-mail key instead of a phone number. */
+  /** E-mail key supplied by the user. */
   key: "muriloteixeiraferrari@gmail.com",
-  merchantName: "NEXORA",
-  merchantCity: "SAO PAULO",
+  merchantName: "MURILO TEIXEIRA FERRARI",
+  merchantCity: "FRANCA-SP",
   /** Where the buyer sends the receipt. */
   comprovanteEmail: "contato@nexora.com.br",
 } as const;

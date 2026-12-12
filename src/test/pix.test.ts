@@ -109,4 +109,15 @@ describe("Pix BR Code", () => {
     expect(payload.slice(-4)).toBe(crc16(payload.slice(0, -4)));
     expect(PIX_CONFIG.comprovanteEmail).toBe("contato@nexora.com.br");
   });
+
+  it("prints the user's own name and city on the receipt", () => {
+    expect(PIX_CONFIG.merchantName).toBe("MURILO TEIXEIRA FERRARI");
+    expect(PIX_CONFIG.merchantCity).toBe("FRANCA-SP");
+
+    const payload = pixPayloadFor("R$ 24,90", "NEXORA-ALTONEX4EM1");
+    // Field 59 (merchant name, 23 chars) and field 60 (city, 9 chars).
+    expect(payload).toContain("5923MURILO TEIXEIRA FERRARI");
+    expect(payload).toContain("6009FRANCA-SP");
+    expect(payload).not.toContain("SAO PAULO");
+  });
 });
