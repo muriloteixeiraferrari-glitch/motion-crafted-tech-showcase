@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { motion, useScroll, useTransform, useSpring, useReducedMotion, type MotionValue } from "framer-motion";
+import { motion, useScroll, useTransform, useSpring, type MotionValue } from "framer-motion";
 import { useRef, useState, type ReactNode } from "react";
-import cableAsset from "@/assets/cabo-sem-fundo.png.asset.json";
+import cableAsset from "@/assets/cabo-horizontal.png.asset.json";
 import { PixCheckout, type CheckoutProduct } from "@/components/PixCheckout";
+import { CableAd } from "@/components/CableAd";
+import { cableProduct } from "@/lib/cable";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -25,7 +27,6 @@ const products: Product[] = [
   { name: "Nexora Orbit", tag: "Smartwatch", price: "R$ 2.199", desc: "Tela AMOLED, monitor cardíaco 24h, GPS e 14 dias de autonomia." },
   { name: "Nexora Halo", tag: "Smart Speaker", price: "R$ 899", desc: "Som 360° que preenche o ambiente e controla sua casa por voz." },
   { name: "Nexora Lens", tag: "Câmera 4K", price: "R$ 1.649", desc: "Segurança inteligente com visão noturna e detecção por IA." },
-  { name: "Altomex 4 em 1", tag: "Cabo 65W", price: "R$ 24,90", oldPrice: "R$ 50,00", desc: "Cabo trançado de 1,8 m com 4 pontas, carga rápida de 65W e transferência de dados estável.", img: cableAsset.url },
 ];
 
 const benefits = [
@@ -68,8 +69,6 @@ function Index() {
   return (
     <div className="relative min-h-screen overflow-hidden bg-background text-foreground">
       <motion.div style={{ scaleX: p }} className="fixed inset-x-0 top-0 z-50 h-0.5 origin-left bg-linear-to-r from-glow-orange via-glow-pink to-glow-blue" />
-
-      <FloatingCable progress={p} />
 
       {/* Floating blobs */}
       <motion.div aria-hidden style={{ y: blobY, rotate: blobRot, scale: blobScale }} className="pointer-events-none absolute left-1/2 top-[8vh] -z-0 h-[70vw] max-h-[620px] w-[60vw] max-w-[540px] -translate-x-1/2">
@@ -134,6 +133,7 @@ function Index() {
         <Reveal><h2 className="mb-14 text-4xl font-semibold tracking-tight md:text-6xl">Nossos produtos</h2></Reveal>
         <div className="grid gap-6 md:grid-cols-2">
           {products.map((pr, i) => <ProductCard key={pr.name} i={i} onBuy={() => setCheckout(pr)} wide={i === products.length - 1 && products.length % 2 === 1} {...pr} />)}
+          <CableAd image={cableAsset.url} onBuy={() => setCheckout(cableProduct)} />
         </div>
       </section>
 
@@ -181,29 +181,6 @@ function Index() {
       </section>
 
       <PixCheckout product={checkout} onOpenChange={(o) => { if (!o) setCheckout(null); }} />
-    </div>
-  );
-}
-
-function FloatingCable({ progress }: { progress: MotionValue<number> }) {
-  const reducedMotion = useReducedMotion();
-  const x = useTransform(progress, [0, 0.22, 0.5, 0.75, 1], ["64vw", "2vw", "60vw", "4vw", "62vw"]);
-  const y = useTransform(progress, [0, 0.3, 0.6, 1], ["42vh", "12vh", "55vh", "20vh"]);
-  const rotate = useTransform(progress, [0, 1], [-25, 320]);
-  const opacity = useTransform(progress, [0, 0.2, 0.35, 0.65, 0.8, 1], [0.9, 0.9, 0, 0, 0.85, 0.6]);
-
-  if (reducedMotion) return null;
-
-  return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[5] overflow-hidden">
-      <motion.img
-        data-testid="floating-cable"
-        src={cableAsset.url}
-        alt=""
-        fetchPriority="high"
-        style={{ x, y, rotate, opacity }}
-        className="absolute left-0 top-0 w-[clamp(160px,32vw,430px)] object-contain drop-shadow-[0_0_24px_var(--glow-blue)] will-change-transform"
-      />
     </div>
   );
 }
