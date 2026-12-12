@@ -80,13 +80,13 @@ function Index() {
       <header className="fixed inset-x-0 top-4 z-40 mx-auto flex max-w-6xl items-center justify-between gap-3 px-4">
         <a href="#" className="flex items-center gap-2 font-semibold tracking-tight">
           <span className="h-6 w-6 rounded-full bg-linear-to-br from-glow-orange via-glow-pink to-glow-blue" />
-          nexora
+          Nexora
         </a>
         <nav className="hidden rounded-full border border-border bg-background/40 px-6 py-2 text-sm backdrop-blur-md md:flex md:gap-8">
-          <a href="#produtos" className="text-muted-foreground transition hover:text-foreground">produtos</a>
-          <a href="#marcas" className="text-muted-foreground transition hover:text-foreground">parceiros</a>
-          <a href="#beneficios" className="text-muted-foreground transition hover:text-foreground">benefícios</a>
-          <a href="#contato" className="text-muted-foreground transition hover:text-foreground">contato</a>
+          <a href="#produtos" className="text-muted-foreground transition hover:text-foreground">Produtos</a>
+          <a href="#marcas" className="text-muted-foreground transition hover:text-foreground">Parceiros</a>
+          <a href="#beneficios" className="text-muted-foreground transition hover:text-foreground">Benefícios</a>
+          <a href="#contato" className="text-muted-foreground transition hover:text-foreground">Contato</a>
         </nav>
         <a href="#produtos" className="rounded-full bg-foreground px-5 py-2 text-sm font-medium text-background transition hover:opacity-90">comprar</a>
       </header>
@@ -174,7 +174,7 @@ function Index() {
             <span aria-hidden className="text-primary">◆</span>
             pagamento via Pix — QR Code e copia e cola
           </span>
-          <span>contato@nexora.com.br</span>
+          <span>muriloteixeiraferrari@gmail.com</span>
         </footer>
       </section>
 
