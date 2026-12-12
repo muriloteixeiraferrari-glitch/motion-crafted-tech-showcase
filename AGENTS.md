@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Landing page animations use framer-motion (scroll-linked useScroll/useTransform); blob visuals are the CSS `blob` utility in src/styles.css — why: no image assets, smooth morphing.

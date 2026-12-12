@@ -1,23 +1,205 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { motion, useScroll, useTransform, useSpring, type MotionValue } from "framer-motion";
+import { useRef, type ReactNode } from "react";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Nexora — Tecnologia que se move com você" },
+      { name: "description", content: "Fones, smartwatches e casa inteligente Nexora. Design do futuro, desempenho de hoje." },
+      { property: "og:title", content: "Nexora — Tecnologia que se move com você" },
+      { property: "og:description", content: "Fones, smartwatches e casa inteligente com design do futuro." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+const products = [
+  { name: "Nexora Pulse", tag: "Fone ANC", price: "R$ 1.299", desc: "Cancelamento de ruído adaptativo, 40h de bateria e áudio espacial." },
+  { name: "Nexora Orbit", tag: "Smartwatch", price: "R$ 2.199", desc: "Tela AMOLED, monitor cardíaco 24h, GPS e 14 dias de autonomia." },
+  { name: "Nexora Halo", tag: "Smart Speaker", price: "R$ 899", desc: "Som 360° que preenche o ambiente e controla sua casa por voz." },
+  { name: "Nexora Lens", tag: "Câmera 4K", price: "R$ 1.649", desc: "Segurança inteligente com visão noturna e detecção por IA." },
+];
+
+const benefits = [
+  { t: "Garantia de 2 anos", d: "Cobertura total e troca rápida, sem burocracia." },
+  { t: "Frete grátis Brasil", d: "Entrega expressa para todas as capitais em até 3 dias." },
+  { t: "Ecossistema conectado", d: "Todos os produtos conversam entre si em um único app." },
+];
+
+function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y: 60, filter: "blur(8px)" }}
+      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] }}
     >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+      {children}
+    </motion.div>
+  );
+}
+
+function Index() {
+  const { scrollYProgress } = useScroll();
+  const p = useSpring(scrollYProgress, { stiffness: 80, damping: 20 });
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress: hero } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
+
+  const w1 = useTransform(hero, [0, 1], [0, -300]);
+  const w2 = useTransform(hero, [0, 1], [0, 260]);
+  const w3 = useTransform(hero, [0, 1], [0, -120]);
+  const heroFade = useTransform(hero, [0, 0.8], [1, 0]);
+  const blobY = useTransform(p, [0, 1], [0, 1400]);
+  const blobRot = useTransform(p, [0, 1], [0, 220]);
+  const blobScale = useTransform(p, [0, 0.3, 0.6, 1], [1, 1.35, 0.8, 1.2]);
+  const blob2Y = useTransform(p, [0, 1], [0, -600]);
+  const blob2X = useTransform(p, [0, 1], [0, -300]);
+
+  return (
+    <div className="relative min-h-screen overflow-hidden bg-background text-foreground">
+      <motion.div style={{ scaleX: p }} className="fixed inset-x-0 top-0 z-50 h-0.5 origin-left bg-linear-to-r from-glow-orange via-glow-pink to-glow-blue" />
+
+      {/* Floating blobs */}
+      <motion.div aria-hidden style={{ y: blobY, rotate: blobRot, scale: blobScale }} className="pointer-events-none absolute left-1/2 top-[8vh] -z-0 h-[70vw] max-h-[620px] w-[60vw] max-w-[540px] -translate-x-1/2">
+        <div className="blob inset-0" />
+      </motion.div>
+      <motion.div aria-hidden style={{ y: blob2Y, x: blob2X }} className="pointer-events-none absolute -right-24 top-[50vh] h-72 w-64 opacity-80">
+        <div className="blob inset-0 [animation-duration:9s]" />
+      </motion.div>
+
+      <header className="fixed inset-x-0 top-4 z-40 mx-auto flex max-w-6xl items-center justify-between gap-3 px-4">
+        <a href="#" className="flex items-center gap-2 font-semibold tracking-tight">
+          <span className="h-6 w-6 rounded-full bg-linear-to-br from-glow-orange via-glow-pink to-glow-blue" />
+          nexora
+        </a>
+        <nav className="hidden rounded-full border border-border bg-background/40 px-6 py-2 text-sm backdrop-blur-md md:flex md:gap-8">
+          <a href="#produtos" className="text-muted-foreground transition hover:text-foreground">produtos</a>
+          <a href="#marcas" className="text-muted-foreground transition hover:text-foreground">parceiros</a>
+          <a href="#beneficios" className="text-muted-foreground transition hover:text-foreground">benefícios</a>
+          <a href="#contato" className="text-muted-foreground transition hover:text-foreground">contato</a>
+        </nav>
+        <a href="#produtos" className="rounded-full bg-foreground px-5 py-2 text-sm font-medium text-background transition hover:opacity-90">comprar</a>
+      </header>
+
+      {/* Hero */}
+      <section ref={heroRef} className="relative z-10 mx-auto flex min-h-[110vh] max-w-6xl flex-col justify-center px-6 pt-28">
+        <motion.div style={{ opacity: heroFade }} className="relative">
+          <motion.h1 style={{ x: w1 }} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1 }} className="text-[22vw] font-semibold leading-[0.85] tracking-tighter md:text-[10rem]">
+            future
+          </motion.h1>
+          <motion.h1 style={{ x: w2 }} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.15 }} className="text-right text-[22vw] font-semibold leading-[0.85] tracking-tighter md:text-[10rem]">
+            in your
+          </motion.h1>
+          <motion.h1 style={{ x: w3 }} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.3 }} className="pl-[12vw] text-[22vw] font-semibold leading-[0.85] tracking-tighter md:text-[10rem]">
+            hands
+          </motion.h1>
+
+          <div className="mt-12 grid gap-8 md:grid-cols-3">
+            <p className="max-w-xs text-sm text-muted-foreground">Tecnologia pensada para acompanhar seu ritmo — som, saúde e casa conectados em um só lugar.</p>
+            <Stat value="+120k" label="clientes satisfeitos" />
+            <Stat value="+4.9★" label="avaliação média" />
+          </div>
+        </motion.div>
+      </section>
+
+      {/* Manifesto */}
+      <section className="relative z-10 mx-auto grid min-h-[70vh] max-w-6xl items-center gap-10 px-6 md:grid-cols-2">
+        <Reveal>
+          <div className="inline-flex items-center gap-3 rounded-full border border-border bg-background/50 p-1 pl-5 text-sm backdrop-blur">
+            conheça a linha 2027
+            <a href="#produtos" className="rounded-full bg-primary px-4 py-1.5 text-primary-foreground">ver agora</a>
+          </div>
+        </Reveal>
+        <Reveal delay={0.15}>
+          <p className="text-lg leading-relaxed text-muted-foreground">
+            Cada produto Nexora nasce da mesma ideia: <span className="text-foreground">tecnologia deve desaparecer</span> e deixar só a experiência. Materiais premium, software fluido e integração total.
+          </p>
+        </Reveal>
+      </section>
+
+      {/* Products */}
+      <section id="produtos" className="relative z-10 mx-auto max-w-6xl px-6 py-24">
+        <Reveal><h2 className="mb-14 text-4xl font-semibold tracking-tight md:text-6xl">Nossos produtos</h2></Reveal>
+        <div className="grid gap-6 md:grid-cols-2">
+          {products.map((pr, i) => <ProductCard key={pr.name} i={i} {...pr} />)}
+        </div>
+      </section>
+
+      {/* Brands */}
+      <section id="marcas" className="relative z-10 border-y border-border py-10">
+        <div className="flex w-max animate-marquee gap-16 text-3xl font-semibold text-muted-foreground">
+          {[...Array(2)].flatMap((_, k) => ["Qualcomm", "Dolby Atmos", "Bluetooth 5.4", "Matter", "Alexa", "Google Home", "Wi‑Fi 7"].map((b) => <span key={b + k}>{b}</span>))}
+        </div>
+      </section>
+
+      {/* Benefits */}
+      <section id="beneficios" className="relative z-10 mx-auto max-w-6xl px-6 py-32">
+        <Reveal><h2 className="mb-14 text-center text-4xl font-semibold tracking-tight md:text-5xl">Por que Nexora</h2></Reveal>
+        <div className="grid gap-6 md:grid-cols-3">
+          {benefits.map((b, i) => (
+            <Reveal key={b.t} delay={i * 0.12}>
+              <div className="h-full rounded-3xl border border-border bg-linear-to-b from-card to-background p-8">
+                <span className="mb-10 block h-10 w-10 rounded-full bg-linear-to-br from-glow-orange to-glow-blue opacity-80" />
+                <h3 className="text-xl font-semibold">{b.t}</h3>
+                <p className="mt-3 text-sm text-muted-foreground">{b.d}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section id="contato" className="relative z-10 mx-auto max-w-6xl px-6 pb-24">
+        <Reveal>
+          <div className="relative overflow-hidden rounded-[2.5rem] border border-border p-10 text-center md:p-20">
+            <div className="blob -bottom-40 left-1/2 -z-10 h-96 w-96 -translate-x-1/2 opacity-70" />
+            <h2 className="text-4xl font-semibold tracking-tight md:text-6xl">O futuro já chegou.</h2>
+            <p className="mx-auto mt-4 max-w-md text-muted-foreground">Fale com nosso time e receba 10% de desconto na primeira compra.</p>
+            <a href="mailto:contato@nexora.com.br" className="mt-8 inline-flex rounded-full bg-primary px-8 py-3 font-medium text-primary-foreground transition hover:scale-105">Falar com a Nexora</a>
+          </div>
+        </Reveal>
+        <footer className="mt-16 flex flex-col items-center justify-between gap-4 text-sm text-muted-foreground md:flex-row">
+          <span>© 2026 Nexora Tecnologia</span>
+          <span>contato@nexora.com.br</span>
+        </footer>
+      </section>
     </div>
+  );
+}
+
+function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <div>
+      <div className="text-4xl font-light">{value}</div>
+      <div className="text-xs text-muted-foreground">{label}</div>
+    </div>
+  );
+}
+
+function ProductCard({ name, tag, price, desc, i }: (typeof products)[number] & { i: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], [i % 2 ? 120 : 60, i % 2 ? -60 : -20]);
+  const rot = useTransform(scrollYProgress, [0, 1], [-40, 40]);
+  return <ProductInner refEl={ref} y={y} rot={rot} name={name} tag={tag} price={price} desc={desc} />;
+}
+
+function ProductInner({ refEl, y, rot, name, tag, price, desc }: { refEl: React.RefObject<HTMLDivElement | null>; y: MotionValue<number>; rot: MotionValue<number>; name: string; tag: string; price: string; desc: string }) {
+  return (
+    <motion.div ref={refEl} style={{ y }} className="group relative overflow-hidden rounded-3xl border border-border bg-card/60 p-8 backdrop-blur-sm">
+      <motion.div style={{ rotate: rot }} className="relative mx-auto mb-8 h-48 w-48">
+        <div className="blob inset-0 transition-transform duration-700 group-hover:scale-110" />
+      </motion.div>
+      <span className="text-xs uppercase tracking-widest text-primary">{tag}</span>
+      <div className="mt-2 flex items-end justify-between gap-4">
+        <h3 className="text-2xl font-semibold">{name}</h3>
+        <span className="shrink-0 text-lg">{price}</span>
+      </div>
+      <p className="mt-3 text-sm text-muted-foreground">{desc}</p>
+    </motion.div>
   );
 }
