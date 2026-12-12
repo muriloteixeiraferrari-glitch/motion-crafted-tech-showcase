@@ -173,8 +173,8 @@ export function PixCheckout({
 
         <p className="text-center text-xs text-muted-foreground">
           Pagou? Envie o comprovante para{" "}
-          <a href={`mailto:${PIX_CONFIG.key}`} className="text-foreground underline">
-            {PIX_CONFIG.key}
+          <a href={`mailto:${PIX_CONFIG.comprovanteEmail}`} className="text-foreground underline">
+            {PIX_CONFIG.comprovanteEmail}
           </a>{" "}
           e a gente confirma a entrega.
         </p>

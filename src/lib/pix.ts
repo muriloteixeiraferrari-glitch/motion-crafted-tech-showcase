@@ -11,9 +11,12 @@
 
 /** Where the money lands and how the receipt is labelled. Swap for real data. */
 export const PIX_CONFIG = {
-  key: "contato@nexora.com.br",
+  /** Placeholder — the user's real number has not been given yet. */
+  key: phonePixKey("11 99999-9999"),
   merchantName: "NEXORA",
   merchantCity: "SAO PAULO",
+  /** Where the buyer sends the receipt. */
+  comprovanteEmail: "contato@nexora.com.br",
 } as const;
 
 const CRC_POLY = 0x1021;
@@ -28,6 +31,33 @@ export function crc16(payload: string): string {
     }
   }
   return crc.toString(16).toUpperCase().padStart(4, "0");
+}
+
+/**
+ * Formats a Brazilian phone the way Bacen expects a phone Pix key:
+ * "+55DDNUMERO". Accepts "11 99999-9999", "(11) 99999-9999", "11999999999"
+ * or "+5511999999999".
+ */
+export function phonePixKey(raw: string): string {
+  let digits = raw.replace(/\D/g, "");
+  // Drop a country code the caller already typed, but never a DDD that is 55.
+  if (digits.startsWith("55") && digits.length > 11) digits = digits.slice(2);
+  if (digits.length < 10) throw new Error("Telefone Pix incompleto");
+  return `+55${digits}`;
+}
+
+/**
+ * Phones must reach the bank as "+55DDNUMERO". E-mails, CPF/CNPJ and random
+ * keys pass through untouched: only a leading "+" or separators without dots
+ * count as a phone, so an 11-digit CPF is never mangled.
+ */
+export function normalizePixKey(key: string): string {
+  const raw = key.trim();
+  if (!raw) throw new Error("A chave Pix é obrigatória");
+  const looksLikePhone =
+    raw.startsWith("+") ||
+    (!raw.includes(".") && !raw.includes("@") && /[()\s]/.test(raw));
+  return looksLikePhone ? phonePixKey(raw) : raw;
 }
 
 /** Tag-Length-Value: a 2-char ID, the 2-digit value length, then the value. */
@@ -85,8 +115,7 @@ export function buildPixPayload({
   description,
   txid,
 }: PixParams): string {
-  const cleanKey = key.trim();
-  if (!cleanKey) throw new Error("A chave Pix é obrigatória");
+  const cleanKey = normalizePixKey(key);
 
   const merchantAccount = tlv(
     "26",

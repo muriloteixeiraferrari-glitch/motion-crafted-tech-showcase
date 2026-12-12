@@ -4,7 +4,9 @@ import {
   PIX_CONFIG,
   buildPixPayload,
   crc16,
+  normalizePixKey,
   parseBRL,
+  phonePixKey,
   pixPayloadFor,
   sanitize,
 } from "@/lib/pix";
@@ -71,5 +73,35 @@ describe("Pix BR Code", () => {
     expect(() =>
       buildPixPayload({ key: "  ", merchantName: "NEXORA", merchantCity: "SAO PAULO" }),
     ).toThrow();
+  });
+
+  it("formats a phone key the way Bacen expects", () => {
+    expect(phonePixKey("11 99999-9999")).toBe("+5511999999999");
+    expect(phonePixKey("(11) 99999-9999")).toBe("+5511999999999");
+    expect(phonePixKey("11999999999")).toBe("+5511999999999");
+    expect(phonePixKey("+5511999999999")).toBe("+5511999999999");
+    // DDD 55 (RS) must survive: it is both a DDD and the country code.
+    expect(phonePixKey("55 55 99999-9999")).toBe("+5555999999999");
+    expect(() => phonePixKey("11 9999")).toThrow();
+  });
+
+  it("normalizes only phones and leaves other key types alone", () => {
+    expect(normalizePixKey("teste@nexora.com.br")).toBe("teste@nexora.com.br");
+    expect(normalizePixKey("123.456.789-09")).toBe("123.456.789-09");
+    expect(normalizePixKey("12345678901234")).toBe("12345678901234");
+    expect(normalizePixKey("(11) 99999-9999")).toBe("+5511999999999");
+
+    const payload = buildPixPayload({
+      key: "(11) 99999-9999",
+      merchantName: "NEXORA",
+      merchantCity: "SAO PAULO",
+      amount: 24.9,
+    });
+    expect(payload).toContain("0114+5511999999999");
+  });
+
+  it("ships the store config with a phone key in the official shape", () => {
+    expect(PIX_CONFIG.key).toBe("+5511999999999");
+    expect(PIX_CONFIG.comprovanteEmail).toBe("contato@nexora.com.br");
   });
 });
