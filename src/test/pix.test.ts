@@ -100,8 +100,13 @@ describe("Pix BR Code", () => {
     expect(payload).toContain("0114+5511999999999");
   });
 
-  it("ships the store config with a phone key in the official shape", () => {
-    expect(PIX_CONFIG.key).toBe("+5511999999999");
+  it("uses the user's e-mail key unchanged in the store payment payload", () => {
+    expect(PIX_CONFIG.key).toBe("muriloteixeiraferrari@gmail.com");
+    const payload = pixPayloadFor("R$ 24,90", "NEXORA-ALTONEX4EM1");
+    expect(payload).toContain("0131muriloteixeiraferrari@gmail.com");
+    expect(payload).not.toContain("+5511999999999");
+    expect(payload).toContain("540524.90");
+    expect(payload.slice(-4)).toBe(crc16(payload.slice(0, -4)));
     expect(PIX_CONFIG.comprovanteEmail).toBe("contato@nexora.com.br");
   });
 });

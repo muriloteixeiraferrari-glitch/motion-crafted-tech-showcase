@@ -9,10 +9,10 @@
  * Payment Systems, Merchant-Presented Mode.
  */
 
-/** Where the money lands and how the receipt is labelled. Swap for real data. */
+/** User-provided payment key; merchant name and city still need confirmation. */
 export const PIX_CONFIG = {
-  /** Placeholder — the user's real number has not been given yet. */
-  key: phonePixKey("11 99999-9999"),
+  /** The user supplied an e-mail key instead of a phone number. */
+  key: "muriloteixeiraferrari@gmail.com",
   merchantName: "NEXORA",
   merchantCity: "SAO PAULO",
   /** Where the buyer sends the receipt. */
