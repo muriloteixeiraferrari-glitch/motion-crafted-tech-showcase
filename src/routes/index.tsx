@@ -25,7 +25,7 @@ const products: Product[] = [
   { name: "Nexora Orbit", tag: "Smartwatch", price: "R$ 2.199", desc: "Tela AMOLED, monitor cardíaco 24h, GPS e 14 dias de autonomia." },
   { name: "Nexora Halo", tag: "Smart Speaker", price: "R$ 899", desc: "Som 360° que preenche o ambiente e controla sua casa por voz." },
   { name: "Nexora Lens", tag: "Câmera 4K", price: "R$ 1.649", desc: "Segurança inteligente com visão noturna e detecção por IA." },
-  { name: "Altonex 4 em 1", tag: "Cabo 65W", price: "R$ 24,90", oldPrice: "R$ 50,00", desc: "Cabo trançado de 1,8 m com 4 pontas, carga rápida de 65W e transferência de dados estável.", img: cableAsset.url },
+  { name: "Altomex 4 em 1", tag: "Cabo 65W", price: "R$ 24,90", oldPrice: "R$ 50,00", desc: "Cabo trançado de 1,8 m com 4 pontas, carga rápida de 65W e transferência de dados estável.", img: cableAsset.url },
 ];
 
 const benefits = [
