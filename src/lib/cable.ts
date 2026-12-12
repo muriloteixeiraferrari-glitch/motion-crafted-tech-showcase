@@ -5,6 +5,6 @@ export const cableProduct = {
   tag: "Cabo 65W",
   price: "R$ 24,90",
   oldPrice: "R$ 50,00",
-  desc: "Cabo trançado de 1,8 m com 4 pontas, carga rápida de até 65W e transferência de dados.",
+  desc: "Cabo trançado de 1,8 m com Lightning em uma ponta e USB-A na outra, carga rápida de até 65W e transferência de dados.",
   img: cablePhoto.url,
 };

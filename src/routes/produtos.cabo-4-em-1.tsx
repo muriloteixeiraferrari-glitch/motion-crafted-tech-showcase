@@ -6,9 +6,9 @@ import { cableProduct } from "@/lib/cable";
 export const Route = createFileRoute("/produtos/cabo-4-em-1")({
   head: () => ({ meta: [
     { title: "Altomex 4 em 1 — Cabo 65W | Nexora" },
-    { name: "description", content: "Conheça o cabo 4 em 1 de 1,8 m, trançado, com potência de até 65W. R$ 24,90 na promoção. Pagamento por Pix." },
+    { name: "description", content: "Cabo 4 em 1 de 1,8 m com Lightning e USB-A, potência de até 65W e R$ 24,90 na promoção. Pagamento por Pix." },
     { property: "og:title", content: "Altomex 4 em 1 | Nexora" },
-    { property: "og:description", content: "Cabo trançado de 1,8 m com carregamento de até 65W. Veja os detalhes." },
+    { property: "og:description", content: "Cabo trançado de 1,8 m com Lightning, USB-A e carregamento de até 65W. Veja os detalhes." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
   ] }),
@@ -32,7 +32,7 @@ function CableDetails() {
           <div>
             <span className="text-xs uppercase tracking-[0.2em] text-primary">Conecte. Carregue. Continue.</span>
             <h1 className="mt-4 text-4xl font-semibold tracking-tight md:text-6xl">{cableProduct.name}</h1>
-            <p className="mt-6 leading-relaxed text-muted-foreground">Um cabo para acompanhar diferentes conexões no dia a dia. O modelo 4 em 1 reúne pontas e adaptadores em um cabo trançado preto, com 1,8 m de comprimento e potência indicada de até 65W.</p>
+            <p className="mt-6 leading-relaxed text-muted-foreground">Um cabo para acompanhar diferentes conexões no dia a dia. O modelo 4 em 1 tem Lightning em uma ponta e USB-A na outra, com cabo trançado preto, 1,8 m de comprimento e potência indicada de até 65W.</p>
             <p className="mt-8 flex items-center gap-4"><span className="text-muted-foreground line-through">{cableProduct.oldPrice}</span><span className="text-4xl font-semibold">{cableProduct.price}</span></p>
             <button type="button" onClick={() => setCheckout(true)} className="mt-6 rounded-full bg-primary px-8 py-3 font-medium text-primary-foreground transition hover:scale-[1.03]">Comprar com Pix</button>
             <p className="mt-3 text-xs text-muted-foreground">QR Code e Pix copia e cola.</p>
@@ -41,7 +41,7 @@ function CableDetails() {
         <section className="mt-16 rounded-3xl border border-border p-6 md:p-10">
           <h2 className="text-2xl font-semibold">Detalhes do cabo</h2>
           <dl className="mt-8 grid gap-6 sm:grid-cols-2 md:grid-cols-3">
-            {[["Conexões", "4 em 1, incluindo USB-C"], ["Potência indicada", "Até 65W"], ["Comprimento", "1,8 m"], ["Acabamento", "Trançado preto"], ["Organização", "Tira de velcro"], ["Modelo", "AL-599-4IN1"]].map(([title, value]) => <div key={title}><dt className="text-xs uppercase tracking-wider text-muted-foreground">{title}</dt><dd className="mt-2 text-lg">{value}</dd></div>)}
+            {[["Conexões", "4 em 1, com Lightning, USB-A e USB-C"], ["Potência indicada", "Até 65W"], ["Comprimento", "1,8 m"], ["Acabamento", "Trançado preto"], ["Organização", "Tira de velcro"], ["Modelo", "AL-599-4IN1"]].map(([title, value]) => <div key={title}><dt className="text-xs uppercase tracking-wider text-muted-foreground">{title}</dt><dd className="mt-2 text-lg">{value}</dd></div>)}
           </dl>
           <h3 className="mt-10 text-lg font-semibold">Antes de comprar</h3>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">A potência de carregamento depende do carregador, da conexão usada e do aparelho. Confira a entrada do seu dispositivo antes de comprar. Os dados acima vêm da embalagem e da foto do produto; a velocidade de transferência não foi informada.</p>

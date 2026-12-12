@@ -3,6 +3,8 @@
 - [x] Retirar o fundo da foto do cabo e conferir o recorte transparente
 - [x] Cabo desenrolado horizontalmente, aproximando-se apenas dentro do anúncio
 - [x] Foto e anúncio abrem página própria com descrição, detalhes e Pix; conferir no computador e celular
+- [x] Igualar o anúncio do cabo aos demais cartões e corrigir as pontas para Lightning e USB-A
+- [x] Cartão de débito e crédito: Shopify recomendado; usuário optou por manter somente Pix por enquanto
 
 - [x] Trocar a frase do manifesto para "a tecnologia deve prosperar"
 - [x] Colocar botão de compra em todos os cartões de produto
