@@ -1,4 +1,4 @@
-import { createServerFn, setResponseHeader } from "@tanstack/react-start";
+import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { productById, subtotalFor } from "@/lib/catalog";
 import {
@@ -15,7 +15,6 @@ import {
 export const estimateDelivery = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => deliveryAddressSchema.parse(input))
   .handler(async ({ data }): Promise<ShippingQuoteResult> => {
-    setResponseHeader("Cache-Control", "private, no-store");
     try {
       // Evita cobrar IA antes de existir uma regra comercial para o frete.
       shippingPriceFor(1);
@@ -88,7 +87,6 @@ export const estimateDelivery = createServerFn({ method: "POST" })
 export const createOrder = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => createOrderSchema.parse(input))
   .handler(async ({ data }): Promise<CreateOrderResult> => {
-    setResponseHeader("Cache-Control", "private, no-store");
     try {
       if (data.items.some((item) => !productById(item.productId))) {
         return { ok: false, error: "Um produto da sacola não está mais disponível." };
@@ -163,7 +161,6 @@ export const createOrder = createServerFn({ method: "POST" })
 export const reportOrderPayment = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({ orderId: z.string().uuid() }).parse(input))
   .handler(async ({ data }) => {
-    setResponseHeader("Cache-Control", "private, no-store");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("orders").update({
       status: "payment_reported",
