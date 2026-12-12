@@ -1,0 +1,124 @@
+import { z } from "zod";
+import { formatBRL } from "@/lib/catalog";
+
+export const STORE_ORIGIN = "Rua das Artes, 691, Franca-SP, Brasil";
+export const STORE_WHATSAPP = "+5516992852287";
+
+// O lojista ainda não definiu a regra comercial. Nunca assumir frete grátis.
+export const SHIPPING_PRICING: {
+  baseCents: number;
+  perKmCents: number;
+  minimumCents: number;
+} | null = null;
+
+export function shippingPriceFor(distanceKm: number): number {
+  if (!SHIPPING_PRICING) throw new Error("O valor do frete ainda não foi configurado pelo lojista.");
+  if (!Number.isFinite(distanceKm) || distanceKm <= 0) throw new Error("Distância inválida");
+  const calculated = SHIPPING_PRICING.baseCents + Math.ceil(distanceKm) * SHIPPING_PRICING.perKmCents;
+  return Math.max(SHIPPING_PRICING.minimumCents, calculated);
+}
+
+export const deliveryAddressSchema = z.object({
+  customerName: z.string().trim().min(3).max(100),
+  customerPhone: z.string().trim().min(10).max(20),
+  postalCode: z.string().trim().regex(/^\d{5}-?\d{3}$/, "CEP inválido"),
+  street: z.string().trim().min(2).max(120),
+  streetNumber: z.string().trim().min(1).max(15),
+  complement: z.string().trim().max(100),
+  neighborhood: z.string().trim().min(2).max(100),
+  city: z.string().trim().min(2).max(100),
+  state: z.string().trim().length(2).transform((value) => value.toUpperCase()),
+});
+
+export type DeliveryAddress = z.infer<typeof deliveryAddressSchema>;
+
+export const shippingEstimateSchema = z.object({
+  distanceKm: z.number().positive().max(5000),
+  minBusinessDays: z.number().int().min(1).max(60),
+  maxBusinessDays: z.number().int().min(1).max(90),
+  note: z.string().trim().min(1).max(240),
+}).refine((estimate) => estimate.maxBusinessDays >= estimate.minBusinessDays, {
+  message: "Prazo máximo menor que o mínimo",
+});
+
+export type ShippingQuote = {
+  quoteId: string;
+  distanceKm: number;
+  minBusinessDays: number;
+  maxBusinessDays: number;
+  priceCents: number;
+  note: string;
+  formattedAddress: string;
+};
+
+export type ShippingQuoteResult =
+  | { ok: true; quote: ShippingQuote }
+  | { ok: false; error: string };
+
+export const createOrderSchema = z.object({
+  customerName: z.string().trim().min(3).max(100),
+  customerPhone: z.string().trim().min(10).max(20),
+  quoteId: z.string().uuid(),
+  items: z.array(z.object({
+    productId: z.string().trim().min(1).max(80),
+    quantity: z.number().int().min(1).max(10),
+  })).min(1).max(20),
+});
+
+export type CreatedOrder = {
+  orderId: string;
+  orderCode: string;
+  customerName: string;
+  customerPhone: string;
+  formattedAddress: string;
+  subtotalCents: number;
+  shippingCents: number;
+  totalCents: number;
+  distanceKm: number;
+  minBusinessDays: number;
+  maxBusinessDays: number;
+  items: Array<{ productId: string; name: string; quantity: number; unitPriceCents: number }>;
+};
+
+export type CreateOrderResult =
+  | { ok: true; order: CreatedOrder }
+  | { ok: false; error: string };
+
+export function formatAddress(address: {
+  street: string;
+  street_number: string;
+  complement: string | null;
+  neighborhood: string;
+  city: string;
+  state: string;
+  postal_code: string;
+}): string {
+  return [
+    `${address.street}, ${address.street_number}${address.complement ? ` — ${address.complement}` : ""}`,
+    address.neighborhood,
+    `${address.city}-${address.state}`,
+    `CEP ${address.postal_code}`,
+  ].join(", ");
+}
+
+export function orderWhatsAppUrl(order: CreatedOrder): string {
+  const items = order.items.map((item) =>
+    `• ${item.quantity}x ${item.name} — ${formatBRL(item.unitPriceCents * item.quantity)}`,
+  ).join("\n");
+  const message = [
+    `Olá! Acabei de fazer o Pix do pedido ${order.orderCode}.`,
+    "",
+    "ITENS",
+    items,
+    "",
+    `Entrega: ${order.formattedAddress}`,
+    `Cliente: ${order.customerName}`,
+    `Telefone: ${order.customerPhone}`,
+    `Frete: ${formatBRL(order.shippingCents)}`,
+    `Prazo estimado: ${order.minBusinessDays} a ${order.maxBusinessDays} dias úteis`,
+    `Total: ${formatBRL(order.totalCents)}`,
+    "",
+    "Vou enviar o comprovante para muriloteixeiraferrari@gmail.com.",
+  ].join("\n");
+  return `https://wa.me/${STORE_WHATSAPP.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
+}

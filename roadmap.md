@@ -1,5 +1,12 @@
 # Roadmap
 
+- [ ] Corrigir a imagem horizontal: USB-A com o mesmo acabamento da ponta Lightning
+- [ ] Criar sacola persistente com quantidades e painel lateral no computador
+- [ ] Finalizar pedido: endereço e contato antes do pagamento Pix
+- [ ] Calcular frete e prazo por distância a partir de Rua das Artes, 691, Franca-SP, com IA
+- [ ] Guardar o pedido e preparar aviso de WhatsApp com produtos, total e endereço
+- [ ] Testar o fluxo completo no computador e no celular
+
 - [x] Retirar o fundo da foto do cabo e conferir o recorte transparente
 - [x] Cabo desenrolado horizontalmente, aproximando-se apenas dentro do anúncio
 - [x] Foto e anúncio abrem página própria com descrição, detalhes e Pix; conferir no computador e celular
