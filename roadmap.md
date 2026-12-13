@@ -35,7 +35,7 @@
 - [x] Nome do recebedor e cidade no recibo: Murilo Teixeira Ferrari / Franca-SP
 - [x] Comprovantes: enviar para muriloteixeiraferrari@gmail.com
 - [ ] Trocar os dados inventados pelos reais: números de clientes, e os outros 4 produtos (nomes, fotos, preços) se não forem reais
-- [ ] Titulo grande do topo ainda em ingles ("future in your hands") — decidir se vai para portugues
+- [x] Titulo grande do topo em ingles ("future in your hands") — Murilo decidiu manter em inglês
 
 ## Automação sem Mercado Pago
 - [x] Painel exclusivo do lojista e liberação do e-mail confirmado por Murilo
