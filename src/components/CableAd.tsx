@@ -12,7 +12,7 @@ export function CableAd({ image, onBuy }: { image: string; onBuy: () => void }) 
   const y = useTransform(scrollYProgress, [0, 1], [25, 0]);
 
   return (
-    <div ref={ref} data-testid="cable-ad" className="relative isolate flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-linear-to-br from-card to-background p-8">
+    <div ref={ref} data-testid="cable-ad" className="premium-surface relative isolate flex h-full flex-col overflow-hidden rounded-3xl border border-border p-8 md:p-10">
       <Link to="/produtos/cabo-4-em-1" aria-label="Ver detalhes do Altomex 4 em 1" className="absolute inset-0 z-10 rounded-3xl focus-visible:outline-2 focus-visible:outline-primary" />
       <div className="pointer-events-none flex flex-wrap items-center justify-between gap-3">
         <span className="text-xs uppercase tracking-[0.2em] text-primary">4 em 1 · Lightning · USB-A</span>

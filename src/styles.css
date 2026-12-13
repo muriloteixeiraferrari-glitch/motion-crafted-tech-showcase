@@ -96,6 +96,9 @@
   --glow-orange: oklch(0.7 0.2 40);
   --glow-pink: oklch(0.68 0.2 0);
   --glow-blue: oklch(0.6 0.22 275);
+  --surface-glass: oklch(0.17 0.004 270 / 78%);
+  --surface-highlight: oklch(1 0 0 / 7%);
+  --surface-shadow: oklch(0 0 0 / 24%);
   --chart-1: oklch(0.7 0.2 40);
   --chart-2: oklch(0.6 0.22 275);
   --chart-3: oklch(0.68 0.2 0);
@@ -167,3 +170,24 @@
 body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; letter-spacing: -0.011em; }
 h1, h2, h3 { letter-spacing: -0.03em; }
 header > nav, header a.rounded-full, header div > a.rounded-full { backdrop-filter: saturate(180%) blur(20px); }
+
+/* Quiet, shared finishes keep the storefront cohesive without changing its identity. */
+.store-header {
+  background: var(--surface-glass);
+  backdrop-filter: saturate(160%) blur(24px);
+  box-shadow: inset 0 1px 0 var(--surface-highlight), 0 8px 32px var(--surface-shadow);
+}
+.premium-surface {
+  background: linear-gradient(145deg, var(--card), var(--background));
+  box-shadow: inset 0 1px 0 var(--surface-highlight), 0 16px 48px var(--surface-shadow);
+}
+.store-intro h1 { font-weight: 600; letter-spacing: -0.065em; }
+.store-header a, .premium-surface button, #contato a {
+  transition-duration: 250ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+section[id] { scroll-margin-top: 7rem; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .store-header a, .premium-surface button, #contato a { transition: none; }
+}

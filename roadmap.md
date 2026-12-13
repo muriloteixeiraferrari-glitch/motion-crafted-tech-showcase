@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Refinar o estilo Apple com menu de vidro, cartões e espaçamento; conferir no computador e celular
+
 - [x] Trocar a marca para Unnixa em textos, títulos, produtos e Pix; conferir as páginas
 
 - [ ] Corrigir a imagem horizontal: USB-A com o mesmo acabamento da ponta Lightning

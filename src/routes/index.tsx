@@ -6,6 +6,7 @@ import cableAsset from "@/assets/cabo-horizontal.png.asset.json";
 import { useShop } from "@/components/ShopProvider";
 import { CableAd } from "@/components/CableAd";
 import { cableProduct } from "@/lib/cable";
+import { ShieldCheck, Truck, BadgePercent } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -25,9 +26,9 @@ type Product = { name: string; tag: string; price: string; oldPrice?: string | u
 
 
 const benefits = [
-  { t: "Garantia de 30 dias", d: "Cobertura total e troca rápida, sem burocracia." },
-  { t: "Frete pelo Melhor Envio", d: "Consulte preços e prazos de transportadoras para o seu CEP antes de pagar." },
-  { t: "Produtos com preços imperdíveis", d: "Tecnologia para o seu dia a dia, com ofertas que valem a pena." },
+  { t: "Garantia de 30 dias", d: "Cobertura total e troca rápida, sem burocracia.", icon: ShieldCheck },
+  { t: "Frete pelo Melhor Envio", d: "Consulte preços e prazos de transportadoras para o seu CEP antes de pagar.", icon: Truck },
+  { t: "Produtos com preços imperdíveis", d: "Tecnologia para o seu dia a dia, com ofertas que valem a pena.", icon: BadgePercent },
 ];
 
 function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
@@ -66,19 +67,19 @@ function Index() {
       <motion.div style={{ scaleX: p }} className="fixed inset-x-0 top-0 z-50 h-0.5 origin-left bg-linear-to-r from-glow-orange via-glow-pink to-glow-blue" />
 
       {/* Floating blobs */}
-      <motion.div aria-hidden style={{ y: blobY, rotate: blobRot, scale: blobScale }} className="pointer-events-none absolute left-1/2 top-[8vh] -z-0 h-[70vw] max-h-[620px] w-[60vw] max-w-[540px] -translate-x-1/2">
+      <motion.div aria-hidden style={{ y: blobY, rotate: blobRot, scale: blobScale }} className="pointer-events-none absolute left-1/2 top-[8vh] -z-0 h-[70vw] max-h-[620px] w-[60vw] max-w-[540px] -translate-x-1/2 opacity-55">
         <div className="blob inset-0" />
       </motion.div>
-      <motion.div aria-hidden style={{ y: blob2Y, x: blob2X }} className="pointer-events-none absolute -right-24 top-[50vh] h-72 w-64 opacity-80">
+      <motion.div aria-hidden style={{ y: blob2Y, x: blob2X }} className="pointer-events-none absolute -right-24 top-[50vh] h-72 w-64 opacity-40">
         <div className="blob inset-0 [animation-duration:9s]" />
       </motion.div>
 
-      <header className="fixed inset-x-0 top-4 z-40 mx-auto flex max-w-6xl items-center justify-between gap-3 px-4">
+      <header className="store-header fixed inset-x-4 top-4 z-40 mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-[1.75rem] border border-border px-4 py-3 md:px-6">
         <a href="#" className="flex items-center gap-2 font-semibold tracking-tight">
           <span className="h-6 w-6 rounded-full bg-linear-to-br from-glow-orange via-glow-pink to-glow-blue" />
           Unnixa
         </a>
-        <nav className="hidden rounded-full border border-border bg-background/40 px-6 py-2 text-sm backdrop-blur-md md:flex md:gap-8">
+        <nav className="hidden items-center gap-7 px-4 py-2 text-xs font-medium md:flex">
           <a href="#produtos" className="text-muted-foreground transition hover:text-foreground">Produtos</a>
           <a href="#marcas" className="text-muted-foreground transition hover:text-foreground">Parceiros</a>
           <a href="#beneficios" className="text-muted-foreground transition hover:text-foreground">Benefícios</a>
@@ -88,7 +89,7 @@ function Index() {
       </header>
 
       {/* Hero */}
-      <section ref={heroRef} className="relative z-10 mx-auto flex min-h-[110vh] max-w-6xl flex-col justify-center px-6 pt-28">
+      <section ref={heroRef} className="store-intro relative z-10 mx-auto flex min-h-[96vh] max-w-6xl flex-col justify-center px-6 pb-16 pt-32">
         <motion.div style={{ opacity: heroFade }} className="relative">
           <motion.h1 style={{ x: w1 }} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1 }} className="text-[22vw] font-semibold leading-[0.85] tracking-tighter md:text-[10rem]">
             future
@@ -100,7 +101,7 @@ function Index() {
             hands
           </motion.h1>
 
-          <div className="mt-12 grid gap-8 md:grid-cols-3">
+          <div className="mt-14 grid gap-8 border-t border-border pt-8 md:grid-cols-3">
             <p className="max-w-xs text-sm text-muted-foreground">Tecnologia pensada para acompanhar seu ritmo — som, saúde e casa conectados em um só lugar.</p>
             <Stat value="+120k" label="clientes satisfeitos" />
             <Stat value="+4.9★" label="avaliação média" />
@@ -109,7 +110,7 @@ function Index() {
       </section>
 
       {/* Manifesto */}
-      <section className="relative z-10 mx-auto grid min-h-[70vh] max-w-6xl items-center gap-10 px-6 md:grid-cols-2">
+      <section className="relative z-10 mx-auto grid min-h-[45vh] max-w-6xl items-center gap-10 px-6 py-20 md:grid-cols-2">
         <Reveal>
           <div className="inline-flex items-center gap-3 rounded-full border border-border bg-background/50 p-1 pl-5 text-sm backdrop-blur">
             conheça a linha 2027
@@ -125,7 +126,7 @@ function Index() {
 
       {/* Products */}
       <section id="produtos" className="relative z-10 mx-auto max-w-6xl px-6 py-24">
-        <Reveal><h2 className="mb-14 text-4xl font-semibold tracking-tight md:text-6xl">Nossos produtos</h2></Reveal>
+        <Reveal><h2 className="mb-14 text-center text-4xl font-semibold tracking-tight md:text-6xl">Nossos produtos</h2></Reveal>
         <div className="mx-auto max-w-xl">
           <CableAd image={cableAsset.url} onBuy={() => addItem(cableProduct.id)} />
         </div>
@@ -144,8 +145,8 @@ function Index() {
         <div className="grid gap-6 md:grid-cols-3">
           {benefits.map((b, i) => (
             <Reveal key={b.t} delay={i * 0.12}>
-              <div className="h-full rounded-3xl border border-border bg-linear-to-b from-card to-background p-8">
-                <span className="mb-10 block h-10 w-10 rounded-full bg-linear-to-br from-glow-orange to-glow-blue opacity-80" />
+              <div className="premium-surface h-full rounded-3xl border border-border p-8 md:p-10">
+                <span className="mb-8 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"><b.icon aria-hidden size={24} strokeWidth={1.5} /></span>
                 <h3 className="text-xl font-semibold">{b.t}</h3>
                 <p className="mt-3 text-sm text-muted-foreground">{b.d}</p>
               </div>
@@ -157,7 +158,7 @@ function Index() {
       {/* CTA */}
       <section id="contato" className="relative z-10 mx-auto max-w-6xl px-6 pb-24">
         <Reveal>
-          <div className="relative overflow-hidden rounded-[2.5rem] border border-border p-10 text-center md:p-20">
+          <div className="premium-surface relative overflow-hidden rounded-[2.5rem] border border-border p-10 text-center md:p-20">
             <div className="blob -bottom-40 left-1/2 -z-10 h-96 w-96 -translate-x-1/2 opacity-70" />
             <h2 className="text-4xl font-semibold tracking-tight md:text-6xl">O futuro já chegou.</h2>
             <p className="mx-auto mt-4 max-w-md text-muted-foreground">Fale com nosso time e receba 10% de desconto na primeira compra.</p>
