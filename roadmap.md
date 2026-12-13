@@ -42,7 +42,7 @@
 - [x] Confirmação manual segura de Pix, cancelamento solicitado e registro de devolução manual
 - [x] Acompanhamento real do Melhor Envio na conta e no painel, com consulta manual e agendamento preparado
 - [x] Testes das regras, segurança de acesso e páginas no navegador
-- [ ] Ativar consulta horária após publicar a loja; agendamento unnixa-tracking-hourly está pausado até existir destino publicado
+- [x] Ativar consulta horária após publicar a loja; agendamento unnixa-tracking-hourly reativado em 13/12/2026
 - [ ] Avisos automáticos WhatsApp — depende de conectar WhatsApp Business (cartão não concluído)
 - [x] Pix do Mercado Pago com confirmação automática, envio ao Melhor Envio e devolução pelo painel
 - [ ] Murilo fazer uma compra real pequena para conferir o Pix do Mercado Pago de ponta a ponta
@@ -52,3 +52,7 @@
 - [x] Arquivar pedidos para limpar a lista, com opção de restaurar
 - [x] Arquivar os testes NEX-44AD461C, NEX-E1A3E60D e NEX-BB0AB37B confirmados por Murilo
 - [x] Testar cancelamento direto e arquivamento no painel
+
+## Publicação
+- [x] Publicar a loja em unnixa.com.br (domínio conectado como primário, DNS conferido)
+- [ ] Murilo fazer uma compra real pequena para conferir o Pix do Mercado Pago de ponta a ponta na loja publicada
