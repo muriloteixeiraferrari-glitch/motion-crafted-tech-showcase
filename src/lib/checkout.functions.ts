@@ -91,6 +91,7 @@ export const createOrder = createServerFn({ method: "POST" })
         quote_id: quote.id,
         customer_name: data.customerName,
         customer_phone: data.customerPhone,
+        customer_document: data.customerDocument,
         subtotal_cents: subtotalCents,
         shipping_cents: shippingCents,
         total_cents: totalCents,
@@ -149,15 +150,20 @@ export const reportOrderPayment = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { currentBag } = await import("./bag.server");
     const bag = await currentBag();
-    const { data: order, error: readError } = await bag.db.from("orders").select("status").eq("id", data.orderId).eq("bag_id", bag.id).maybeSingle();
+    const { data: order, error: readError } = await bag.db.from("orders").select("status, shipping_cart_id").eq("id", data.orderId).eq("bag_id", bag.id).maybeSingle();
     if (readError || !order) return { ok: false as const };
+    const { sendOrderToShippingCart } = await import("./melhor-envio.server");
     const changes = paymentReportFor(order.status, new Date().toISOString());
-    if (!changes) return { ok: true as const };
+    if (!changes) {
+      if (!order.shipping_cart_id) await sendOrderToShippingCart(bag.db, data.orderId);
+      return { ok: true as const };
+    }
     const { error } = await bag.db.from("orders").update(changes).eq("id", data.orderId).eq("bag_id", bag.id).eq("status", "awaiting_payment");
     if (error) {
       console.error("Payment report failed");
       return { ok: false as const };
     }
+    await sendOrderToShippingCart(bag.db, data.orderId);
     return { ok: true as const };
   });
 

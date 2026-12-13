@@ -39,3 +39,15 @@ describe("Sacola e frete real", () => {
     expect(url.searchParams.get("text")).toContain("Total: R$ 34,84");
   });
 });
+
+import { isValidCpf } from "@/lib/checkout";
+describe("CPF do cliente", () => {
+  it("aceita CPF válido com ou sem pontuação", () => {
+    expect(isValidCpf("529.982.247-25")).toBe(true);
+    expect(isValidCpf("52998224725")).toBe(true);
+  });
+  it("recusa CPF com dígito errado ou repetido", () => {
+    expect(isValidCpf("529.982.247-24")).toBe(false);
+    expect(isValidCpf("111.111.111-11")).toBe(false);
+  });
+});

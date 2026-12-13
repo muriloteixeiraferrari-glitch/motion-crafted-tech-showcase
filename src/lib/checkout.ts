@@ -5,9 +5,25 @@ import { formatBRL } from "@/lib/catalog";
 export const STORE_ORIGIN = "Rua das Artes, 691, Franca-SP, Brasil";
 export const STORE_WHATSAPP = "+5516992852287";
 
+/** Brazilian CPF with valid check digits; returns only the 11 digits. */
+export function isValidCpf(value: string): boolean {
+  const digits = value.replace(/\D/g, "");
+  if (digits.length !== 11 || /^(\d)\1{10}$/.test(digits)) return false;
+  const nums = digits.split("").map(Number);
+  for (const size of [9, 10]) {
+    let sum = 0;
+    for (let i = 0; i < size; i++) sum += (nums[i] ?? 0) * (size + 1 - i);
+    const check = ((sum * 10) % 11) % 10;
+    if (check !== nums[size]) return false;
+  }
+  return true;
+}
+export const cpfSchema = z.string().trim().refine(isValidCpf, "CPF inválido").transform((value) => value.replace(/\D/g, ""));
+
 export const deliveryAddressSchema = z.object({
   customerName: z.string().trim().min(3).max(100),
   customerPhone: z.string().trim().min(10).max(20),
+  customerDocument: cpfSchema,
   postalCode: z.string().trim().regex(/^\d{5}-?\d{3}$/, "CEP inválido"),
   street: z.string().trim().min(2).max(120),
   streetNumber: z.string().trim().min(1).max(15),
@@ -37,6 +53,7 @@ export type ShippingQuoteResult =
 export const createOrderSchema = z.object({
   customerName: z.string().trim().min(3).max(100),
   customerPhone: z.string().trim().min(10).max(20),
+  customerDocument: cpfSchema,
   quoteId: z.string().uuid(),
   items: z.array(z.object({
     productId: z.string().trim().min(1).max(80),

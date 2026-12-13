@@ -13,7 +13,7 @@ describe("cupons", () => {
     expect(discountFor({ ...base, expires_at: "2026-12-01T00:00:00Z", kind: "fixed", value: 100 }, 5000, now)).toBeNull();
   });
   it("só aceita um cupom por compra", () => {
-    const order = { customerName: "Ana Silva", customerPhone: "16999990000", quoteId: "00000000-0000-4000-8000-000000000000", items: [{ productId: "a", quantity: 1 }] };
+    const order = { customerName: "Ana Silva", customerPhone: "16999990000", customerDocument: "529.982.247-25", quoteId: "00000000-0000-4000-8000-000000000000", items: [{ productId: "a", quantity: 1 }] };
     expect(createOrderSchema.safeParse({ ...order, couponCode: "A" + "B" }).success).toBe(true);
     expect(createOrderSchema.safeParse({ ...order, couponCode: ["AB", "CD"] }).success).toBe(false);
   });

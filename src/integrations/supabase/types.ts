@@ -170,6 +170,7 @@ export type Database = {
           bag_id: string | null
           coupon_code: string | null
           created_at: string
+          customer_document: string | null
           customer_name: string
           customer_phone: string
           discount_cents: number
@@ -177,6 +178,8 @@ export type Database = {
           order_code: string
           payment_reported_at: string | null
           quote_id: string
+          shipping_cart_error: string | null
+          shipping_cart_id: string | null
           shipping_cents: number
           status: string
           subtotal_cents: number
@@ -188,6 +191,7 @@ export type Database = {
           bag_id?: string | null
           coupon_code?: string | null
           created_at?: string
+          customer_document?: string | null
           customer_name: string
           customer_phone: string
           discount_cents?: number
@@ -195,6 +199,8 @@ export type Database = {
           order_code: string
           payment_reported_at?: string | null
           quote_id: string
+          shipping_cart_error?: string | null
+          shipping_cart_id?: string | null
           shipping_cents: number
           status?: string
           subtotal_cents: number
@@ -205,6 +211,7 @@ export type Database = {
           bag_id?: string | null
           coupon_code?: string | null
           created_at?: string
+          customer_document?: string | null
           customer_name?: string
           customer_phone?: string
           discount_cents?: number
@@ -212,6 +219,8 @@ export type Database = {
           order_code?: string
           payment_reported_at?: string | null
           quote_id?: string
+          shipping_cart_error?: string | null
+          shipping_cart_id?: string | null
           shipping_cents?: number
           status?: string
           subtotal_cents?: number

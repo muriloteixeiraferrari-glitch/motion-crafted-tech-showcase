@@ -46,3 +46,4 @@ use the editor.
 - Customer accounts use Cloud email/password with required email confirmation; profile/address live in `profiles` (owner-only RLS, created by signup trigger) — why: checkout prefill and order history.
 - Orders link to the buyer via `orders.user_id` resolved server-side from the bearer token (`account.server.ts`); guest checkout stays allowed — why: never trust a client-sent user id.
 - Coupons: one code per order (single `couponCode` string), validated and priced only on the server (`coupon.server.ts`), discount on products only, never shipping — why: clients cannot stack or forge discounts.
+- Payment reports push the order to the Melhor Envio cart (`melhor-envio.server.ts`), sender data read live from `/me`, failures saved on `orders.shipping_cart_error` and never block the buyer — why: owner only pays and prints; label purchase stays manual because Pix is unconfirmed.
