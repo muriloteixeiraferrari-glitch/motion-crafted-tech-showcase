@@ -64,6 +64,13 @@
       "when": 1797171521648,
       "tag": "0008_mercadopago_pix",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797171965694,
+      "tag": "0009_coupon_first_purchase",
+      "breakpoints": true
     }
   ]
 }

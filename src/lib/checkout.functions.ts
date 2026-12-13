@@ -5,7 +5,7 @@ import { bagFingerprint, bagItemsSchema } from "@/lib/bag";
 import { carrierOptions, ORIGIN_POSTAL_CODE, shippingPackages } from "@/lib/shipping";
 import { couponCodeSchema } from "@/lib/coupon";
 import { orderOwnerFor } from "@/lib/account";
-import { createOrderSchema, deliveryAddressSchema, formatAddress, paymentReportFor, type CreateOrderResult, type ShippingQuoteResult } from "@/lib/checkout";
+import { cpfSchema, createOrderSchema, deliveryAddressSchema, formatAddress, paymentReportFor, type CreateOrderResult, type ShippingQuoteResult } from "@/lib/checkout";
 
 export const estimateDelivery = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => deliveryAddressSchema.parse(input))
@@ -73,17 +73,18 @@ export const createOrder = createServerFn({ method: "POST" })
 
       if (bagFingerprint(bagItemsSchema.parse(quote.quoted_items)) !== bagFingerprint(data.items)) return { ok: false, error: "Os produtos mudaram. Calcule o frete novamente." };
       const shippingCents = quote.price_cents;
+      const { buyerUserId } = await import("./account.server");
+      const userId = await buyerUserId(supabaseAdmin);
       let coupon: { code: string; discountCents: number } | null = null;
       if (data.couponCode) {
         const { resolveCoupon } = await import("./coupon.server");
-        coupon = await resolveCoupon(supabaseAdmin, data.couponCode, subtotalCents);
-        if (!coupon) return { ok: false, error: "Esse cupom não é válido ou já expirou." };
+        const result = await resolveCoupon(supabaseAdmin, data.couponCode, subtotalCents, { userId, cpf: data.customerDocument });
+        if (!result.ok) return { ok: false, error: result.error };
+        coupon = { code: result.code, discountCents: result.discountCents };
       }
       const discountCents = coupon?.discountCents ?? 0;
       const totalCents = subtotalCents - discountCents + shippingCents;
       const orderCode = `NEX-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
-      const { buyerUserId } = await import("./account.server");
-      const userId = await buyerUserId(supabaseAdmin);
       const { data: order, error: orderError } = await supabaseAdmin.from("orders").insert({
         ...orderOwnerFor(userId),
         order_code: orderCode,
@@ -173,13 +174,14 @@ export const reportOrderPayment = createServerFn({ method: "POST" })
   });
 
 export const checkCoupon = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ code: couponCodeSchema }).parse(input))
+  .inputValidator((input: unknown) => z.object({ code: couponCodeSchema, customerDocument: z.string().max(20).optional() }).parse(input))
   .handler(async ({ data }): Promise<{ ok: true; code: string; discountCents: number } | { ok: false; error: string }> => {
     const { currentBag } = await import("./bag.server");
     const bag = await currentBag();
     const { resolveCoupon } = await import("./coupon.server");
-    const coupon = await resolveCoupon(bag.db, data.code, subtotalFor(bag.items));
-    return coupon ? { ok: true, ...coupon } : { ok: false, error: "Esse cupom não é válido ou já expirou." };
+    const { buyerUserId } = await import("./account.server");
+    const cpf = cpfSchema.safeParse(data.customerDocument ?? "");
+    return resolveCoupon(bag.db, data.code, subtotalFor(bag.items), { userId: await buyerUserId(bag.db), cpf: cpf.success ? cpf.data : null });
   });
 
 /** Polled by the Pix screen: asks Mercado Pago about this visitor's order and returns its state. */

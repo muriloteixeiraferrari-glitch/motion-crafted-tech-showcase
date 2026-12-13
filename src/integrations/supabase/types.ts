@@ -20,6 +20,7 @@ export type Database = {
           code: string
           created_at: string
           expires_at: string | null
+          first_purchase_only: boolean
           id: string
           kind: string
           value: number
@@ -30,6 +31,7 @@ export type Database = {
           code: string
           created_at?: string
           expires_at?: string | null
+          first_purchase_only?: boolean
           id?: string
           kind: string
           value: number
@@ -39,6 +41,7 @@ export type Database = {
           code?: string
           created_at?: string
           expires_at?: string | null
+          first_purchase_only?: boolean
           id?: string
           kind?: string
           value?: number
