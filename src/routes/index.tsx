@@ -163,7 +163,7 @@ function Index() {
             <div className="blob -bottom-40 left-1/2 -z-10 h-96 w-96 -translate-x-1/2 opacity-70" />
             <h2 className="text-4xl font-semibold tracking-tight md:text-6xl">O futuro já chegou.</h2>
             <p className="mx-auto mt-4 max-w-md text-muted-foreground">Fale com nosso time e receba 10% de desconto na primeira compra.</p>
-            <a href="mailto:contato@nexora.com.br" className="mt-8 inline-flex rounded-full bg-primary px-8 py-3 font-medium text-primary-foreground transition hover:scale-105">Falar com a Nexora</a>
+            <a href="mailto:muriloteixeiraferrari@gmail.com" className="mt-8 inline-flex rounded-full bg-primary px-8 py-3 font-medium text-primary-foreground transition hover:scale-105">Falar com a Nexora</a>
           </div>
         </Reveal>
         <footer className="mt-16 flex flex-col items-center justify-between gap-4 text-sm text-muted-foreground md:flex-row">
