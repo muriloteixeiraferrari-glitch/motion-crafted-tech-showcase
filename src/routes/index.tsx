@@ -26,7 +26,7 @@ type Product = { name: string; tag: string; price: string; oldPrice?: string | u
 const products = showcaseProducts;
 
 const benefits = [
-  { t: "Garantia de 2 anos", d: "Cobertura total e troca rápida, sem burocracia." },
+  { t: "Garantia de 30 dias", d: "Cobertura total e troca rápida, sem burocracia." },
   { t: "Frete pelo Melhor Envio", d: "Consulte preços e prazos de transportadoras para o seu CEP antes de pagar." },
   { t: "Ecossistema conectado", d: "Todos os produtos conversam entre si em um único app." },
 ];
