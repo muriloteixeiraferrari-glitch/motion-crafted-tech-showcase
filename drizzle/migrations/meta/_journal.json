@@ -36,6 +36,20 @@
       "when": 1797144284577,
       "tag": "0004_order_shipping_cart",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797146296108,
+      "tag": "0005_store_operations",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797146466259,
+      "tag": "0006_shipping_submission_guard",
+      "breakpoints": true
     }
   ]
 }

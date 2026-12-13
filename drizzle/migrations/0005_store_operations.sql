@@ -1,0 +1,24 @@
+CREATE TYPE public.app_role AS ENUM ('admin','user');
+CREATE TABLE public.user_roles (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE, role public.app_role NOT NULL, UNIQUE(user_id,role));
+GRANT SELECT ON public.user_roles TO authenticated; GRANT ALL ON public.user_roles TO service_role;
+ALTER TABLE public.user_roles ENABLE ROW LEVEL SECURITY;
+CREATE POLICY own_roles ON public.user_roles FOR SELECT TO authenticated USING (user_id=(select auth.uid()));
+CREATE FUNCTION public.has_role(_user_id uuid,_role public.app_role) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$ SELECT EXISTS(SELECT 1 FROM public.user_roles WHERE user_id=_user_id AND role=_role) $$;
+REVOKE EXECUTE ON FUNCTION public.has_role(uuid,public.app_role) FROM public,anon; GRANT EXECUTE ON FUNCTION public.has_role(uuid,public.app_role) TO authenticated,service_role;
+INSERT INTO public.user_roles(user_id,role) VALUES ('b10dac6e-0b0d-4157-b0b9-825cdf179a8b','admin');
+ALTER TABLE public.orders ADD COLUMN paid_at timestamptz, ADD COLUMN payment_confirmed_by uuid, ADD COLUMN cancellation_requested_at timestamptz, ADD COLUMN cancellation_reason text, ADD COLUMN cancelled_at timestamptz, ADD COLUMN refund_recorded_at timestamptz, ADD COLUMN tracking_code text, ADD COLUMN shipping_status text, ADD COLUMN tracking_checked_at timestamptz, ADD COLUMN tracking_error text;
+CREATE INDEX orders_tracking_check_idx ON public.orders(tracking_checked_at) WHERE shipping_cart_id IS NOT NULL AND cancelled_at IS NULL;
+CREATE TABLE public.order_events(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),order_id uuid NOT NULL REFERENCES public.orders(id) ON DELETE CASCADE,kind text NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX order_events_order_created_idx ON public.order_events(order_id,created_at DESC);
+GRANT SELECT ON public.order_events TO authenticated; GRANT ALL ON public.order_events TO service_role;
+ALTER TABLE public.order_events ENABLE ROW LEVEL SECURITY;
+CREATE POLICY admin_events ON public.order_events FOR SELECT TO authenticated USING ((select public.has_role((select auth.uid()),'admin')));
+CREATE FUNCTION public.log_order_changes() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN
+IF TG_OP='INSERT' THEN INSERT INTO public.order_events(order_id,kind) VALUES(NEW.id,'created'); RETURN NEW; END IF;
+IF NEW.status IS DISTINCT FROM OLD.status THEN INSERT INTO public.order_events(order_id,kind) VALUES(NEW.id,NEW.status); END IF;
+IF NEW.cancellation_requested_at IS DISTINCT FROM OLD.cancellation_requested_at AND NEW.cancellation_requested_at IS NOT NULL THEN INSERT INTO public.order_events(order_id,kind) VALUES(NEW.id,'cancellation_requested'); END IF;
+IF NEW.refund_recorded_at IS DISTINCT FROM OLD.refund_recorded_at AND NEW.refund_recorded_at IS NOT NULL THEN INSERT INTO public.order_events(order_id,kind) VALUES(NEW.id,'refund_recorded'); END IF;
+IF NEW.shipping_status IS DISTINCT FROM OLD.shipping_status AND NEW.shipping_status IS NOT NULL THEN INSERT INTO public.order_events(order_id,kind) VALUES(NEW.id,'shipping:'||NEW.shipping_status); END IF;
+RETURN NEW; END $$;
+REVOKE EXECUTE ON FUNCTION public.log_order_changes() FROM public,anon,authenticated;
+CREATE TRIGGER orders_audit AFTER INSERT OR UPDATE ON public.orders FOR EACH ROW EXECUTE FUNCTION public.log_order_changes();

@@ -14,7 +14,9 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
 import { Route as AuthenticatedContaRouteImport } from './routes/_authenticated/conta'
+import { Route as AuthenticatedLojaRouteImport } from './routes/_authenticated/loja'
 import { Route as ProdutosCabo4Em1RouteImport } from './routes/produtos.cabo-4-em-1'
+import { Route as ApiPublicJobsTrackingRouteImport } from './routes/api/public/jobs/tracking'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,9 +42,19 @@ const AuthenticatedContaRoute = AuthenticatedContaRouteImport.update({
   path: '/conta',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedLojaRoute = AuthenticatedLojaRouteImport.update({
+  id: '/loja',
+  path: '/loja',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const ProdutosCabo4Em1Route = ProdutosCabo4Em1RouteImport.update({
   id: '/produtos/cabo-4-em-1',
   path: '/produtos/cabo-4-em-1',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicJobsTrackingRoute = ApiPublicJobsTrackingRouteImport.update({
+  id: '/api/public/jobs/tracking',
+  path: '/api/public/jobs/tracking',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -51,14 +63,18 @@ export interface FileRoutesByFullPath {
   '/entrar': typeof EntrarRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/conta': typeof AuthenticatedContaRoute
+  '/loja': typeof AuthenticatedLojaRoute
   '/produtos/cabo-4-em-1': typeof ProdutosCabo4Em1Route
+  '/api/public/jobs/tracking': typeof ApiPublicJobsTrackingRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/entrar': typeof EntrarRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/conta': typeof AuthenticatedContaRoute
+  '/loja': typeof AuthenticatedLojaRoute
   '/produtos/cabo-4-em-1': typeof ProdutosCabo4Em1Route
+  '/api/public/jobs/tracking': typeof ApiPublicJobsTrackingRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -67,14 +83,29 @@ export interface FileRoutesById {
   '/entrar': typeof EntrarRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/_authenticated/conta': typeof AuthenticatedContaRoute
+  '/_authenticated/loja': typeof AuthenticatedLojaRoute
   '/produtos/cabo-4-em-1': typeof ProdutosCabo4Em1Route
+  '/api/public/jobs/tracking': typeof ApiPublicJobsTrackingRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/entrar' | '/redefinir-senha' | '/conta' | '/produtos/cabo-4-em-1'
+    | '/'
+    | '/entrar'
+    | '/redefinir-senha'
+    | '/conta'
+    | '/loja'
+    | '/produtos/cabo-4-em-1'
+    | '/api/public/jobs/tracking'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/entrar' | '/redefinir-senha' | '/conta' | '/produtos/cabo-4-em-1'
+  to:
+    | '/'
+    | '/entrar'
+    | '/redefinir-senha'
+    | '/conta'
+    | '/loja'
+    | '/produtos/cabo-4-em-1'
+    | '/api/public/jobs/tracking'
   id:
     | '__root__'
     | '/'
@@ -82,7 +113,9 @@ export interface FileRouteTypes {
     | '/entrar'
     | '/redefinir-senha'
     | '/_authenticated/conta'
+    | '/_authenticated/loja'
     | '/produtos/cabo-4-em-1'
+    | '/api/public/jobs/tracking'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -91,6 +124,7 @@ export interface RootRouteChildren {
   EntrarRoute: typeof EntrarRoute
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
   ProdutosCabo4Em1Route: typeof ProdutosCabo4Em1Route
+  ApiPublicJobsTrackingRoute: typeof ApiPublicJobsTrackingRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -130,6 +164,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedContaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/loja': {
+      id: '/_authenticated/loja'
+      path: '/loja'
+      fullPath: '/loja'
+      preLoaderRoute: typeof AuthenticatedLojaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/produtos/cabo-4-em-1': {
       id: '/produtos/cabo-4-em-1'
       path: '/produtos/cabo-4-em-1'
@@ -137,15 +178,24 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProdutosCabo4Em1RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/jobs/tracking': {
+      id: '/api/public/jobs/tracking'
+      path: '/api/public/jobs/tracking'
+      fullPath: '/api/public/jobs/tracking'
+      preLoaderRoute: typeof ApiPublicJobsTrackingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedContaRoute: typeof AuthenticatedContaRoute
+  AuthenticatedLojaRoute: typeof AuthenticatedLojaRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedContaRoute: AuthenticatedContaRoute,
+  AuthenticatedLojaRoute: AuthenticatedLojaRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -157,6 +207,7 @@ const rootRouteChildren: RootRouteChildren = {
   EntrarRoute: EntrarRoute,
   RedefinirSenhaRoute: RedefinirSenhaRoute,
   ProdutosCabo4Em1Route: ProdutosCabo4Em1Route,
+  ApiPublicJobsTrackingRoute: ApiPublicJobsTrackingRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

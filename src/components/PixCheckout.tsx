@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { orderWhatsAppUrl, type CreatedOrder } from "@/lib/checkout";
 import { reportOrderPayment } from "@/lib/checkout.functions";
+import { CancellationRequest } from "@/components/CancellationRequest";
 import {
   Dialog,
   DialogContent,
@@ -182,6 +183,8 @@ export function PixCheckout({
         </ol>
 
         {order && <div className="space-y-2"><a href={orderWhatsAppUrl(order)} target="_blank" rel="noopener noreferrer" onClick={() => reportMutation.mutate({ data: { orderId: order.orderId } })} className="block rounded-full bg-primary px-4 py-3 text-center text-sm font-medium text-primary-foreground">Já paguei: enviar pedido pelo WhatsApp</a><p className="text-center text-xs text-muted-foreground">O WhatsApp abre com o pedido e endereço. Toque em enviar na conversa e anexe o comprovante. Isso não confirma o pagamento automaticamente.</p></div>}
+        {order && <CancellationRequest orderId={order.orderId} />}
+        {(reportMutation.isError || (reportMutation.isSuccess && !reportMutation.data.ok)) && <p role="alert" className="text-xs text-destructive">Não foi possível registrar o aviso de pagamento. Envie a mensagem pelo WhatsApp e peça à loja para conferir o pedido.</p>}
 
         <p className="text-center text-xs text-muted-foreground">
           Pagou? Envie o comprovante para{" "}

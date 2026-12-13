@@ -150,8 +150,9 @@ export const reportOrderPayment = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { currentBag } = await import("./bag.server");
     const bag = await currentBag();
-    const { data: order, error: readError } = await bag.db.from("orders").select("status, shipping_cart_id").eq("id", data.orderId).eq("bag_id", bag.id).maybeSingle();
+    const { data: order, error: readError } = await bag.db.from("orders").select("status, shipping_cart_id, cancellation_requested_at, cancelled_at").eq("id", data.orderId).eq("bag_id", bag.id).maybeSingle();
     if (readError || !order) return { ok: false as const };
+    if (order.cancelled_at || order.cancellation_requested_at || !["awaiting_payment", "payment_reported", "paid"].includes(order.status)) return { ok: false as const };
     const { sendOrderToShippingCart } = await import("./melhor-envio.server");
     const changes = paymentReportFor(order.status, new Date().toISOString());
     if (!changes) {

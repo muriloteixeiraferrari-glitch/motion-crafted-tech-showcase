@@ -36,3 +36,12 @@
 - [x] Comprovantes: enviar para muriloteixeiraferrari@gmail.com
 - [ ] Trocar os dados inventados pelos reais: números de clientes, e os outros 4 produtos (nomes, fotos, preços) se não forem reais
 - [ ] Titulo grande do topo ainda em ingles ("future in your hands") — decidir se vai para portugues
+
+## Automação sem Mercado Pago
+- [x] Painel exclusivo do lojista e liberação do e-mail confirmado por Murilo
+- [x] Confirmação manual segura de Pix, cancelamento solicitado e registro de devolução manual
+- [x] Acompanhamento real do Melhor Envio na conta e no painel, com consulta manual e agendamento preparado
+- [x] Testes das regras, segurança de acesso e páginas no navegador
+- [ ] Ativar consulta horária após publicar a loja; agendamento unnixa-tracking-hourly está pausado até existir destino publicado
+- [ ] Avisos automáticos WhatsApp — depende de conectar WhatsApp Business (cartão não concluído)
+- [ ] Pix e reembolso automáticos — depende de conectar Mercado Pago posteriormente

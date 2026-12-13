@@ -123,6 +123,36 @@ export type Database = {
           },
         ]
       }
+      order_events: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          order_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          order_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          order_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_events_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_items: {
         Row: {
           created_at: string
@@ -168,6 +198,9 @@ export type Database = {
       orders: {
         Row: {
           bag_id: string | null
+          cancellation_reason: string | null
+          cancellation_requested_at: string | null
+          cancelled_at: string | null
           coupon_code: string | null
           created_at: string
           customer_document: string | null
@@ -176,19 +209,30 @@ export type Database = {
           discount_cents: number
           id: string
           order_code: string
+          paid_at: string | null
+          payment_confirmed_by: string | null
           payment_reported_at: string | null
           quote_id: string
+          refund_recorded_at: string | null
           shipping_cart_error: string | null
           shipping_cart_id: string | null
           shipping_cents: number
+          shipping_status: string | null
+          shipping_submission_state: string
           status: string
           subtotal_cents: number
           total_cents: number
+          tracking_checked_at: string | null
+          tracking_code: string | null
+          tracking_error: string | null
           user_id: string | null
         }
         ComputedFields: never
         Insert: {
           bag_id?: string | null
+          cancellation_reason?: string | null
+          cancellation_requested_at?: string | null
+          cancelled_at?: string | null
           coupon_code?: string | null
           created_at?: string
           customer_document?: string | null
@@ -197,18 +241,29 @@ export type Database = {
           discount_cents?: number
           id?: string
           order_code: string
+          paid_at?: string | null
+          payment_confirmed_by?: string | null
           payment_reported_at?: string | null
           quote_id: string
+          refund_recorded_at?: string | null
           shipping_cart_error?: string | null
           shipping_cart_id?: string | null
           shipping_cents: number
+          shipping_status?: string | null
+          shipping_submission_state?: string
           status?: string
           subtotal_cents: number
           total_cents: number
+          tracking_checked_at?: string | null
+          tracking_code?: string | null
+          tracking_error?: string | null
           user_id?: string | null
         }
         Update: {
           bag_id?: string | null
+          cancellation_reason?: string | null
+          cancellation_requested_at?: string | null
+          cancelled_at?: string | null
           coupon_code?: string | null
           created_at?: string
           customer_document?: string | null
@@ -217,14 +272,22 @@ export type Database = {
           discount_cents?: number
           id?: string
           order_code?: string
+          paid_at?: string | null
+          payment_confirmed_by?: string | null
           payment_reported_at?: string | null
           quote_id?: string
+          refund_recorded_at?: string | null
           shipping_cart_error?: string | null
           shipping_cart_id?: string | null
           shipping_cents?: number
+          shipping_status?: string | null
+          shipping_submission_state?: string
           status?: string
           subtotal_cents?: number
           total_cents?: number
+          tracking_checked_at?: string | null
+          tracking_code?: string | null
+          tracking_error?: string | null
           user_id?: string | null
         }
         Relationships: [
@@ -312,15 +375,40 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -447,6 +535,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const
