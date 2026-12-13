@@ -9,6 +9,16 @@ describe("Operação segura sem Mercado Pago", () => {
   it("bloqueia confirmação se há pedido de cancelamento", () => {
     expect(() => operationChanges({ ...order, cancellation_requested_at: "now" }, "confirm_payment", "now", "owner")).toThrow();
   });
+  it("lojista cancela diretamente sem solicitação prévia", () => {
+    expect(operationChanges(order, "cancel", "now", "owner")).toEqual({ status: "cancelled", cancelled_at: "now" });
+    expect(() => operationChanges({ ...order, cancelled_at: "before" }, "cancel", "now", "owner")).toThrow();
+  });
+  it("arquivamento e restauração não alteram pagamento ou cancelam a compra", () => {
+    expect(operationChanges(order, "archive", "now", "owner")).toEqual({ archived_at: "now" });
+    expect(operationChanges({ ...order, archived_at: "before" }, "restore", "now", "owner")).toEqual({ archived_at: null });
+    expect(() => operationChanges({ ...order, archived_at: "before" }, "archive", "now", "owner")).toThrow();
+    expect(() => operationChanges(order, "restore", "now", "owner")).toThrow();
+  });
   it("cancelamento não registra devolução automática", () => {
     expect(operationChanges({ ...order, cancellation_requested_at: "now" }, "cancel", "now", "owner")).toEqual({ status: "cancelled", cancelled_at: "now" });
   });

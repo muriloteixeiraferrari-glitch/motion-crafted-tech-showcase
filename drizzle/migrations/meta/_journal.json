@@ -50,6 +50,13 @@
       "when": 1797146466259,
       "tag": "0006_shipping_submission_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797147241060,
+      "tag": "0007_merchant_order_archiving",
+      "breakpoints": true
     }
   ]
 }

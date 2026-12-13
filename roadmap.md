@@ -45,3 +45,9 @@
 - [ ] Ativar consulta horária após publicar a loja; agendamento unnixa-tracking-hourly está pausado até existir destino publicado
 - [ ] Avisos automáticos WhatsApp — depende de conectar WhatsApp Business (cartão não concluído)
 - [ ] Pix e reembolso automáticos — depende de conectar Mercado Pago posteriormente
+
+## Controles de pedidos do lojista
+- [x] Cancelar diretamente pelo painel sem exigir solicitação prévia do comprador
+- [x] Arquivar pedidos para limpar a lista, com opção de restaurar
+- [x] Arquivar os testes NEX-44AD461C, NEX-E1A3E60D e NEX-BB0AB37B confirmados por Murilo
+- [x] Testar cancelamento direto e arquivamento no painel

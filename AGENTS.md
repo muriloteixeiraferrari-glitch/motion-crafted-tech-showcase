@@ -51,3 +51,4 @@ use the editor.
 - Cancellation requests verify the buyer account or private bag; cancellation and refund recording are explicit merchant actions, never bank or label operations — why: static Pix cannot prove or return funds.
 - Shipping submissions atomically claim the order and retain unknown outcomes without retrying; tracking.server.ts uses bounded provider batches and the managed authenticated hourly route — why: prevent duplicate shipments and fabricated tracking.
 - Order audit events are written by a database trigger with order updates — why: merchant and buyer actions retain a durable timeline.
+- Merchant cancellation does not require a buyer request; archiving uses orders.archived_at with separate authenticated lists and restoration, never deletion or payment/shipping changes — why: clean test orders safely without losing history.

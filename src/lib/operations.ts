@@ -10,17 +10,25 @@ export const shippingStatusLabel: Record<string, string> = {
   undelivered: "Entrega não concluída", suspended: "Envio suspenso", canceled: "Envio cancelado", cancelled: "Envio cancelado", expired: "Etiqueta expirada",
 };
 export const adminActionSchema = z.object({
-  orderId: z.string().uuid(), action: z.enum(["confirm_payment", "cancel", "record_refund", "retry_shipping"]),
+  orderId: z.string().uuid(), action: z.enum(["confirm_payment", "cancel", "record_refund", "retry_shipping", "archive", "restore"]),
   acknowledged: z.literal(true),
 });
-type OrderState = { status: string; paid_at: string | null; cancellation_requested_at: string | null; cancelled_at: string | null; refund_recorded_at: string | null };
+type OrderState = { status: string; paid_at: string | null; cancellation_requested_at: string | null; cancelled_at: string | null; refund_recorded_at: string | null; archived_at?: string | null };
 export function operationChanges(order: OrderState, action: z.infer<typeof adminActionSchema>["action"], now: string, actor: string) {
+  if (action === "archive") {
+    if (order.archived_at) throw new Error("Este pedido já está arquivado.");
+    return { archived_at: now };
+  }
+  if (action === "restore") {
+    if (!order.archived_at) throw new Error("Este pedido não está arquivado.");
+    return { archived_at: null };
+  }
   if (action === "confirm_payment") {
     if (order.cancelled_at || order.cancellation_requested_at || !["awaiting_payment", "payment_reported"].includes(order.status)) throw new Error("Este pedido não pode ter o Pix confirmado agora.");
     return { status: "paid", paid_at: now, payment_confirmed_by: actor };
   }
   if (action === "cancel") {
-    if (!order.cancellation_requested_at || order.cancelled_at) throw new Error("Este pedido não tem cancelamento pendente.");
+    if (order.cancelled_at || order.status === "cancelled") throw new Error("Este pedido já está cancelado.");
     return { status: "cancelled", cancelled_at: now };
   }
   if (action === "record_refund") {

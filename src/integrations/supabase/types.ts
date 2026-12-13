@@ -197,6 +197,7 @@ export type Database = {
       }
       orders: {
         Row: {
+          archived_at: string | null
           bag_id: string | null
           cancellation_reason: string | null
           cancellation_requested_at: string | null
@@ -229,6 +230,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          archived_at?: string | null
           bag_id?: string | null
           cancellation_reason?: string | null
           cancellation_requested_at?: string | null
@@ -260,6 +262,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          archived_at?: string | null
           bag_id?: string | null
           cancellation_reason?: string | null
           cancellation_requested_at?: string | null

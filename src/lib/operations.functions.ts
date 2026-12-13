@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { adminActionSchema, cancellationSchema, canRequestCancellation, operationChanges } from "./operations";
@@ -7,11 +8,13 @@ export const getStoreAccess = createServerFn({ method: "GET" }).middleware([requ
   return !error && data === true;
 });
 
-export const getStoreOrders = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+export const getStoreOrders = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).inputValidator((input: unknown) => z.object({ archived: z.boolean().optional() }).parse(input ?? {})).handler(async ({ context, data: input }) => {
   const { data: allowed, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
   if (roleError || !allowed) throw new Error("Acesso exclusivo do lojista.");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data, error } = await supabaseAdmin.from("orders").select("id, order_code, customer_name, customer_phone, total_cents, status, created_at, paid_at, payment_reported_at, cancellation_requested_at, cancellation_reason, cancelled_at, refund_recorded_at, shipping_cart_id, shipping_cart_error, shipping_submission_state, tracking_code, shipping_status, tracking_checked_at, tracking_error, delivery_quotes(street, street_number, complement, neighborhood, city, state, postal_code, shipping_carrier, shipping_service), order_items(product_name, quantity), order_events(kind, created_at)").order("created_at", { ascending: false }).limit(100);
+  let query = supabaseAdmin.from("orders").select("id, archived_at, order_code, customer_name, customer_phone, total_cents, status, created_at, paid_at, payment_reported_at, cancellation_requested_at, cancellation_reason, cancelled_at, refund_recorded_at, shipping_cart_id, shipping_cart_error, shipping_submission_state, tracking_code, shipping_status, tracking_checked_at, tracking_error, delivery_quotes(street, street_number, complement, neighborhood, city, state, postal_code, shipping_carrier, shipping_service), order_items(product_name, quantity), order_events(kind, created_at)").order("created_at", { ascending: false }).limit(100);
+  query = input.archived ? query.not("archived_at", "is", null) : query.is("archived_at", null);
+  const { data, error } = await query;
   if (error) throw new Error("Não foi possível carregar os pedidos.");
   return data;
 });
@@ -28,6 +31,7 @@ export const actOnOrder = createServerFn({ method: "POST" }).middleware([require
     let update = supabaseAdmin.from("orders").update(changes).eq("id", order.id).eq("status", order.status);
     update = order.cancellation_requested_at ? update.eq("cancellation_requested_at", order.cancellation_requested_at) : update.is("cancellation_requested_at", null);
     update = order.refund_recorded_at ? update.eq("refund_recorded_at", order.refund_recorded_at) : update.is("refund_recorded_at", null);
+    update = order.archived_at ? update.eq("archived_at", order.archived_at) : update.is("archived_at", null);
     const { data: changed, error: writeError } = await update.select("id");
     if (writeError || !changed?.length) throw new Error("O pedido mudou. Atualize antes de tentar novamente.");
   }
