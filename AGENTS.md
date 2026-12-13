@@ -32,6 +32,7 @@ use the editor.
 - Landing page animations use framer-motion (scroll-linked useScroll/useTransform); blob visuals are the CSS `blob` utility in src/styles.css — why: no image assets, smooth morphing.
 - Storefront glass and card finishes use shared styles in src/styles.css with semantic color tokens — why: keep the subtle Apple-inspired treatment consistent without copying another brand.
 - CableAd keeps scroll-linked approach motion clipped inside its rectangle and disables transforms for reduced motion; never render a page-wide floating cable.
+- CableTour keeps lateral drag, horizontal wheel and keyboard/range navigation inside the ad; its tested frame helper maps travel to the catalog length then zooms out, and the straight cable is explicitly illustrative — why: show length without implying a screen-sized physical measurement.
 - The cable product data lives in src/lib/cable.ts and is shared by its ad, detail route and Pix checkout to keep purchase details consistent.
 - The cable ad uses a stretched Link with purchase and manual photo-selector buttons layered above it; show cutouts from the owner's real photos, not invented connectors, while the detail route keeps sourced specs.
 

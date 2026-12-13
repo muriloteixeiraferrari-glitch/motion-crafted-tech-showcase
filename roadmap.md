@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Recortar frente e verso da embalagem e refinar o cabo enrolado
+- [x] Criar passeio lateral com régua de 180 cm e afastamento final; testar no computador e celular
+
 - [x] Selecionar e recortar três fotos reais do cabo; colocar no anúncio e conferir no computador e celular
 
 - [x] Refinar o estilo Apple com menu de vidro, cartões e espaçamento; conferir no computador e celular
