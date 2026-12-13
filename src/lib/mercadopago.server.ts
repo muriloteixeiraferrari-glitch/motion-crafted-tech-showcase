@@ -36,6 +36,37 @@ function notificationUrl(): string {
   return `https://project--${PROJECT}${preview ? "-dev" : ""}.lovable.app/api/public/mercadopago-webhook`;
 }
 
+const STORE_HOSTS = ["unnixa.com.br", "www.unnixa.com.br", "motion-crafted-tech-showcase.lovable.app"];
+
+/** Where Mercado Pago sends the buyer back: the browser's origin only when it is the store's own https host. */
+export function returnOrigin(origin: string | undefined): string {
+  try {
+    const url = new URL(origin ?? "");
+    if (url.protocol === "https:" && STORE_HOSTS.includes(url.hostname)) return url.origin;
+  } catch { /* fall through */ }
+  return "https://unnixa.com.br";
+}
+
+/** Checkout Pro preference for card payments (credit and debit). Charges nothing until the buyer pays. */
+export async function createCardCheckout(order: { id: string; order_code: string; total_cents: number; customer_email: string | null }, origin: string | undefined): Promise<string> {
+  const back = `${returnOrigin(origin)}/?pagamento_pedido=${encodeURIComponent(order.order_code)}`;
+  const preference = (await mercadopago("checkout/preferences", {
+    method: "POST",
+    body: {
+      items: [{ id: order.order_code, title: `Unnixa pedido ${order.order_code}`, quantity: 1, unit_price: order.total_cents / 100, currency_id: "BRL" }],
+      external_reference: order.id,
+      notification_url: notificationUrl(),
+      back_urls: { success: back, pending: back, failure: back },
+      auto_return: "approved",
+      statement_descriptor: "UNNIXA",
+      ...(order.customer_email ? { payer: { email: order.customer_email } } : {}),
+      payment_methods: { excluded_payment_types: [{ id: "ticket" }, { id: "atm" }], installments: 12 },
+    },
+  })) as { init_point?: string };
+  if (!preference.init_point) throw new MercadoPagoError("Checkout sem link");
+  return preference.init_point;
+}
+
 type PixResult = { qrCode: string; qrBase64: string; expiresAt: string } | null;
 
 /** Creates the order's Pix in Mercado Pago once; never throws — on failure the static Pix stays available. */
@@ -105,7 +136,7 @@ export async function checkOrderPayment(db: Db, orderId: string): Promise<void> 
   }
 }
 
-/** Refunds the full approved Pix of a cancelled order. */
+/** Refunds the full approved payment (Pix or card) of a cancelled order. */
 export async function refundOrder(db: Db, order: { id: string; mp_payment_id: string }): Promise<void> {
   const refund = (await mercadopago(`v1/payments/${order.mp_payment_id}/refunds`, { method: "POST", body: {}, idempotencyKey: `refund-${order.id}-1` })) as { id?: number | string };
   await db.from("orders").update({ mp_refund_id: refund.id ? String(refund.id) : null, mp_payment_status: "refunded", refund_recorded_at: new Date().toISOString() }).eq("id", order.id);
@@ -113,7 +144,7 @@ export async function refundOrder(db: Db, order: { id: string; mp_payment_id: st
 
 /** Scheduled safety net for lost notifications. */
 export async function reconcilePendingPayments(db: Db): Promise<number> {
-  const { data } = await db.from("orders").select("id").in("status", ["awaiting_payment", "payment_reported"]).is("cancelled_at", null).not("mp_payment_id", "is", null).gt("created_at", new Date(Date.now() - 3 * 86400000).toISOString()).limit(50);
+  const { data } = await db.from("orders").select("id").in("status", ["awaiting_payment", "payment_reported"]).is("cancelled_at", null).gt("created_at", new Date(Date.now() - 3 * 86400000).toISOString()).limit(50);
   for (const row of data ?? []) await checkOrderPayment(db, row.id).catch(() => undefined);
   return data?.length ?? 0;
 }

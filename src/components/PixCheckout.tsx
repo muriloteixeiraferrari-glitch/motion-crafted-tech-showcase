@@ -2,7 +2,7 @@ import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { orderWhatsAppUrl, type CreatedOrder } from "@/lib/checkout";
-import { getOrderPaymentStatus, reportOrderPayment } from "@/lib/checkout.functions";
+import { getOrderPaymentStatus, reportOrderPayment, startCardPayment } from "@/lib/checkout.functions";
 import { CancellationRequest } from "@/components/CancellationRequest";
 import {
   Dialog,
@@ -77,13 +77,19 @@ export function PixCheckout({
   const report = useServerFn(reportOrderPayment);
   const reportMutation = useMutation({ mutationFn: report });
   const open = product !== null;
+  const startCard = useServerFn(startCardPayment);
+  const [cardStarted, setCardStarted] = React.useState(false);
+  const cardMutation = useMutation({
+    mutationFn: startCard,
+    onSuccess: (result) => { if (result.ok) { setCardStarted(true); const tab = window.open(result.url, "_blank"); if (tab) tab.opener = null; else window.location.href = result.url; } },
+  });
   const checkStatus = useServerFn(getOrderPaymentStatus);
   const queryClient = useQueryClient();
   const mp = order?.mercadoPago ?? null;
   const statusQuery = useQuery({
     queryKey: ["order-payment", order?.orderId],
     queryFn: () => checkStatus({ data: { orderId: order!.orderId } }),
-    enabled: open && !!mp && !!order,
+    enabled: open && !!order && (!!mp || cardStarted),
     refetchInterval: (query) => (query.state.data?.status === "paid" ? false : 5000),
   });
   const paid = statusQuery.data?.status === "paid";
@@ -148,6 +154,14 @@ export function PixCheckout({
 
         {order && <p className="text-xs text-muted-foreground">Entrega: {order.formattedAddress}. Total inclui produtos e frete. {mp ? "O pagamento é confirmado automaticamente pelo Mercado Pago." : "A loja confirma o pagamento após conferir o comprovante."}</p>}
         {paid && <div role="status" className="rounded-2xl border border-primary bg-primary/10 p-4 text-center"><p className="font-semibold text-primary">Pagamento confirmado!</p><p className="mt-1 text-sm text-muted-foreground">Recebemos seu Pix. Seu pedido {order?.orderCode} já está sendo preparado para envio; acompanhe em Minha conta.</p></div>}
+
+        {order && !paid && <div className="space-y-2 rounded-2xl border border-border bg-background/60 p-4">
+          <p className="text-sm font-medium">Prefere cartão de crédito ou débito?</p>
+          <button type="button" onClick={() => cardMutation.mutate({ data: { orderId: order.orderId, origin: window.location.origin } })} disabled={cardMutation.isPending} className="block w-full rounded-full border border-primary px-4 py-3 text-center text-sm font-medium text-primary transition hover:bg-primary/10 disabled:opacity-60">{cardMutation.isPending ? "Abrindo Mercado Pago…" : "Pagar com cartão"}</button>
+          <p className="text-xs text-muted-foreground">Abre a página segura do Mercado Pago numa nova aba. Crédito em até 12x. Depois de pagar, volte aqui: esta tela confirma sozinha.</p>
+          {cardMutation.data && !cardMutation.data.ok && <p role="alert" className="text-xs text-destructive">{cardMutation.data.error}</p>}
+          {cardMutation.isError && <p role="alert" className="text-xs text-destructive">Não consegui abrir o pagamento com cartão. Tente novamente.</p>}
+        </div>}
 
         <div className="flex justify-center rounded-2xl border border-border bg-white p-4">
           {qr ? (

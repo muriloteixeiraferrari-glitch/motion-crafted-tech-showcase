@@ -193,11 +193,28 @@ export const getOrderPaymentStatus = createServerFn({ method: "POST" })
     const read = () => bag.db.from("orders").select("status, mp_payment_id, cancelled_at").eq("id", data.orderId).eq("bag_id", bag.id).maybeSingle();
     const { data: order } = await read();
     if (!order) return { status: null };
-    if (order.mp_payment_id && !order.cancelled_at && ["awaiting_payment", "payment_reported"].includes(order.status)) {
+    if (!order.cancelled_at && ["awaiting_payment", "payment_reported"].includes(order.status)) {
       const { checkOrderPayment } = await import("./mercadopago.server");
       await checkOrderPayment(bag.db, data.orderId).catch((error) => console.error("Payment check failed", error));
       const { data: fresh } = await read();
       return { status: fresh?.status ?? order.status };
     }
     return { status: order.status };
+  });
+
+/** Opens Mercado Pago's own page for credit or debit card payment of this visitor's order. */
+export const startCardPayment = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => z.object({ orderId: z.string().uuid(), origin: z.string().max(200).optional() }).parse(input))
+  .handler(async ({ data }): Promise<{ ok: true; url: string } | { ok: false; error: string }> => {
+    const { currentBag } = await import("./bag.server");
+    const bag = await currentBag();
+    const { data: order } = await bag.db.from("orders").select("id, order_code, total_cents, customer_email, status, cancelled_at").eq("id", data.orderId).eq("bag_id", bag.id).maybeSingle();
+    if (!order || order.cancelled_at || !["awaiting_payment", "payment_reported"].includes(order.status)) return { ok: false, error: "Este pedido não pode mais ser pago." };
+    try {
+      const { createCardCheckout } = await import("./mercadopago.server");
+      return { ok: true, url: await createCardCheckout(order, data.origin) };
+    } catch (error) {
+      console.error("Card checkout failed", error);
+      return { ok: false, error: "Não consegui abrir o pagamento com cartão agora. Tente novamente ou pague com Pix." };
+    }
   });
