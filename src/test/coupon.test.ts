@@ -18,4 +18,13 @@ describe("cupons", () => {
     expect(createOrderSchema.safeParse({ ...order, couponCode: ["AB", "CD"] }).success).toBe(false);
   });
   it("normaliza o código", () => { expect(couponCodeSchema.parse(" bemvindo10 ")).toBe("BEMVINDO10"); });
+  it("NATAL10 vale até o fim de 31 de dezembro de 2026 em Brasília", () => {
+    const natal = { ...base, code: "NATAL10", kind: "percent", value: 10, expires_at: "2027-01-01T03:00:00Z" };
+    expect(discountFor(natal, 2490, new Date("2026-12-13T05:30:00Z"))).toBe(249);
+    expect(discountFor(natal, 2490, new Date("2027-01-01T02:59:59Z"))).toBe(249);
+    expect(discountFor(natal, 2490, new Date("2027-01-01T03:00:00Z"))).toBeNull();
+  });
+  it("BEMVINDO10 continua sem prazo de vencimento", () => {
+    expect(discountFor({ ...base, code: "BEMVINDO10", kind: "percent", value: 10 }, 2490, new Date("2027-02-01T00:00:00Z"))).toBe(249);
+  });
 });

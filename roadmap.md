@@ -1,7 +1,7 @@
 # Roadmap
 
-- [ ] Compactar anúncio com galeria e setinhas; mover passeio e régua para a página do cabo
-- [ ] Conferir NATAL10 até 31/12/2026 e BEMVINDO10 sem vencimento
+- [x] Manter tamanho do anúncio, mostrar fotos com setinhas; mover passeio e régua para a página do cabo
+- [x] Conferir NATAL10 até 31/12/2026 e BEMVINDO10 sem vencimento
 
 - [x] Recortar frente e verso da embalagem e refinar o cabo enrolado
 - [x] Criar passeio lateral com régua de 180 cm e afastamento final; testar no computador e celular

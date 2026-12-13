@@ -2,20 +2,7 @@ import { Link, useHydrated } from "@tanstack/react-router";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useRef, useState } from "react";
 import { cableProduct } from "@/lib/cable";
-import wholePhoto from "@/assets/cabo-coil.webp.asset.json";
-import lightningPhoto from "@/assets/cabo-real-lightning.webp.asset.json";
-import usbPhoto from "@/assets/cabo-real-usb.webp.asset.json";
-import frontPhoto from "@/assets/cabo-frente.webp.asset.json";
-import backPhoto from "@/assets/cabo-verso.webp.asset.json";
-import { CableTour } from "@/components/CableTour";
-
-const photos = [
-  { image: wholePhoto.url, label: "Cabo inteiro", alt: "Cabo real trançado preto enrolado com pontas USB-A e Lightning" },
-  { image: lightningPhoto.url, label: "Lightning e USB-C", alt: "Detalhe real da ponta Lightning e do adaptador USB-C abertos" },
-  { image: usbPhoto.url, label: "USB-A e USB-C", alt: "Detalhe real da ponta USB-A e do adaptador USB-C abertos" },
-  { image: frontPhoto.url, label: "Embalagem · frente", alt: "Frente da embalagem do cabo 4 em 1 sem fundo" },
-  { image: backPhoto.url, label: "Embalagem · verso", alt: "Verso da embalagem do cabo 4 em 1 sem fundo" },
-];
+import { cablePhotos as photos } from "@/lib/cable-photos";
 
 export function CableAd({ onBuy }: { onBuy: () => void }) {
   const [selected, setSelected] = useState(0);
@@ -35,10 +22,12 @@ export function CableAd({ onBuy }: { onBuy: () => void }) {
         <span className="text-xs uppercase tracking-[0.2em] text-primary">4 em 1 · Lightning · USB-A</span>
         <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs text-primary">Promoção</span>
       </div>
-      {selected === 1 || selected === 2 ? <CableTour key={selected} startAtEnd={selected === 1} /> : <div className="pointer-events-none relative my-6 flex h-56 items-center justify-center [perspective:900px]">
+      <div className="pointer-events-none relative z-20 my-6 flex h-56 items-center justify-center [perspective:900px]">
         <div className="absolute inset-x-8 top-1/2 h-10 rounded-full bg-accent/20 blur-2xl" />
-        <motion.img data-testid="cable-ad-image" src={photo.image} alt={photo.alt} loading="lazy" width={1200} height={900} style={{ scale: hydrated && reduced ? 1 : scale, rotateX: hydrated && reduced ? 0 : rotateX, y: hydrated && reduced ? 0 : y }} className="relative h-full w-full object-contain drop-shadow-[0_8px_18px_var(--glow-blue)] motion-reduce:transform-none!" />
-      </div>}
+        <motion.img data-testid="cable-ad-image" src={photo.image} alt={photo.alt} loading="lazy" width={1200} height={900} style={{ scale: hydrated && reduced ? 1 : scale, rotateX: hydrated && reduced ? 0 : rotateX, y: hydrated && reduced ? 0 : y }} className="pointer-events-none relative h-full w-full object-contain drop-shadow-[0_8px_18px_var(--glow-blue)] motion-reduce:transform-none!" />
+        <button type="button" aria-label="Foto anterior do cabo" onClick={() => setSelected((value) => (value + photos.length - 1) % photos.length)} className="pointer-events-auto absolute left-0 z-20 flex size-9 items-center justify-center rounded-full border border-border bg-background/80 text-foreground transition hover:bg-card">←</button>
+        <button type="button" aria-label="Próxima foto do cabo" onClick={() => setSelected((value) => (value + 1) % photos.length)} className="pointer-events-auto absolute right-0 z-20 flex size-9 items-center justify-center rounded-full border border-border bg-background/80 text-foreground transition hover:bg-card">→</button>
+      </div>
       <div role="group" aria-label="Fotos do cabo" className="relative z-20 mb-6 grid grid-cols-3 gap-2">
         {photos.map((item, index) => <button key={item.label} type="button" aria-label={`Mostrar foto: ${item.label}`} aria-pressed={selected === index} onClick={() => setSelected(index)} className={`flex min-w-0 flex-col items-center gap-1 rounded-xl border p-2 transition focus-visible:outline-2 focus-visible:outline-primary ${selected === index ? "border-primary bg-primary/10" : "border-border bg-background/40 hover:bg-card"}`}>
           <img src={item.image} alt="" width={1200} height={900} loading="lazy" className="h-10 w-full object-contain" />

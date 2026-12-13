@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useShop } from "@/components/ShopProvider";
 import { cableProduct } from "@/lib/cable";
+import { CableDetailGallery } from "@/components/CableDetailGallery";
+import { CableTour } from "@/components/CableTour";
 
 export const Route = createFileRoute("/produtos/cabo-4-em-1")({
   head: () => ({ meta: [
@@ -24,10 +26,7 @@ function CableDetails() {
       </header>
       <div className="mx-auto max-w-6xl px-6 pb-20 pt-8">
         <div className="grid items-center gap-10 md:grid-cols-2">
-          <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl border border-border bg-card/50 p-8">
-            <div className="absolute h-64 w-64 rounded-full bg-accent/20 blur-3xl" />
-            <img src={cableProduct.img} alt="Foto do cabo 4 em 1 trançado preto com tira de velcro" width={1448} height={1086} fetchPriority="high" className="relative h-full w-full object-contain" />
-          </div>
+          <CableDetailGallery />
           <div>
             <span className="text-xs uppercase tracking-[0.2em] text-primary">Conecte. Carregue. Continue.</span>
             <h1 className="mt-4 text-4xl font-semibold tracking-tight md:text-6xl">{cableProduct.name}</h1>
@@ -37,6 +36,14 @@ function CableDetails() {
             <p className="mt-3 text-xs text-muted-foreground">Informe seu endereço, escolha o frete e pague com Pix.</p>
           </div>
         </div>
+        <section className="premium-surface mt-12 rounded-3xl border border-border p-5 md:p-10">
+          <div className="mx-auto max-w-2xl">
+            <span className="text-xs uppercase tracking-wider text-primary">Explore o comprimento</span>
+            <h2 className="mt-3 text-2xl font-semibold tracking-tight md:text-3xl">Percorra os 180 cm do cabo</h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Arraste para os lados para ir de uma ponta à outra. A régua acompanha o percurso; no final, a câmera se afasta para mostrar o cabo inteiro.</p>
+            <CableTour />
+          </div>
+        </section>
         <section className="mt-16 rounded-3xl border border-border p-6 md:p-10">
           <h2 className="text-2xl font-semibold">Detalhes do cabo</h2>
           <dl className="mt-8 grid gap-6 sm:grid-cols-2 md:grid-cols-3">
