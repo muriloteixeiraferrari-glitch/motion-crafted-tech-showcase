@@ -28,7 +28,7 @@ const products = showcaseProducts;
 const benefits = [
   { t: "Garantia de 30 dias", d: "Cobertura total e troca rápida, sem burocracia." },
   { t: "Frete pelo Melhor Envio", d: "Consulte preços e prazos de transportadoras para o seu CEP antes de pagar." },
-  { t: "Ecossistema conectado", d: "Todos os produtos conversam entre si em um único app." },
+  { t: "Produtos com preços imperdíveis", d: "Tecnologia para o seu dia a dia, com ofertas que valem a pena." },
 ];
 
 function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
