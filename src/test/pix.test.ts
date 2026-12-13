@@ -30,7 +30,7 @@ describe("Pix BR Code", () => {
     expect(sanitize("***", 25)).toBe("");
   });
 
-  it("builds a dynamic payload with the cable's promo price", () => {
+  it("builds a static payload with the cable's promo price", () => {
     const payload = buildPixPayload({
       key: "teste@nexora.com.br",
       merchantName: "NEXORA",
@@ -38,8 +38,8 @@ describe("Pix BR Code", () => {
       amount: 24.9,
     });
 
-    // payload format "01", point of initiation "12" (dynamic)
-    expect(payload.startsWith("000201010212")).toBe(true);
+    // payload format "01", point of initiation "11" (static)
+    expect(payload.startsWith("000201010211")).toBe(true);
     // merchant account info: GUI + key, sized 40 chars
     expect(payload).toContain("26410014br.gov.bcb.pix0119teste@nexora.com.br");
     expect(payload).toContain("5303986"); // currency BRL
@@ -55,7 +55,7 @@ describe("Pix BR Code", () => {
     expect(payload.slice(-8, -4)).toBe("6304");
     expect(payload.slice(-4)).toBe(crc16(payload.slice(0, -4)));
     expect(payload).toContain("540524.90");
-    expect(payload).toContain("NEXORA-ALTONEX4EM1");
+    expect(payload).toContain("NEXORAALTONEX4EM1");
     expect(payload).toContain(PIX_CONFIG.key);
   });
 
@@ -67,6 +67,12 @@ describe("Pix BR Code", () => {
     });
     expect(payload.startsWith("000201010211")).toBe(true);
     expect(payload).not.toContain("5405");
+  });
+
+  it("uses only alphanumeric characters in an explicit reference", () => {
+    const payload = pixPayloadFor("R$ 24,90", "NEX-1234 AB!*_");
+    expect(payload).toContain("NEX1234AB");
+    expect(payload).not.toContain("NEX-1234");
   });
 
   it("refuses a payload without a key", () => {

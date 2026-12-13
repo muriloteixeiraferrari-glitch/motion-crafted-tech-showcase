@@ -5,7 +5,7 @@
  * string. Both carry the same text payload: a concatenation of TLV fields
  * (ID + 2-digit length + value), closed by a CRC16-CCITT checksum.
  *
- * Reference: Bacen's "QR Code Dinâmico" / EMVCo QR Code Specification for
+ * Reference: Bacen's BR Code / EMVCo QR Code Specification for
  * Payment Systems, Merchant-Presented Mode.
  */
 
@@ -125,12 +125,12 @@ export function buildPixPayload({
   );
 
   const hasAmount = amount != null && amount > 0;
-  const reference = sanitize(txid ?? "***", 25, true) || "***";
+  const reference = txid === "***" || !txid ? "***" : sanitize(txid, 25).replace(/[^A-Z0-9]/g, "") || "***";
 
   let payload =
     tlv("00", "01") +
-    // "12" = dynamic (amount fixed by the merchant), "11" = static.
-    tlv("01", hasAmount ? "12" : "11") +
+    // Direct-key Pix is static, including when the amount is provided.
+    tlv("01", "11") +
     merchantAccount +
     tlv("52", "0000") +
     tlv("53", "986") +

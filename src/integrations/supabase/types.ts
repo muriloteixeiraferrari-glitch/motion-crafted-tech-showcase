@@ -17,6 +17,7 @@ export type Database = {
       delivery_quotes: {
         Row: {
           ai_note: string | null
+          bag_id: string | null
           city: string
           complement: string | null
           created_at: string
@@ -28,6 +29,10 @@ export type Database = {
           neighborhood: string
           postal_code: string
           price_cents: number
+          quoted_items: Json | null
+          shipping_carrier: string | null
+          shipping_service: string | null
+          shipping_service_id: string | null
           state: string
           street: string
           street_number: string
@@ -35,10 +40,11 @@ export type Database = {
         ComputedFields: never
         Insert: {
           ai_note?: string | null
+          bag_id?: string | null
           city: string
           complement?: string | null
           created_at?: string
-          distance_km: number
+          distance_km?: number
           expires_at?: string
           id?: string
           max_business_days: number
@@ -46,12 +52,17 @@ export type Database = {
           neighborhood: string
           postal_code: string
           price_cents: number
+          quoted_items?: Json | null
+          shipping_carrier?: string | null
+          shipping_service?: string | null
+          shipping_service_id?: string | null
           state: string
           street: string
           street_number: string
         }
         Update: {
           ai_note?: string | null
+          bag_id?: string | null
           city?: string
           complement?: string | null
           created_at?: string
@@ -63,11 +74,23 @@ export type Database = {
           neighborhood?: string
           postal_code?: string
           price_cents?: number
+          quoted_items?: Json | null
+          shipping_carrier?: string | null
+          shipping_service?: string | null
+          shipping_service_id?: string | null
           state?: string
           street?: string
           street_number?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "delivery_quotes_bag_id_fkey"
+            columns: ["bag_id"]
+            isOneToOne: false
+            referencedRelation: "shopping_bags"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       order_items: {
         Row: {
@@ -113,6 +136,7 @@ export type Database = {
       }
       orders: {
         Row: {
+          bag_id: string | null
           created_at: string
           customer_name: string
           customer_phone: string
@@ -127,6 +151,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          bag_id?: string | null
           created_at?: string
           customer_name: string
           customer_phone: string
@@ -140,6 +165,7 @@ export type Database = {
           total_cents: number
         }
         Update: {
+          bag_id?: string | null
           created_at?: string
           customer_name?: string
           customer_phone?: string
@@ -154,6 +180,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "orders_bag_id_fkey"
+            columns: ["bag_id"]
+            isOneToOne: false
+            referencedRelation: "shopping_bags"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "orders_quote_id_fkey"
             columns: ["quote_id"]
             isOneToOne: false
@@ -161,6 +194,28 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      shopping_bags: {
+        Row: {
+          created_at: string
+          id: string
+          items: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          items?: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          items?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: []
       }
     }
     Views: {

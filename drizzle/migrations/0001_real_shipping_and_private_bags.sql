@@ -1,0 +1,11 @@
+CREATE TABLE public.shopping_bags (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), items jsonb NOT NULL DEFAULT '[]'::jsonb, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
+GRANT ALL ON public.shopping_bags TO service_role;
+ALTER TABLE public.shopping_bags ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.delivery_quotes ADD COLUMN bag_id uuid REFERENCES public.shopping_bags(id), ADD COLUMN shipping_service text, ADD COLUMN shipping_carrier text, ADD COLUMN shipping_service_id text, ADD COLUMN quoted_items jsonb;
+CREATE INDEX delivery_quotes_bag_id_idx ON public.delivery_quotes(bag_id);
+ALTER TABLE public.delivery_quotes ALTER COLUMN distance_km SET DEFAULT 0;
+COMMENT ON COLUMN public.delivery_quotes.distance_km IS 'DEPRECATED for carrier quotes: no distance calculation; legacy estimates only.';
+ALTER TABLE public.orders ADD COLUMN bag_id uuid REFERENCES public.shopping_bags(id);
+CREATE INDEX orders_bag_id_idx ON public.orders(bag_id);
+CREATE INDEX IF NOT EXISTS orders_quote_id_idx ON public.orders(quote_id);
+CREATE INDEX IF NOT EXISTS order_items_order_id_idx ON public.order_items(order_id);

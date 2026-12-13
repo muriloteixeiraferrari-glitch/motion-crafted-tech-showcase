@@ -8,6 +8,13 @@
       "when": 1797055859395,
       "tag": "0000_create_order_checkout_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797133126747,
+      "tag": "0001_real_shipping_and_private_bags",
+      "breakpoints": true
     }
   ]
 }

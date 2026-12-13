@@ -4,20 +4,6 @@ import { formatBRL } from "@/lib/catalog";
 export const STORE_ORIGIN = "Rua das Artes, 691, Franca-SP, Brasil";
 export const STORE_WHATSAPP = "+5516992852287";
 
-// O lojista ainda não definiu a regra comercial. Nunca assumir frete grátis.
-export const SHIPPING_PRICING: {
-  baseCents: number;
-  perKmCents: number;
-  minimumCents: number;
-} | null = null;
-
-export function shippingPriceFor(distanceKm: number): number {
-  if (!SHIPPING_PRICING) throw new Error("O valor do frete ainda não foi configurado pelo lojista.");
-  if (!Number.isFinite(distanceKm) || distanceKm <= 0) throw new Error("Distância inválida");
-  const calculated = SHIPPING_PRICING.baseCents + Math.ceil(distanceKm) * SHIPPING_PRICING.perKmCents;
-  return Math.max(SHIPPING_PRICING.minimumCents, calculated);
-}
-
 export const deliveryAddressSchema = z.object({
   customerName: z.string().trim().min(3).max(100),
   customerPhone: z.string().trim().min(10).max(20),
@@ -32,18 +18,10 @@ export const deliveryAddressSchema = z.object({
 
 export type DeliveryAddress = z.infer<typeof deliveryAddressSchema>;
 
-export const shippingEstimateSchema = z.object({
-  distanceKm: z.number().positive().max(5000),
-  minBusinessDays: z.number().int().min(1).max(60),
-  maxBusinessDays: z.number().int().min(1).max(90),
-  note: z.string().trim().min(1).max(240),
-}).refine((estimate) => estimate.maxBusinessDays >= estimate.minBusinessDays, {
-  message: "Prazo máximo menor que o mínimo",
-});
-
 export type ShippingQuote = {
   quoteId: string;
-  distanceKm: number;
+  service: string;
+  carrier: string;
   minBusinessDays: number;
   maxBusinessDays: number;
   priceCents: number;
@@ -52,7 +30,7 @@ export type ShippingQuote = {
 };
 
 export type ShippingQuoteResult =
-  | { ok: true; quote: ShippingQuote }
+  | { ok: true; quotes: ShippingQuote[] }
   | { ok: false; error: string };
 
 export const createOrderSchema = z.object({
@@ -73,8 +51,8 @@ export type CreatedOrder = {
   formattedAddress: string;
   subtotalCents: number;
   shippingCents: number;
+  shippingService: string;
   totalCents: number;
-  distanceKm: number;
   minBusinessDays: number;
   maxBusinessDays: number;
   items: Array<{ productId: string; name: string; quantity: number; unitPriceCents: number }>;
@@ -114,7 +92,7 @@ export function orderWhatsAppUrl(order: CreatedOrder): string {
     `Entrega: ${order.formattedAddress}`,
     `Cliente: ${order.customerName}`,
     `Telefone: ${order.customerPhone}`,
-    `Frete: ${formatBRL(order.shippingCents)}`,
+    `Frete: ${formatBRL(order.shippingCents)} — ${order.shippingService}`,
     `Prazo estimado: ${order.minBusinessDays} a ${order.maxBusinessDays} dias úteis`,
     `Total: ${formatBRL(order.totalCents)}`,
     "",
