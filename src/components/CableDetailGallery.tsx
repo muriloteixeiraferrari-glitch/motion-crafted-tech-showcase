@@ -1,18 +1,21 @@
 import { useState } from "react";
 import { cablePhotos } from "@/lib/cable-photos";
+import { CablePhotoTransition } from "@/components/CablePhotoTransition";
 
 export function CableDetailGallery() {
   const [selected, setSelected] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const select = (index: number, nextDirection: number) => { setDirection(nextDirection); setSelected(index); };
   const photo = cablePhotos[selected] ?? cablePhotos[0]!;
   return <div>
     <div className="premium-surface relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl border border-border p-6">
-      <img src={photo.image} alt={photo.alt} width={1200} height={900} fetchPriority="high" data-testid="cable-detail-image" className="h-full w-full object-contain" />
-      <button type="button" aria-label="Foto anterior do produto" onClick={() => setSelected((value) => (value + cablePhotos.length - 1) % cablePhotos.length)} className="absolute left-3 flex size-10 items-center justify-center rounded-full border border-border bg-background/80 hover:bg-card">←</button>
-      <button type="button" aria-label="Próxima foto do produto" onClick={() => setSelected((value) => (value + 1) % cablePhotos.length)} className="absolute right-3 flex size-10 items-center justify-center rounded-full border border-border bg-background/80 hover:bg-card">→</button>
-      <span className="absolute bottom-4 text-xs text-muted-foreground">{selected + 1} / {cablePhotos.length} · {photo.label}</span>
+      <CablePhotoTransition selected={selected} direction={direction} testId="cable-detail-image" priority />
+      <button type="button" aria-label="Foto anterior do produto" onClick={() => select((selected + cablePhotos.length - 1) % cablePhotos.length, -1)} className="product-glass-control absolute left-3 flex size-11 items-center justify-center rounded-full">←</button>
+      <button type="button" aria-label="Próxima foto do produto" onClick={() => select((selected + 1) % cablePhotos.length, 1)} className="product-glass-control absolute right-3 flex size-11 items-center justify-center rounded-full">→</button>
+      <span aria-live="polite" className="product-glass-control absolute bottom-4 rounded-full px-4 py-2 text-xs">{selected + 1} / {cablePhotos.length} · {photo.label}</span>
     </div>
     <div role="group" aria-label="Fotos do produto" className="mt-3 grid grid-cols-5 gap-2">
-      {cablePhotos.map((item, index) => <button key={item.label} type="button" aria-label={`Ver foto: ${item.label}`} aria-pressed={selected === index} onClick={() => setSelected(index)} className={`min-w-0 rounded-xl border p-2 ${selected === index ? "border-primary bg-primary/10" : "border-border bg-card/40"}`}><img src={item.image} alt="" width={1200} height={900} loading="lazy" className="h-12 w-full object-contain" /></button>)}
+      {cablePhotos.map((item, index) => <button key={item.label} type="button" aria-label={`Ver foto: ${item.label}`} aria-pressed={selected === index} onClick={() => select(index, index > selected ? 1 : -1)} className={`product-glass-control min-w-0 rounded-xl p-2 ${selected === index ? "ring-1 ring-primary" : ""}`}><img src={item.image} alt="" width={1200} height={900} loading="lazy" className="h-12 w-full object-contain" /></button>)}
     </div>
     <p className="mt-3 text-xs text-muted-foreground">Fotos com fundo removido e acabamento retocado.</p>
   </div>;

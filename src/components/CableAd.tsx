@@ -3,10 +3,12 @@ import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion
 import { useRef, useState } from "react";
 import { cableProduct } from "@/lib/cable";
 import { cablePhotos as photos } from "@/lib/cable-photos";
+import { CablePhotoTransition } from "@/components/CablePhotoTransition";
 
 export function CableAd({ onBuy }: { onBuy: () => void }) {
   const [selected, setSelected] = useState(0);
-  const photo = photos[selected] ?? photos[0]!;
+  const [direction, setDirection] = useState(1);
+  const select = (index: number, nextDirection: number) => { setDirection(nextDirection); setSelected(index); };
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const hydrated = useHydrated();
@@ -24,12 +26,14 @@ export function CableAd({ onBuy }: { onBuy: () => void }) {
       </div>
       <div className="pointer-events-none relative z-20 my-6 flex h-56 items-center justify-center [perspective:900px]">
         <div className="absolute inset-x-8 top-1/2 h-10 rounded-full bg-accent/20 blur-2xl" />
-        <motion.img data-testid="cable-ad-image" src={photo.image} alt={photo.alt} loading="lazy" width={1200} height={900} style={{ scale: hydrated && reduced ? 1 : scale, rotateX: hydrated && reduced ? 0 : rotateX, y: hydrated && reduced ? 0 : y }} className="pointer-events-none relative h-full w-full object-contain drop-shadow-[0_8px_18px_var(--glow-blue)] motion-reduce:transform-none!" />
-        <button type="button" aria-label="Foto anterior do cabo" onClick={() => setSelected((value) => (value + photos.length - 1) % photos.length)} className="pointer-events-auto absolute left-0 z-20 flex size-9 items-center justify-center rounded-full border border-border bg-background/80 text-foreground transition hover:bg-card">←</button>
-        <button type="button" aria-label="Próxima foto do cabo" onClick={() => setSelected((value) => (value + 1) % photos.length)} className="pointer-events-auto absolute right-0 z-20 flex size-9 items-center justify-center rounded-full border border-border bg-background/80 text-foreground transition hover:bg-card">→</button>
+        <motion.div style={{ scale: hydrated && reduced ? 1 : scale, rotateX: hydrated && reduced ? 0 : rotateX, y: hydrated && reduced ? 0 : y }} className="pointer-events-none relative h-full w-full motion-reduce:transform-none!">
+          <CablePhotoTransition selected={selected} direction={direction} testId="cable-ad-image" />
+        </motion.div>
+        <button type="button" aria-label="Foto anterior do cabo" onClick={() => select((selected + photos.length - 1) % photos.length, -1)} className="product-glass-control pointer-events-auto absolute left-0 z-20 flex size-10 items-center justify-center rounded-full">←</button>
+        <button type="button" aria-label="Próxima foto do cabo" onClick={() => select((selected + 1) % photos.length, 1)} className="product-glass-control pointer-events-auto absolute right-0 z-20 flex size-10 items-center justify-center rounded-full">→</button>
       </div>
       <div role="group" aria-label="Fotos do cabo" className="relative z-20 mb-6 grid grid-cols-3 gap-2">
-        {photos.map((item, index) => <button key={item.label} type="button" aria-label={`Mostrar foto: ${item.label}`} aria-pressed={selected === index} onClick={() => setSelected(index)} className={`flex min-w-0 flex-col items-center gap-1 rounded-xl border p-2 transition focus-visible:outline-2 focus-visible:outline-primary ${selected === index ? "border-primary bg-primary/10" : "border-border bg-background/40 hover:bg-card"}`}>
+        {photos.map((item, index) => <button key={item.label} type="button" aria-label={`Mostrar foto: ${item.label}`} aria-pressed={selected === index} onClick={() => select(index, index > selected ? 1 : -1)} className={`product-glass-control flex min-w-0 flex-col items-center gap-1 rounded-xl p-2 ${selected === index ? "ring-1 ring-primary" : ""}`}>
           <img src={item.image} alt="" width={1200} height={900} loading="lazy" className="h-10 w-full object-contain" />
           <span className="text-center text-[10px] leading-tight text-muted-foreground">{item.label}</span>
         </button>)}

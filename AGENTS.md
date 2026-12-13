@@ -36,6 +36,7 @@ use the editor.
 - The cable product data lives in src/lib/cable.ts and is shared by its ad, detail route and Pix checkout to keep purchase details consistent.
 - The cable ad uses a stretched Link with purchase and manual photo-selector buttons layered above it; show cutouts from the owner's real photos, not invented connectors, while the detail route keeps sourced specs.
 - Cable photos are shared in cable-photos.ts by the storefront and detail gallery; storefront selectors show ordinary photos only, never the tour — why: preserve a fixed ad footprint across selections.
+- CablePhotoTransition shares manual sliding/fading photo transitions between galleries with reduced-motion support; glass controls use shared semantic CSS — why: keep both product views consistent without autoplay or layout shifts.
 
 - Guest bags are stored in Lovable Cloud and scoped by a server-issued HttpOnly cookie; quote/order handlers check the same bag to avoid cross-visitor access.
 - Shipping uses the linked Melhor Envio production connector and confirmed packed product measurements; never substitute AI, made-up rates, or free shipping.

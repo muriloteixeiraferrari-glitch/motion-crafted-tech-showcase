@@ -182,6 +182,17 @@ header > nav, header a.rounded-full, header div > a.rounded-full { backdrop-filt
   box-shadow: inset 0 1px 0 var(--surface-highlight), 0 16px 48px var(--surface-shadow);
 }
 .store-intro h1 { font-weight: 600; letter-spacing: -0.065em; }
+.product-glass-control {
+  color: var(--foreground);
+  border: 1px solid color-mix(in oklab, var(--foreground) 18%, transparent);
+  background: linear-gradient(145deg, color-mix(in oklab, var(--foreground) 12%, transparent), var(--surface-glass));
+  backdrop-filter: saturate(170%) blur(18px);
+  box-shadow: inset 0 1px 0 var(--surface-highlight), inset 0 -1px 0 var(--surface-shadow), 0 6px 20px var(--surface-shadow);
+  transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 250ms;
+}
+button.product-glass-control:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 var(--surface-highlight), 0 8px 24px var(--surface-shadow); }
+button.product-glass-control:active { transform: scale(0.96); }
+button.product-glass-control:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 .store-header a, .premium-surface button, #contato a {
   transition-duration: 250ms;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
@@ -190,4 +201,5 @@ section[id] { scroll-margin-top: 7rem; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .store-header a, .premium-surface button, #contato a { transition: none; }
+  button.product-glass-control:hover, button.product-glass-control:active { transform: none; }
 }
