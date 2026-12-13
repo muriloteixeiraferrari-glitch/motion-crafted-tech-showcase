@@ -25,15 +25,15 @@ describe("Pix BR Code", () => {
 
   it("strips accents and caps the fields the receipt accepts", () => {
     expect(sanitize("São Paulo", 15)).toBe("SAO PAULO");
-    expect(sanitize("Nexora Tecnologia", 25)).toBe("NEXORA TECNOLOGIA");
+    expect(sanitize("Unnixa Tecnologia", 25)).toBe("UNNIXA TECNOLOGIA");
     expect(sanitize("***", 25, true)).toBe("***");
     expect(sanitize("***", 25)).toBe("");
   });
 
   it("builds a static payload with the cable's promo price", () => {
     const payload = buildPixPayload({
-      key: "teste@nexora.com.br",
-      merchantName: "NEXORA",
+      key: "teste@unnixa.com.br",
+      merchantName: "UNNIXA",
       merchantCity: "SAO PAULO",
       amount: 24.9,
     });
@@ -41,28 +41,28 @@ describe("Pix BR Code", () => {
     // payload format "01", point of initiation "11" (static)
     expect(payload.startsWith("000201010211")).toBe(true);
     // merchant account info: GUI + key, sized 40 chars
-    expect(payload).toContain("26410014br.gov.bcb.pix0119teste@nexora.com.br");
+    expect(payload).toContain("26410014br.gov.bcb.pix0119teste@unnixa.com.br");
     expect(payload).toContain("5303986"); // currency BRL
     expect(payload).toContain("540524.90"); // amount, 5 chars
     expect(payload).toContain("5802BR");
-    expect(payload).toContain("5906NEXORA");
+    expect(payload).toContain("5906UNNIXA");
     expect(payload).toContain("6009SAO PAULO");
     expect(payload).toContain("62070503***");
   });
 
   it("closes the payload with a checksum over everything before it", () => {
-    const payload = pixPayloadFor("R$ 24,90", "NEXORA-ALTONEX4EM1");
+    const payload = pixPayloadFor("R$ 24,90", "UNNIXA-ALTONEX4EM1");
     expect(payload.slice(-8, -4)).toBe("6304");
     expect(payload.slice(-4)).toBe(crc16(payload.slice(0, -4)));
     expect(payload).toContain("540524.90");
-    expect(payload).toContain("NEXORAALTONEX4EM1");
+    expect(payload).toContain("UNNIXAALTONEX4EM1");
     expect(payload).toContain(PIX_CONFIG.key);
   });
 
   it("leaves the amount out of a static payload", () => {
     const payload = buildPixPayload({
-      key: "teste@nexora.com.br",
-      merchantName: "NEXORA",
+      key: "teste@unnixa.com.br",
+      merchantName: "UNNIXA",
       merchantCity: "SAO PAULO",
     });
     expect(payload.startsWith("000201010211")).toBe(true);
@@ -77,7 +77,7 @@ describe("Pix BR Code", () => {
 
   it("refuses a payload without a key", () => {
     expect(() =>
-      buildPixPayload({ key: "  ", merchantName: "NEXORA", merchantCity: "SAO PAULO" }),
+      buildPixPayload({ key: "  ", merchantName: "UNNIXA", merchantCity: "SAO PAULO" }),
     ).toThrow();
   });
 
@@ -92,14 +92,14 @@ describe("Pix BR Code", () => {
   });
 
   it("normalizes only phones and leaves other key types alone", () => {
-    expect(normalizePixKey("teste@nexora.com.br")).toBe("teste@nexora.com.br");
+    expect(normalizePixKey("teste@unnixa.com.br")).toBe("teste@unnixa.com.br");
     expect(normalizePixKey("123.456.789-09")).toBe("123.456.789-09");
     expect(normalizePixKey("12345678901234")).toBe("12345678901234");
     expect(normalizePixKey("(11) 99999-9999")).toBe("+5511999999999");
 
     const payload = buildPixPayload({
       key: "(11) 99999-9999",
-      merchantName: "NEXORA",
+      merchantName: "UNNIXA",
       merchantCity: "SAO PAULO",
       amount: 24.9,
     });
@@ -108,7 +108,7 @@ describe("Pix BR Code", () => {
 
   it("uses the user's e-mail key unchanged in the store payment payload", () => {
     expect(PIX_CONFIG.key).toBe("muriloteixeiraferrari@gmail.com");
-    const payload = pixPayloadFor("R$ 24,90", "NEXORA-ALTONEX4EM1");
+    const payload = pixPayloadFor("R$ 24,90", "UNNIXA-ALTONEX4EM1");
     expect(payload).toContain("0131muriloteixeiraferrari@gmail.com");
     expect(payload).not.toContain("+5511999999999");
     expect(payload).toContain("540524.90");
@@ -120,7 +120,7 @@ describe("Pix BR Code", () => {
     expect(PIX_CONFIG.merchantName).toBe("MURILO TEIXEIRA FERRARI");
     expect(PIX_CONFIG.merchantCity).toBe("FRANCA-SP");
 
-    const payload = pixPayloadFor("R$ 24,90", "NEXORA-ALTONEX4EM1");
+    const payload = pixPayloadFor("R$ 24,90", "UNNIXA-ALTONEX4EM1");
     // Field 59 (merchant name, 23 chars) and field 60 (city, 9 chars).
     expect(payload).toContain("5923MURILO TEIXEIRA FERRARI");
     expect(payload).toContain("6009FRANCA-SP");

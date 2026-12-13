@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Trocar a marca para Unnixa em textos, títulos, produtos e Pix; conferir as páginas
+
 - [ ] Corrigir a imagem horizontal: USB-A com o mesmo acabamento da ponta Lightning
 - [x] Criar sacola persistente com quantidades e painel lateral no computador
 - [x] Finalizar pedido: endereço e contato antes do pagamento Pix

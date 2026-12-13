@@ -37,3 +37,5 @@ use the editor.
 - Guest bags are stored in Lovable Cloud and scoped by a server-issued HttpOnly cookie; quote/order handlers check the same bag to avoid cross-visitor access.
 - Shipping uses the linked Melhor Envio production connector and confirmed packed product measurements; never substitute AI, made-up rates, or free shipping.
 - Direct-key Pix remains static even with an amount, with alphanumeric explicit references; a payment report is not bank confirmation.
+
+- Brand renames change display names and metadata, not persisted catalog IDs or guest cookie names, to preserve existing bags and orders.

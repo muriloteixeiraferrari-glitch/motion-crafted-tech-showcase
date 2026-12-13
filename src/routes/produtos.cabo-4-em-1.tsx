@@ -4,9 +4,9 @@ import { cableProduct } from "@/lib/cable";
 
 export const Route = createFileRoute("/produtos/cabo-4-em-1")({
   head: () => ({ meta: [
-    { title: "Altomex 4 em 1 — Cabo 65W | Nexora" },
+    { title: "Altomex 4 em 1 — Cabo 65W | Unnixa" },
     { name: "description", content: "Cabo 4 em 1 de 1,8 m com Lightning e USB-A, potência de até 65W e R$ 24,90 na promoção. Pagamento por Pix." },
-    { property: "og:title", content: "Altomex 4 em 1 | Nexora" },
+    { property: "og:title", content: "Altomex 4 em 1 | Unnixa" },
     { property: "og:description", content: "Cabo trançado de 1,8 m com Lightning, USB-A e carregamento de até 65W. Veja os detalhes." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
@@ -19,7 +19,7 @@ function CableDetails() {
   return (
     <main className="min-h-screen bg-background text-foreground">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-8">
-        <Link to="/" className="text-xl font-semibold">Nexora</Link>
+        <Link to="/" className="text-xl font-semibold">Unnixa</Link>
         <Link to="/" hash="produtos" className="text-sm text-muted-foreground transition hover:text-foreground">← Voltar aos produtos</Link>
       </header>
       <div className="mx-auto max-w-6xl px-6 pb-20 pt-8">

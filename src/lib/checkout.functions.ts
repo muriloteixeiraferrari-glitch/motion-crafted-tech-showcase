@@ -23,7 +23,7 @@ export const estimateDelivery = createServerFn({ method: "POST" })
       if (!key || !lovableKey) return { ok: false, error: "O Melhor Envio ainda não está conectado. Fale com a loja." };
       const response = await fetch("https://connector-gateway.lovable.dev/udc_melhor_envio/api/v2/me/shipment/calculate", {
         method: "POST",
-        headers: { Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": key, "Content-Type": "application/json", Accept: "application/json", "User-Agent": "Nexora (muriloteixeiraferrari@gmail.com)" },
+        headers: { Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": key, "Content-Type": "application/json", Accept: "application/json", "User-Agent": "Unnixa (muriloteixeiraferrari@gmail.com)" },
         body: JSON.stringify({ from: { postal_code: ORIGIN_POSTAL_CODE }, to: { postal_code: data.postalCode.replace(/\D/g, "") }, products, options: { receipt: false, own_hand: false } }),
       });
       if (!response.ok) {

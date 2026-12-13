@@ -21,10 +21,10 @@ export type CheckoutProduct = {
   img?: string | undefined;
 };
 
-/** Reference label printed on the Pix receipt: "NEXORA-ALTONEX4EM1", max 25 chars. */
+/** Reference label printed on the Pix receipt: "UNNIXA-ALTONEX4EM1", max 25 chars. */
 function txidFor(name: string): string {
   const slug = sanitize(name, 18).replace(/[^A-Z0-9]/g, "");
-  return `NEXORA${slug}`.slice(0, 25);
+  return `UNNIXA${slug}`.slice(0, 25);
 }
 
 /** qrcode ships a browser build; load it only on the client, after hydration. */
