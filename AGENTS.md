@@ -55,3 +55,5 @@ use the editor.
 - Shipping submissions atomically claim the order and retain unknown outcomes without retrying; tracking.server.ts uses bounded provider batches and the managed authenticated hourly route — why: prevent duplicate shipments and fabricated tracking.
 - Order audit events are written by a database trigger with order updates — why: merchant and buyer actions retain a durable timeline.
 - Merchant cancellation does not require a buyer request; archiving uses orders.archived_at with separate authenticated lists and restoration, permanent deletion only for already-archived orders by the admin (children removed first), never payment/shipping changes — why: clean test orders safely without losing history.
+
+- Address lookups follow src/hooks/AGENTS.md — why: avoid stale results.

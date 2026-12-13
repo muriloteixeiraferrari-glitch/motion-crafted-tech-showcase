@@ -57,3 +57,6 @@
 ## Publicação
 - [x] Publicar a loja em unnixa.com.br (domínio conectado como primário, DNS conferido)
 - [ ] Murilo fazer uma compra real pequena para conferir o Pix do Mercado Pago de ponta a ponta na loja publicada
+
+## Preenchimento por CEP
+- [x] Preencher rua, bairro, cidade e UF pelo CEP na sacola e na conta; consulta real e alternativa manual conferidas no navegador

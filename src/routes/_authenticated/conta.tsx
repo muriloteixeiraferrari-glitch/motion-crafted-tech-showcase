@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,6 +8,7 @@ import { profileSchema, type Profile } from "@/lib/account";
 import { formatBRL } from "@/lib/catalog";
 import { CancellationRequest } from "@/components/CancellationRequest";
 import { getStoreAccess } from "@/lib/operations.functions";
+import { usePostalCode } from "@/hooks/use-postal-code";
 import { orderStatusLabel, shippingStatusLabel } from "@/lib/operations";
 
 export const Route = createFileRoute("/_authenticated/conta")({
@@ -40,6 +41,13 @@ function ContaPage() {
   } });
   const ordersQuery = useQuery({ queryKey: ["my-orders"], queryFn: () => fetchOrders(), refetchInterval: 60000 });
   const [form, setForm] = useState<Profile | null>(null);
+  const cepInput = useRef<HTMLInputElement>(null);
+  const numberInput = useRef<HTMLInputElement>(null);
+  const postal = usePostalCode((found) => {
+    setForm((prev) => prev ? { ...prev, ...found } : prev);
+    setSaved(false);
+    if (document.activeElement === cepInput.current && found.street && found.neighborhood) numberInput.current?.focus();
+  });
   const [saved, setSaved] = useState(false);
   useEffect(() => { if (profileQuery.data && !form) setForm(profileQuery.data); }, [profileQuery.data, form]);
   const save = useMutation({
@@ -66,8 +74,9 @@ function ContaPage() {
       <h2 className="text-lg font-semibold">Meus dados e endereço</h2>
       <p className="text-sm text-muted-foreground">Usamos estes dados para preencher a entrega automaticamente.</p>
       {!form ? <p className="mt-4 text-sm text-muted-foreground">Carregando…</p> : <form onSubmit={submit} className="mt-5 grid grid-cols-2 gap-3">
-        {fields.map((f) => <label key={f.key} className={`block min-w-0 text-xs text-muted-foreground ${f.wide ? "col-span-2" : ""}`}>{f.label}<input value={form[f.key]} maxLength={f.max} onChange={(e) => { setSaved(false); setForm({ ...form, [f.key]: e.target.value }); }} className="mt-1 block w-full min-w-0 rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-foreground" /></label>)}
-        <div className="col-span-2 flex items-center gap-3"><button disabled={save.isPending} className="rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground disabled:opacity-50">{save.isPending ? "Salvando…" : "Salvar dados"}</button>{saved && <span role="status" className="text-sm text-primary">Dados salvos.</span>}{save.isError && <span role="alert" className="text-sm text-destructive">Não consegui salvar.</span>}</div>
+        {fields.map((f) => <label key={f.key} className={`block min-w-0 text-xs text-muted-foreground ${f.wide ? "col-span-2" : ""}`}>{f.label}<input ref={f.key === "postal_code" ? cepInput : f.key === "street_number" ? numberInput : undefined} inputMode={f.key === "postal_code" ? "numeric" : undefined} value={form[f.key]} maxLength={f.max} onChange={(e) => { setSaved(false); setForm({ ...form, [f.key]: e.target.value }); if (f.key === "postal_code") void postal.lookup(e.target.value); }} className="mt-1 block w-full min-w-0 rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-foreground" /></label>)}
+        {(postal.loading || postal.message) && <p role="status" className="col-span-2 text-xs text-muted-foreground">{postal.loading ? "Consultando CEP…" : postal.message}</p>}
+        <div className="col-span-2 flex items-center gap-3"><button disabled={save.isPending || postal.loading} className="rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground disabled:opacity-50">{save.isPending ? "Salvando…" : "Salvar dados"}</button>{saved && <span role="status" className="text-sm text-primary">Dados salvos.</span>}{save.isError && <span role="alert" className="text-sm text-destructive">Não consegui salvar.</span>}</div>
       </form>}
     </section>
     <section className="mt-8 rounded-3xl border border-border bg-card p-6">
