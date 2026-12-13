@@ -3,6 +3,7 @@ import { z } from "zod";
 import { productById, subtotalFor } from "@/lib/catalog";
 import { bagFingerprint, bagItemsSchema } from "@/lib/bag";
 import { carrierOptions, ORIGIN_POSTAL_CODE, shippingPackages } from "@/lib/shipping";
+import { couponCodeSchema } from "@/lib/coupon";
 import { orderOwnerFor } from "@/lib/account";
 import { createOrderSchema, deliveryAddressSchema, formatAddress, paymentReportFor, type CreateOrderResult, type ShippingQuoteResult } from "@/lib/checkout";
 
@@ -72,7 +73,14 @@ export const createOrder = createServerFn({ method: "POST" })
 
       if (bagFingerprint(bagItemsSchema.parse(quote.quoted_items)) !== bagFingerprint(data.items)) return { ok: false, error: "Os produtos mudaram. Calcule o frete novamente." };
       const shippingCents = quote.price_cents;
-      const totalCents = subtotalCents + shippingCents;
+      let coupon: { code: string; discountCents: number } | null = null;
+      if (data.couponCode) {
+        const { resolveCoupon } = await import("./coupon.server");
+        coupon = await resolveCoupon(supabaseAdmin, data.couponCode, subtotalCents);
+        if (!coupon) return { ok: false, error: "Esse cupom não é válido ou já expirou." };
+      }
+      const discountCents = coupon?.discountCents ?? 0;
+      const totalCents = subtotalCents - discountCents + shippingCents;
       const orderCode = `NEX-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
       const { buyerUserId } = await import("./account.server");
       const userId = await buyerUserId(supabaseAdmin);
@@ -86,6 +94,8 @@ export const createOrder = createServerFn({ method: "POST" })
         subtotal_cents: subtotalCents,
         shipping_cents: shippingCents,
         total_cents: totalCents,
+        coupon_code: coupon?.code ?? null,
+        discount_cents: discountCents,
       }).select("id, order_code").single();
       if (orderError) throw orderError;
 
@@ -116,6 +126,8 @@ export const createOrder = createServerFn({ method: "POST" })
           formattedAddress: formatAddress(quote),
           subtotalCents,
           shippingCents,
+          couponCode: coupon?.code ?? null,
+          discountCents,
           totalCents,
           shippingService: `${quote.shipping_carrier} ${quote.shipping_service}`,
           minBusinessDays: quote.min_business_days,
@@ -147,4 +159,14 @@ export const reportOrderPayment = createServerFn({ method: "POST" })
       return { ok: false as const };
     }
     return { ok: true as const };
+  });
+
+export const checkCoupon = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => z.object({ code: couponCodeSchema }).parse(input))
+  .handler(async ({ data }): Promise<{ ok: true; code: string; discountCents: number } | { ok: false; error: string }> => {
+    const { currentBag } = await import("./bag.server");
+    const bag = await currentBag();
+    const { resolveCoupon } = await import("./coupon.server");
+    const coupon = await resolveCoupon(bag.db, data.code, subtotalFor(bag.items));
+    return coupon ? { ok: true, ...coupon } : { ok: false, error: "Esse cupom não é válido ou já expirou." };
   });

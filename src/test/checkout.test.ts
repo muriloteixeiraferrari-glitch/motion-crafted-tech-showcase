@@ -32,7 +32,7 @@ describe("Sacola e frete real", () => {
     expect(carrierOptions([{ id: 2, name: "SEDEX", delivery_time: 3 }])).toEqual([]);
   });
   it("prepares the order and address for the confirmed WhatsApp", () => {
-    const order: CreatedOrder = { orderId: "test", orderCode: "NEX123", customerName: "Cliente de teste", customerPhone: "11999999999", formattedAddress: "Rua de teste, 10, São Paulo-SP", subtotalCents: 2490, shippingCents: 994, totalCents: 3484, shippingService: "Correios SEDEX", minBusinessDays: 1, maxBusinessDays: 4, items: [{ productId: id, name: "Altomex 4 em 1", quantity: 1, unitPriceCents: 2490 }] };
+    const order: CreatedOrder = { orderId: "test", orderCode: "NEX123", customerName: "Cliente de teste", customerPhone: "11999999999", formattedAddress: "Rua de teste, 10, São Paulo-SP", subtotalCents: 2490, shippingCents: 994, couponCode: null, discountCents: 0, totalCents: 3484, shippingService: "Correios SEDEX", minBusinessDays: 1, maxBusinessDays: 4, items: [{ productId: id, name: "Altomex 4 em 1", quantity: 1, unitPriceCents: 2490 }] };
     const url = new URL(orderWhatsAppUrl(order));
     expect(url.pathname).toBe("/5516992852287");
     expect(url.searchParams.get("text")).toContain(order.formattedAddress);

@@ -1,3 +1,4 @@
+import { couponCodeSchema } from "@/lib/coupon";
 import { z } from "zod";
 import { formatBRL } from "@/lib/catalog";
 
@@ -41,6 +42,7 @@ export const createOrderSchema = z.object({
     productId: z.string().trim().min(1).max(80),
     quantity: z.number().int().min(1).max(10),
   })).min(1).max(20),
+  couponCode: couponCodeSchema.optional(),
 });
 
 export type CreatedOrder = {
@@ -51,6 +53,8 @@ export type CreatedOrder = {
   formattedAddress: string;
   subtotalCents: number;
   shippingCents: number;
+  couponCode: string | null;
+  discountCents: number;
   shippingService: string;
   totalCents: number;
   minBusinessDays: number;
@@ -92,6 +96,7 @@ export function orderWhatsAppUrl(order: CreatedOrder): string {
     `Entrega: ${order.formattedAddress}`,
     `Cliente: ${order.customerName}`,
     `Telefone: ${order.customerPhone}`,
+    ...(order.couponCode ? [`Cupom ${order.couponCode}: -${formatBRL(order.discountCents)}`] : []),
     `Frete: ${formatBRL(order.shippingCents)} — ${order.shippingService}`,
     `Prazo estimado: ${order.minBusinessDays} a ${order.maxBusinessDays} dias úteis`,
     `Total: ${formatBRL(order.totalCents)}`,

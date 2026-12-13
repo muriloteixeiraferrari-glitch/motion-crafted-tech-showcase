@@ -14,6 +14,37 @@ export type Database = {
   }
   public: {
     Tables: {
+      coupons: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          expires_at: string | null
+          id: string
+          kind: string
+          value: number
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          code: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          kind: string
+          value: number
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          kind?: string
+          value?: number
+        }
+        Relationships: []
+      }
       delivery_quotes: {
         Row: {
           ai_note: string | null
@@ -137,9 +168,11 @@ export type Database = {
       orders: {
         Row: {
           bag_id: string | null
+          coupon_code: string | null
           created_at: string
           customer_name: string
           customer_phone: string
+          discount_cents: number
           id: string
           order_code: string
           payment_reported_at: string | null
@@ -153,9 +186,11 @@ export type Database = {
         ComputedFields: never
         Insert: {
           bag_id?: string | null
+          coupon_code?: string | null
           created_at?: string
           customer_name: string
           customer_phone: string
+          discount_cents?: number
           id?: string
           order_code: string
           payment_reported_at?: string | null
@@ -168,9 +203,11 @@ export type Database = {
         }
         Update: {
           bag_id?: string | null
+          coupon_code?: string | null
           created_at?: string
           customer_name?: string
           customer_phone?: string
+          discount_cents?: number
           id?: string
           order_code?: string
           payment_reported_at?: string | null
