@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { cableTourFrame, CABLE_LENGTH_CM } from "@/lib/cable-tour";
-import straight from "@/assets/cabo-straight.webp.asset.json";
+import straight from "@/assets/cabo-pontas-menores.webp.asset.json";
 import lightning from "@/assets/cabo-real-lightning.webp.asset.json";
 import usb from "@/assets/cabo-real-usb.webp.asset.json";
 
