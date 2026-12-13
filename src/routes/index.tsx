@@ -4,7 +4,6 @@ import { motion, useScroll, useTransform, useSpring, type MotionValue } from "fr
 import { useRef, type ReactNode } from "react";
 import cableAsset from "@/assets/cabo-horizontal.png.asset.json";
 import { useShop } from "@/components/ShopProvider";
-import { showcaseProducts } from "@/lib/catalog";
 import { CableAd } from "@/components/CableAd";
 import { cableProduct } from "@/lib/cable";
 
@@ -24,7 +23,6 @@ export const Route = createFileRoute("/")({
 
 type Product = { name: string; tag: string; price: string; oldPrice?: string | undefined; desc: string; img?: string | undefined };
 
-const products = showcaseProducts;
 
 const benefits = [
   { t: "Garantia de 30 dias", d: "Cobertura total e troca rápida, sem burocracia." },
@@ -128,8 +126,7 @@ function Index() {
       {/* Products */}
       <section id="produtos" className="relative z-10 mx-auto max-w-6xl px-6 py-24">
         <Reveal><h2 className="mb-14 text-4xl font-semibold tracking-tight md:text-6xl">Nossos produtos</h2></Reveal>
-        <div className="grid gap-6 md:grid-cols-2">
-          {products.map((pr, i) => <ProductCard key={pr.name} i={i} onBuy={() => addItem(pr.id)} wide={i === products.length - 1 && products.length % 2 === 1} {...pr} />)}
+        <div className="mx-auto max-w-xl">
           <CableAd image={cableAsset.url} onBuy={() => addItem(cableProduct.id)} />
         </div>
       </section>
