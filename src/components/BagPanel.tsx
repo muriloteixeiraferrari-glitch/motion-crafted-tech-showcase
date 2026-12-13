@@ -7,6 +7,9 @@ import { PixCheckout } from "./PixCheckout";
 import { formatBRL } from "@/lib/catalog";
 import { bagFingerprint } from "@/lib/bag";
 import { createOrder, estimateDelivery } from "@/lib/checkout.functions";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/use-auth";
+import { prefillAddress } from "@/lib/account";
 import { deliveryAddressSchema, type DeliveryAddress, type CreatedOrder, type ShippingQuote } from "@/lib/checkout";
 const emptyAddress: DeliveryAddress = { customerName: "", customerPhone: "", postalCode: "", street: "", streetNumber: "", complement: "", neighborhood: "", city: "", state: "" };
 const fields: Array<{ key: keyof DeliveryAddress; label: string; max: number; autoComplete: string; optional?: boolean }> = [
@@ -34,6 +37,15 @@ export function BagPanel() {
   const saveOrder = useServerFn(createOrder);
   const quoteMutation = useMutation({ mutationFn: calculate, onSuccess: (result) => { if (result.ok) { setQuotes(result.quotes); setSelected(result.quotes[0] ?? null); setError(null); } else setError(result.error); }, onError: () => setError("Não consegui consultar o frete agora. Tente novamente.") });
   const orderMutation = useMutation({ mutationFn: saveOrder, onSuccess: (result) => { if (result.ok) { setOrder(result.order); shop.setBagOpen(false); setPixOpen(true); queryClient.invalidateQueries({ queryKey: ["orders"] }); } else setError(result.error); }, onError: () => setError("Não consegui salvar o pedido. Tente novamente antes de pagar.") });
+  const { user } = useAuth();
+  useEffect(() => {
+    if (step !== "address" || !user) return;
+    let cancelled = false;
+    supabase.from("profiles").select("full_name, phone, postal_code, street, street_number, complement, neighborhood, city, state").maybeSingle().then(({ data }) => {
+      if (data && !cancelled) setAddress((prev) => prefillAddress(prev, data));
+    });
+    return () => { cancelled = true; };
+  }, [step, user]);
   const fingerprint = bagFingerprint(shop.items);
   useEffect(() => { setQuotes([]); setSelected(null); }, [fingerprint]);
   const busy = shop.busy || quoteMutation.isPending || orderMutation.isPending;

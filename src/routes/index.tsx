@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { AccountLink } from "@/components/AccountLink";
 import { motion, useScroll, useTransform, useSpring, type MotionValue } from "framer-motion";
 import { useRef, type ReactNode } from "react";
 import cableAsset from "@/assets/cabo-horizontal.png.asset.json";
@@ -85,7 +86,7 @@ function Index() {
           <a href="#beneficios" className="text-muted-foreground transition hover:text-foreground">Benefícios</a>
           <a href="#contato" className="text-muted-foreground transition hover:text-foreground">Contato</a>
         </nav>
-        <a href="#produtos" className="rounded-full bg-foreground px-5 py-2 text-sm font-medium text-background transition hover:opacity-90">comprar</a>
+        <div className="flex shrink-0 items-center gap-2"><AccountLink /><a href="#produtos" className="rounded-full bg-foreground px-5 py-2 text-sm font-medium text-background transition hover:opacity-90">comprar</a></div>
       </header>
 
       {/* Hero */}

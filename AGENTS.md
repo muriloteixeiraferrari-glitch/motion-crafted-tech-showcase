@@ -39,3 +39,5 @@ use the editor.
 - Direct-key Pix remains static even with an amount, with alphanumeric explicit references; a payment report is not bank confirmation.
 
 - Brand renames change display names and metadata, not persisted catalog IDs or guest cookie names, to preserve existing bags and orders.
+- Customer accounts use Cloud email/password with required email confirmation; profile/address live in `profiles` (owner-only RLS, created by signup trigger) — why: checkout prefill and order history.
+- Orders link to the buyer via `orders.user_id` resolved server-side from the bearer token (`account.server.ts`); guest checkout stays allowed — why: never trust a client-sent user id.

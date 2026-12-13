@@ -3,6 +3,7 @@ import { z } from "zod";
 import { productById, subtotalFor } from "@/lib/catalog";
 import { bagFingerprint, bagItemsSchema } from "@/lib/bag";
 import { carrierOptions, ORIGIN_POSTAL_CODE, shippingPackages } from "@/lib/shipping";
+import { orderOwnerFor } from "@/lib/account";
 import { createOrderSchema, deliveryAddressSchema, formatAddress, paymentReportFor, type CreateOrderResult, type ShippingQuoteResult } from "@/lib/checkout";
 
 export const estimateDelivery = createServerFn({ method: "POST" })
@@ -73,7 +74,10 @@ export const createOrder = createServerFn({ method: "POST" })
       const shippingCents = quote.price_cents;
       const totalCents = subtotalCents + shippingCents;
       const orderCode = `NEX-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+      const { buyerUserId } = await import("./account.server");
+      const userId = await buyerUserId(supabaseAdmin);
       const { data: order, error: orderError } = await supabaseAdmin.from("orders").insert({
+        ...orderOwnerFor(userId),
         order_code: orderCode,
         bag_id: bag.id,
         quote_id: quote.id,

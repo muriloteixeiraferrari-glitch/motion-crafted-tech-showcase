@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import { BagTrigger, ShopProvider, bagQueryOptions } from "@/components/ShopProvider";
 import { BagPanel } from "@/components/BagPanel";
+import { AuthProvider } from "@/hooks/use-auth";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -130,7 +131,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <ShopProvider><Outlet /><BagTrigger /><BagPanel /></ShopProvider>
+      <AuthProvider><ShopProvider><Outlet /><BagTrigger /><BagPanel /></ShopProvider></AuthProvider>
     </QueryClientProvider>
   );
 }

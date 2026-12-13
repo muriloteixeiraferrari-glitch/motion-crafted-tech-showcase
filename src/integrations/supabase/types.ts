@@ -148,6 +148,7 @@ export type Database = {
           status: string
           subtotal_cents: number
           total_cents: number
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -163,6 +164,7 @@ export type Database = {
           status?: string
           subtotal_cents: number
           total_cents: number
+          user_id?: string | null
         }
         Update: {
           bag_id?: string | null
@@ -177,6 +179,7 @@ export type Database = {
           status?: string
           subtotal_cents?: number
           total_cents?: number
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -194,6 +197,52 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      profiles: {
+        Row: {
+          city: string
+          complement: string
+          created_at: string
+          full_name: string
+          neighborhood: string
+          phone: string
+          postal_code: string
+          state: string
+          street: string
+          street_number: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          city?: string
+          complement?: string
+          created_at?: string
+          full_name?: string
+          neighborhood?: string
+          phone?: string
+          postal_code?: string
+          state?: string
+          street?: string
+          street_number?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          city?: string
+          complement?: string
+          created_at?: string
+          full_name?: string
+          neighborhood?: string
+          phone?: string
+          postal_code?: string
+          state?: string
+          street?: string
+          street_number?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       shopping_bags: {
         Row: {
