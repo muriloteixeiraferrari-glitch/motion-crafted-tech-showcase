@@ -1,0 +1,73 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import { useShop } from "./ShopProvider";
+import { PixCheckout } from "./PixCheckout";
+import { formatBRL } from "@/lib/catalog";
+import { bagFingerprint } from "@/lib/bag";
+import { createOrder, estimateDelivery } from "@/lib/checkout.functions";
+import { deliveryAddressSchema, type DeliveryAddress, type CreatedOrder, type ShippingQuote } from "@/lib/checkout";
+const emptyAddress: DeliveryAddress = { customerName: "", customerPhone: "", postalCode: "", street: "", streetNumber: "", complement: "", neighborhood: "", city: "", state: "" };
+const fields: Array<{ key: keyof DeliveryAddress; label: string; max: number; autoComplete: string; optional?: boolean }> = [
+  { key: "customerName", label: "Nome completo", max: 100, autoComplete: "name" },
+  { key: "customerPhone", label: "Telefone com DDD", max: 20, autoComplete: "tel" },
+  { key: "postalCode", label: "CEP", max: 9, autoComplete: "postal-code" },
+  { key: "street", label: "Rua", max: 120, autoComplete: "address-line1" },
+  { key: "streetNumber", label: "Número", max: 15, autoComplete: "off" },
+  { key: "complement", label: "Complemento (opcional)", max: 100, autoComplete: "address-line2", optional: true },
+  { key: "neighborhood", label: "Bairro", max: 100, autoComplete: "off" },
+  { key: "city", label: "Cidade", max: 100, autoComplete: "address-level2" },
+  { key: "state", label: "Estado (UF)", max: 2, autoComplete: "address-level1" },
+];
+export function BagPanel() {
+  const shop = useShop();
+  const [step, setStep] = useState<"bag" | "address">("bag");
+  const [address, setAddress] = useState(emptyAddress);
+  const [quotes, setQuotes] = useState<ShippingQuote[]>([]);
+  const [selected, setSelected] = useState<ShippingQuote | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [order, setOrder] = useState<CreatedOrder | null>(null);
+  const [pixOpen, setPixOpen] = useState(false);
+  const queryClient = useQueryClient();
+  const calculate = useServerFn(estimateDelivery);
+  const saveOrder = useServerFn(createOrder);
+  const quoteMutation = useMutation({ mutationFn: calculate, onSuccess: (result) => { if (result.ok) { setQuotes(result.quotes); setSelected(result.quotes[0] ?? null); setError(null); } else setError(result.error); }, onError: () => setError("Não consegui consultar o frete agora. Tente novamente.") });
+  const orderMutation = useMutation({ mutationFn: saveOrder, onSuccess: (result) => { if (result.ok) { setOrder(result.order); shop.setBagOpen(false); setPixOpen(true); queryClient.invalidateQueries({ queryKey: ["orders"] }); } else setError(result.error); }, onError: () => setError("Não consegui salvar o pedido. Tente novamente antes de pagar.") });
+  const fingerprint = bagFingerprint(shop.items);
+  useEffect(() => { setQuotes([]); setSelected(null); }, [fingerprint]);
+  const busy = shop.busy || quoteMutation.isPending || orderMutation.isPending;
+  function submitAddress(event: FormEvent) {
+    event.preventDefault();
+    const parsed = deliveryAddressSchema.safeParse(address);
+    if (!parsed.success) { setError("Confira seu nome, telefone, CEP e endereço completo."); return; }
+    setQuotes([]); setSelected(null); setError(null);
+    quoteMutation.mutate({ data: parsed.data });
+  }
+  const actionClass = "w-full rounded-full bg-primary px-5 py-3 text-sm font-medium text-primary-foreground disabled:opacity-50";
+  return <>
+    <Sheet open={shop.isBagOpen} onOpenChange={shop.setBagOpen}>
+      <SheetContent className="flex w-full flex-col gap-5 overflow-y-auto border-border bg-card sm:max-w-md">
+        <SheetHeader><SheetTitle>{step === "bag" ? "Sua sacola" : "Endereço e entrega"}</SheetTitle><SheetDescription>{step === "bag" ? "Confira seus produtos antes de finalizar o pedido." : "Informe onde receber. O frete entra no total antes do Pix."}</SheetDescription></SheetHeader>
+        {shop.error && <p role="alert" className="text-sm text-destructive">{shop.error}</p>}
+        {step === "bag" ? <>
+          {!shop.lines.length ? <div className="py-16 text-center"><p className="text-muted-foreground">Sua sacola está vazia.</p><button className="mt-5 text-primary underline" onClick={() => shop.setBagOpen(false)}>Continuar comprando</button></div> : <>
+            <div className="space-y-4">{shop.lines.map((line) => <div key={line.productId} className="rounded-2xl border border-border p-4">
+              <div className="flex items-center gap-3">{line.product.img && <img src={line.product.img} alt="" width={64} height={64} className="h-16 w-16 shrink-0 object-contain" />}<div className="min-w-0 flex-1"><h3 className="font-medium">{line.product.name}</h3><p className="text-sm text-muted-foreground">{formatBRL(line.product.priceCents)}</p></div></div>
+              <div className="mt-4 flex items-center justify-between gap-3"><div className="flex items-center gap-3"><button aria-label={`Diminuir quantidade de ${line.product.name}`} disabled={busy} onClick={() => shop.setQuantity(line.productId, line.quantity - 1)} className="h-8 w-8 rounded-full border border-border">−</button><span aria-label={`Quantidade de ${line.product.name}`}>{line.quantity}</span><button aria-label={`Aumentar quantidade de ${line.product.name}`} disabled={busy || line.quantity >= 10} onClick={() => shop.setQuantity(line.productId, line.quantity + 1)} className="h-8 w-8 rounded-full border border-border">+</button></div><button onClick={() => shop.removeItem(line.productId)} disabled={busy} className="text-xs text-muted-foreground underline">Remover {line.product.name}</button></div>
+            </div>)}</div>
+            <div className="mt-auto space-y-4 border-t border-border pt-5"><div className="flex justify-between"><span>Subtotal</span><strong>{formatBRL(shop.subtotalCents)}</strong></div><p className="text-xs text-muted-foreground">Frete calculado pelo Melhor Envio no próximo passo.</p><button disabled={busy} className={actionClass} onClick={() => { setStep("address"); setError(null); }}>Finalizar pedido</button></div>
+          </>}
+        </> : <>
+          <button onClick={() => setStep("bag")} disabled={busy} className="self-start text-sm text-muted-foreground underline">← Voltar à sacola</button>
+          <form onSubmit={submitAddress} className="space-y-3"><div className="grid grid-cols-2 gap-3">{fields.map((field) => <label key={field.key} className={`block text-xs text-muted-foreground ${["customerName", "street", "complement"].includes(field.key) ? "col-span-2" : ""}`}>{field.label}<input name={field.key} value={address[field.key]} maxLength={field.max} required={!field.optional} autoComplete={field.autoComplete} disabled={busy} onChange={(event) => { setAddress((prev) => ({ ...prev, [field.key]: event.target.value })); setQuotes([]); setSelected(null); }} className="mt-1 block w-full min-w-0 rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-foreground" /></label>)}</div><button className={actionClass} disabled={busy || !shop.items.length}>{quoteMutation.isPending ? "Consultando Melhor Envio…" : "Calcular frete real"}</button></form>
+          {quotes.length > 0 && <fieldset className="space-y-3"><legend className="mb-3 text-sm font-medium">Escolha a entrega</legend>{quotes.map((quote) => <label key={quote.quoteId} className="flex cursor-pointer gap-3 rounded-2xl border border-border p-4"><input type="radio" name="shipping" checked={selected?.quoteId === quote.quoteId} disabled={busy} onChange={() => setSelected(quote)} /><span className="min-w-0 flex-1"><span className="block text-sm font-medium">{quote.carrier} — {quote.service}</span><span className="mt-1 block text-xs text-muted-foreground">{quote.minBusinessDays} a {quote.maxBusinessDays} dias úteis após postagem</span></span><strong className="shrink-0 text-sm">{formatBRL(quote.priceCents)}</strong></label>)}<p className="text-xs text-muted-foreground">Prazo estimado pela transportadora, não garantido. Cotação válida por 30 minutos.</p></fieldset>}
+          {selected && <div className="space-y-3 border-t border-border pt-4"><div className="flex justify-between text-sm"><span>Produtos</span><span>{formatBRL(shop.subtotalCents)}</span></div><div className="flex justify-between text-sm"><span>Frete</span><span>{formatBRL(selected.priceCents)}</span></div><div className="flex justify-between text-lg font-semibold"><span>Total com frete</span><span>{formatBRL(shop.subtotalCents + selected.priceCents)}</span></div><button className={actionClass} disabled={busy} onClick={() => { setError(null); orderMutation.mutate({ data: { customerName: address.customerName, customerPhone: address.customerPhone, quoteId: selected.quoteId, items: shop.items } }); }}>{orderMutation.isPending ? "Salvando pedido…" : "Ir para pagamento Pix"}</button></div>}
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        </>}
+        {order && <button onClick={() => { shop.setBagOpen(false); setPixOpen(true); }} className="text-sm text-primary underline">Retomar Pix do pedido {order.orderCode}</button>}
+      </SheetContent>
+    </Sheet>
+    <PixCheckout product={pixOpen && order ? { name: `Pedido ${order.orderCode}`, tag: order.shippingService, price: formatBRL(order.totalCents) } : null} order={order ?? undefined} onOpenChange={setPixOpen} />
+  </>;
+}

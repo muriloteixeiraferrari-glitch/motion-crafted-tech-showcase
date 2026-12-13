@@ -1,86 +1,50 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { productById, subtotalFor } from "@/lib/catalog";
-import {
-  createOrderSchema,
-  deliveryAddressSchema,
-  formatAddress,
-  shippingEstimateSchema,
-  shippingPriceFor,
-  STORE_ORIGIN,
-  type CreateOrderResult,
-  type ShippingQuoteResult,
-} from "@/lib/checkout";
+import { bagFingerprint, bagItemsSchema } from "@/lib/bag";
+import { carrierOptions, ORIGIN_POSTAL_CODE, shippingPackages } from "@/lib/shipping";
+import { createOrderSchema, deliveryAddressSchema, formatAddress, paymentReportFor, type CreateOrderResult, type ShippingQuoteResult } from "@/lib/checkout";
 
 export const estimateDelivery = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => deliveryAddressSchema.parse(input))
   .handler(async ({ data }): Promise<ShippingQuoteResult> => {
     try {
-      // Evita cobrar IA antes de existir uma regra comercial para o frete.
-      shippingPriceFor(1);
-      const { streamResponse } = await import("@lovable.dev/ai-gateway");
-      const stream = await streamResponse({
-        model: "openai/gpt-6-astra",
-        input: [{
-          role: "user",
-          content: `Estime uma entrega rodoviária no Brasil. Origem: ${STORE_ORIGIN}. Destino: ${data.street}, ${data.streetNumber}, ${data.neighborhood}, ${data.city}-${data.state}, CEP ${data.postalCode}. Informe distância rodoviária aproximada em km e prazo realista em dias úteis para uma pequena encomenda. Não invente serviço de transportadora nem data garantida. A nota deve ser curta, em português, deixando claro que é uma estimativa.`,
-        }],
-        text: {
-          format: {
-            type: "json_schema",
-            name: "delivery_estimate",
-            strict: true,
-            schema: {
-              type: "object",
-              properties: {
-                distanceKm: { type: "number" },
-                minBusinessDays: { type: "integer" },
-                maxBusinessDays: { type: "integer" },
-                note: { type: "string" },
-              },
-              required: ["distanceKm", "minBusinessDays", "maxBusinessDays", "note"],
-              additionalProperties: false,
-            },
-          },
-        },
+      const { currentBag } = await import("./bag.server");
+      const bag = await currentBag();
+      if (!bag.items.length) return { ok: false, error: "Adicione um produto à sacola antes de calcular o frete." };
+      const products = bag.items.map((item) => {
+        const product = productById(item.productId);
+        const measurements = shippingPackages[item.productId];
+        if (!product || !measurements) throw new Error("MISSING_PACKAGE");
+        return { id: product.id, ...measurements, insurance_value: product.priceCents / 100, quantity: item.quantity };
       });
-      let output = "";
-      for await (const event of stream) {
-        if (event.type === "response.output_text.delta") output += event.delta;
+      const key = process.env["UDC_MELHOR_ENVIO_API_KEY"];
+      const lovableKey = process.env["LOVABLE_API_KEY"];
+      if (!key || !lovableKey) return { ok: false, error: "O Melhor Envio ainda não está conectado. Fale com a loja." };
+      const response = await fetch("https://connector-gateway.lovable.dev/udc_melhor_envio/api/v2/me/shipment/calculate", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": key, "Content-Type": "application/json", Accept: "application/json", "User-Agent": "Nexora (muriloteixeiraferrari@gmail.com)" },
+        body: JSON.stringify({ from: { postal_code: ORIGIN_POSTAL_CODE }, to: { postal_code: data.postalCode.replace(/\D/g, "") }, products, options: { receipt: false, own_hand: false } }),
+      });
+      if (!response.ok) {
+        console.error("Melhor Envio quote rejected", response.status, await response.text());
+        return { ok: false, error: `Não foi possível consultar o Melhor Envio agora (código ${response.status}). Tente novamente ou fale com a loja.` };
       }
-      const estimate = shippingEstimateSchema.parse(JSON.parse(output));
-      const priceCents = shippingPriceFor(estimate.distanceKm);
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { data: quote, error } = await supabaseAdmin.from("delivery_quotes").insert({
-        postal_code: data.postalCode,
-        street: data.street,
-        street_number: data.streetNumber,
-        complement: data.complement || null,
-        neighborhood: data.neighborhood,
-        city: data.city,
-        state: data.state,
-        distance_km: estimate.distanceKm,
-        min_business_days: estimate.minBusinessDays,
-        max_business_days: estimate.maxBusinessDays,
-        price_cents: priceCents,
-        ai_note: estimate.note,
-      }).select("id").single();
+      const options = carrierOptions(await response.json());
+      if (!options.length) return { ok: false, error: "Nenhuma transportadora disponível para este CEP e pacote. Fale com a loja." };
+      const rows = options.map((option) => ({
+        bag_id: bag.id, quoted_items: bag.items,
+        postal_code: data.postalCode, street: data.street, street_number: data.streetNumber, complement: data.complement || null, neighborhood: data.neighborhood, city: data.city, state: data.state,
+        min_business_days: option.minBusinessDays, max_business_days: option.maxBusinessDays, price_cents: option.priceCents,
+        shipping_service: option.service, shipping_service_id: option.serviceId, shipping_carrier: option.carrier,
+      }));
+      const { data: quotes, error } = await bag.db.from("delivery_quotes").insert(rows).select("id, shipping_service, shipping_carrier, min_business_days, max_business_days, price_cents");
       if (error) throw error;
-      return {
-        ok: true,
-        quote: {
-          quoteId: quote.id,
-          ...estimate,
-          priceCents,
-          formattedAddress: `${data.street}, ${data.streetNumber}${data.complement ? ` — ${data.complement}` : ""}, ${data.neighborhood}, ${data.city}-${data.state}, CEP ${data.postalCode}`,
-        },
-      };
+      return { ok: true, quotes: quotes.map((quote) => ({ quoteId: quote.id, service: quote.shipping_service ?? "", carrier: quote.shipping_carrier ?? "", minBusinessDays: quote.min_business_days, maxBusinessDays: quote.max_business_days, priceCents: quote.price_cents, note: "Cotação do Melhor Envio. Prazo estimado a partir da postagem; etiqueta adquirida pela loja separadamente.", formattedAddress: `${data.street}, ${data.streetNumber}, ${data.neighborhood}, ${data.city}-${data.state}, CEP ${data.postalCode}` })) };
     } catch (error) {
-      console.error("Delivery estimate failed", error);
-      const message = error instanceof Error && error.message.includes("não foi configurado")
-        ? error.message
-        : "Não consegui calcular a entrega agora. Confira o endereço e tente novamente.";
-      return { ok: false, error: message };
+      if (error instanceof Error && error.message === "MISSING_PACKAGE") return { ok: false, error: "As medidas de envio de um produto ainda não foram cadastradas. O frete real está disponível para o cabo Altomex." };
+      console.error("Shipping quote failed");
+      return { ok: false, error: "Não consegui calcular o frete. Confira o endereço e tente novamente." };
     }
   });
 
@@ -92,20 +56,26 @@ export const createOrder = createServerFn({ method: "POST" })
         return { ok: false, error: "Um produto da sacola não está mais disponível." };
       }
       const subtotalCents = subtotalFor(data.items);
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { currentBag } = await import("./bag.server");
+      const bag = await currentBag();
+      const supabaseAdmin = bag.db;
+      if (bagFingerprint(bag.items) !== bagFingerprint(data.items)) return { ok: false, error: "A sacola mudou. Calcule o frete novamente." };
       const { data: quote, error: quoteError } = await supabaseAdmin
         .from("delivery_quotes")
-        .select("id, postal_code, street, street_number, complement, neighborhood, city, state, distance_km, min_business_days, max_business_days, price_cents")
+        .select("id, postal_code, street, street_number, complement, neighborhood, city, state, distance_km, min_business_days, max_business_days, price_cents, quoted_items, shipping_service, shipping_carrier")
         .eq("id", data.quoteId)
+        .eq("bag_id", bag.id)
         .gt("expires_at", new Date().toISOString())
         .single();
       if (quoteError || !quote) return { ok: false, error: "A estimativa de entrega expirou. Calcule novamente." };
 
+      if (bagFingerprint(bagItemsSchema.parse(quote.quoted_items)) !== bagFingerprint(data.items)) return { ok: false, error: "Os produtos mudaram. Calcule o frete novamente." };
       const shippingCents = quote.price_cents;
       const totalCents = subtotalCents + shippingCents;
       const orderCode = `NEX-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
       const { data: order, error: orderError } = await supabaseAdmin.from("orders").insert({
         order_code: orderCode,
+        bag_id: bag.id,
         quote_id: quote.id,
         customer_name: data.customerName,
         customer_phone: data.customerPhone,
@@ -143,7 +113,7 @@ export const createOrder = createServerFn({ method: "POST" })
           subtotalCents,
           shippingCents,
           totalCents,
-          distanceKm: Number(quote.distance_km),
+          shippingService: `${quote.shipping_carrier} ${quote.shipping_service}`,
           minBusinessDays: quote.min_business_days,
           maxBusinessDays: quote.max_business_days,
           items: data.items.map((item) => {
@@ -161,13 +131,15 @@ export const createOrder = createServerFn({ method: "POST" })
 export const reportOrderPayment = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({ orderId: z.string().uuid() }).parse(input))
   .handler(async ({ data }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.from("orders").update({
-      status: "payment_reported",
-      payment_reported_at: new Date().toISOString(),
-    }).eq("id", data.orderId).eq("status", "awaiting_payment");
+    const { currentBag } = await import("./bag.server");
+    const bag = await currentBag();
+    const { data: order, error: readError } = await bag.db.from("orders").select("status").eq("id", data.orderId).eq("bag_id", bag.id).maybeSingle();
+    if (readError || !order) return { ok: false as const };
+    const changes = paymentReportFor(order.status, new Date().toISOString());
+    if (!changes) return { ok: true as const };
+    const { error } = await bag.db.from("orders").update(changes).eq("id", data.orderId).eq("bag_id", bag.id).eq("status", "awaiting_payment");
     if (error) {
-      console.error("Payment report failed", error);
+      console.error("Payment report failed");
       return { ok: false as const };
     }
     return { ok: true as const };

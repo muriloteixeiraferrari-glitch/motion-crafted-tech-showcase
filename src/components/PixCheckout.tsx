@@ -1,4 +1,8 @@
 import * as React from "react";
+import { useMutation } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { orderWhatsAppUrl, type CreatedOrder } from "@/lib/checkout";
+import { reportOrderPayment } from "@/lib/checkout.functions";
 import {
   Dialog,
   DialogContent,
@@ -20,7 +24,7 @@ export type CheckoutProduct = {
 /** Reference label printed on the Pix receipt: "NEXORA-ALTONEX4EM1", max 25 chars. */
 function txidFor(name: string): string {
   const slug = sanitize(name, 18).replace(/[^A-Z0-9]/g, "");
-  return `NEXORA-${slug}`.slice(0, 25);
+  return `NEXORA${slug}`.slice(0, 25);
 }
 
 /** qrcode ships a browser build; load it only on the client, after hydration. */
@@ -57,23 +61,27 @@ async function copyText(text: string): Promise<void> {
 const STEPS = [
   "Abra o app do seu banco e escolha pagar com Pix.",
   "Escaneie o QR Code ou cole o código no campo copia e cola.",
-  "Confira o valor e confirme — o Pix cai na hora, sem taxa.",
+  "Confira o recebedor e o valor no banco antes de confirmar o Pix.",
 ];
 
 export function PixCheckout({
   product,
   onOpenChange,
+  order,
 }: {
   product: CheckoutProduct | null;
+  order?: CreatedOrder | undefined;
   onOpenChange: (open: boolean) => void;
 }) {
+  const report = useServerFn(reportOrderPayment);
+  const reportMutation = useMutation({ mutationFn: report });
   const [qr, setQr] = React.useState<string | null>(null);
   const [copied, setCopied] = React.useState(false);
   const open = product !== null;
 
   const payload = React.useMemo(
-    () => (product ? pixPayloadFor(product.price, txidFor(product.name)) : ""),
-    [product],
+    () => (product ? pixPayloadFor(product.price, order?.orderCode ?? txidFor(product.name)) : ""),
+    [product, order],
   );
 
   React.useEffect(() => {
@@ -98,7 +106,7 @@ export function PixCheckout({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md rounded-3xl border-border bg-card p-6 sm:p-8">
+      <DialogContent className="max-h-[95dvh] overflow-y-auto max-w-md rounded-3xl border-border bg-card p-6 sm:p-8">
         <DialogHeader>
           <span className="text-xs uppercase tracking-widest text-primary">pagamento</span>
           <DialogTitle className="text-2xl">Pix</DialogTitle>
@@ -121,6 +129,8 @@ export function PixCheckout({
             </div>
           </div>
         )}
+
+        {order && <p className="text-xs text-muted-foreground">Entrega: {order.formattedAddress}. Total inclui produtos e frete. A loja confirma o pagamento após conferir o comprovante.</p>}
 
         <div className="flex justify-center rounded-2xl border border-border bg-white p-4">
           {qr ? (
@@ -170,6 +180,8 @@ export function PixCheckout({
             </li>
           ))}
         </ol>
+
+        {order && <div className="space-y-2"><a href={orderWhatsAppUrl(order)} target="_blank" rel="noopener noreferrer" onClick={() => reportMutation.mutate({ data: { orderId: order.orderId } })} className="block rounded-full bg-primary px-4 py-3 text-center text-sm font-medium text-primary-foreground">Já paguei: enviar pedido pelo WhatsApp</a><p className="text-center text-xs text-muted-foreground">O WhatsApp abre com o pedido e endereço. Toque em enviar na conversa e anexe o comprovante. Isso não confirma o pagamento automaticamente.</p></div>}
 
         <p className="text-center text-xs text-muted-foreground">
           Pagou? Envie o comprovante para{" "}

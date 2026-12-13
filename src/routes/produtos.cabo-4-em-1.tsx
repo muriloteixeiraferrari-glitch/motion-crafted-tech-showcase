@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { PixCheckout } from "@/components/PixCheckout";
+import { useShop } from "@/components/ShopProvider";
 import { cableProduct } from "@/lib/cable";
 
 export const Route = createFileRoute("/produtos/cabo-4-em-1")({
@@ -16,7 +15,7 @@ export const Route = createFileRoute("/produtos/cabo-4-em-1")({
 });
 
 function CableDetails() {
-  const [checkout, setCheckout] = useState(false);
+  const { addItem } = useShop();
   return (
     <main className="min-h-screen bg-background text-foreground">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-8">
@@ -34,8 +33,8 @@ function CableDetails() {
             <h1 className="mt-4 text-4xl font-semibold tracking-tight md:text-6xl">{cableProduct.name}</h1>
             <p className="mt-6 leading-relaxed text-muted-foreground">Um cabo para acompanhar diferentes conexões no dia a dia. O modelo 4 em 1 tem Lightning em uma ponta e USB-A na outra, com cabo trançado preto, 1,8 m de comprimento e potência indicada de até 65W.</p>
             <p className="mt-8 flex items-center gap-4"><span className="text-muted-foreground line-through">{cableProduct.oldPrice}</span><span className="text-4xl font-semibold">{cableProduct.price}</span></p>
-            <button type="button" onClick={() => setCheckout(true)} className="mt-6 rounded-full bg-primary px-8 py-3 font-medium text-primary-foreground transition hover:scale-[1.03]">Comprar com Pix</button>
-            <p className="mt-3 text-xs text-muted-foreground">QR Code e Pix copia e cola.</p>
+            <button type="button" onClick={() => addItem(cableProduct.id)} className="mt-6 rounded-full bg-primary px-8 py-3 font-medium text-primary-foreground transition hover:scale-[1.03]">Adicionar à sacola</button>
+            <p className="mt-3 text-xs text-muted-foreground">Informe seu endereço, escolha o frete e pague com Pix.</p>
           </div>
         </div>
         <section className="mt-16 rounded-3xl border border-border p-6 md:p-10">
@@ -48,7 +47,7 @@ function CableDetails() {
           <a href="mailto:muriloteixeiraferrari@gmail.com" className="mt-5 inline-block text-sm text-primary underline underline-offset-4">Tirar uma dúvida sobre compatibilidade</a>
         </section>
       </div>
-      <PixCheckout product={checkout ? cableProduct : null} onOpenChange={setCheckout} />
+
     </main>
   );
 }

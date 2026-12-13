@@ -33,3 +33,7 @@ use the editor.
 - CableAd keeps scroll-linked approach motion clipped inside its rectangle and disables transforms for reduced motion; never render a page-wide floating cable.
 - The cable product data lives in src/lib/cable.ts and is shared by its ad, detail route and Pix checkout to keep purchase details consistent.
 - The cable ad uses a stretched Link with the purchase button layered above it; its product detail route shows sourced specs and the original product cutout separately from illustrative ad imagery.
+
+- Guest bags are stored in Lovable Cloud and scoped by a server-issued HttpOnly cookie; quote/order handlers check the same bag to avoid cross-visitor access.
+- Shipping uses the linked Melhor Envio production connector and confirmed packed product measurements; never substitute AI, made-up rates, or free shipping.
+- Direct-key Pix remains static even with an amount, with alphanumeric explicit references; a payment report is not bank confirmation.

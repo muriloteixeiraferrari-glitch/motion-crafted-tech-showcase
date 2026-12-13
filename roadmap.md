@@ -1,12 +1,12 @@
 # Roadmap
 
 - [ ] Corrigir a imagem horizontal: USB-A com o mesmo acabamento da ponta Lightning
-- [ ] Criar sacola persistente com quantidades e painel lateral no computador
-- [ ] Finalizar pedido: endereço e contato antes do pagamento Pix
-- [ ] Consultar frete real do Melhor Envio com origem 14403-118 e pacote 280 g / 8 x 8 x 3 cm
-- [ ] Guardar o pedido e preparar aviso de WhatsApp com produtos, total e endereço
-- [ ] Testar sacola, endereço, cotação real e Pix no computador e no celular
-- [ ] Corrigir QR Code Pix estático e referência alfanumérica
+- [x] Criar sacola persistente com quantidades e painel lateral no computador
+- [x] Finalizar pedido: endereço e contato antes do pagamento Pix
+- [x] Consultar frete real do Melhor Envio com origem 14403-118 e pacote 280 g / 8 x 8 x 3 cm
+- [x] Guardar o pedido e preparar aviso de WhatsApp com produtos, total e endereço
+- [x] Testar sacola, endereço, cotação real e Pix no computador e no celular
+- [x] Corrigir QR Code Pix estático e referência alfanumérica
 
 - [x] Retirar o fundo da foto do cabo e conferir o recorte transparente
 - [x] Cabo desenrolado horizontalmente, aproximando-se apenas dentro do anúncio

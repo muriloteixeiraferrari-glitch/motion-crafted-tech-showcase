@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion, useScroll, useTransform, useSpring, type MotionValue } from "framer-motion";
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import cableAsset from "@/assets/cabo-horizontal.png.asset.json";
-import { PixCheckout, type CheckoutProduct } from "@/components/PixCheckout";
+import { useShop } from "@/components/ShopProvider";
+import { showcaseProducts } from "@/lib/catalog";
 import { CableAd } from "@/components/CableAd";
 import { cableProduct } from "@/lib/cable";
 
@@ -20,18 +21,13 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-type Product = { name: string; tag: string; price: string; oldPrice?: string; desc: string; img?: string };
+type Product = { name: string; tag: string; price: string; oldPrice?: string | undefined; desc: string; img?: string | undefined };
 
-const products: Product[] = [
-  { name: "Nexora Pulse", tag: "Fone ANC", price: "R$ 1.299", desc: "Cancelamento de ruído adaptativo, 40h de bateria e áudio espacial." },
-  { name: "Nexora Orbit", tag: "Smartwatch", price: "R$ 2.199", desc: "Tela AMOLED, monitor cardíaco 24h, GPS e 14 dias de autonomia." },
-  { name: "Nexora Halo", tag: "Smart Speaker", price: "R$ 899", desc: "Som 360° que preenche o ambiente e controla sua casa por voz." },
-  { name: "Nexora Lens", tag: "Câmera 4K", price: "R$ 1.649", desc: "Segurança inteligente com visão noturna e detecção por IA." },
-];
+const products = showcaseProducts;
 
 const benefits = [
   { t: "Garantia de 2 anos", d: "Cobertura total e troca rápida, sem burocracia." },
-  { t: "Frete grátis Brasil", d: "Entrega expressa para todas as capitais em até 3 dias." },
+  { t: "Frete pelo Melhor Envio", d: "Consulte preços e prazos de transportadoras para o seu CEP antes de pagar." },
   { t: "Ecossistema conectado", d: "Todos os produtos conversam entre si em um único app." },
 ];
 
@@ -50,7 +46,7 @@ function Reveal({ children, delay = 0, className }: { children: ReactNode; delay
 }
 
 function Index() {
-  const [checkout, setCheckout] = useState<CheckoutProduct | null>(null);
+  const { addItem } = useShop();
   const { scrollYProgress } = useScroll();
   const p = useSpring(scrollYProgress, { stiffness: 80, damping: 20 });
   const heroRef = useRef<HTMLElement>(null);
@@ -132,8 +128,8 @@ function Index() {
       <section id="produtos" className="relative z-10 mx-auto max-w-6xl px-6 py-24">
         <Reveal><h2 className="mb-14 text-4xl font-semibold tracking-tight md:text-6xl">Nossos produtos</h2></Reveal>
         <div className="grid gap-6 md:grid-cols-2">
-          {products.map((pr, i) => <ProductCard key={pr.name} i={i} onBuy={() => setCheckout(pr)} wide={i === products.length - 1 && products.length % 2 === 1} {...pr} />)}
-          <CableAd image={cableAsset.url} onBuy={() => setCheckout(cableProduct)} />
+          {products.map((pr, i) => <ProductCard key={pr.name} i={i} onBuy={() => addItem(pr.id)} wide={i === products.length - 1 && products.length % 2 === 1} {...pr} />)}
+          <CableAd image={cableAsset.url} onBuy={() => addItem(cableProduct.id)} />
         </div>
       </section>
 
@@ -180,7 +176,7 @@ function Index() {
         </footer>
       </section>
 
-      <PixCheckout product={checkout} onOpenChange={(o) => { if (!o) setCheckout(null); }} />
+
     </div>
   );
 }

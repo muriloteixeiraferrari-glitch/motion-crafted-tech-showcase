@@ -1,0 +1,41 @@
+import { describe, expect, it } from "vitest";
+import { bagFingerprint, changeBag } from "@/lib/bag";
+import { subtotalFor } from "@/lib/catalog";
+import { carrierOptions, ORIGIN_POSTAL_CODE, shippingPackages } from "@/lib/shipping";
+import { orderWhatsAppUrl, paymentReportFor, type CreatedOrder } from "@/lib/checkout";
+const id = "altomex-4-em-1";
+describe("Sacola e frete real", () => {
+  it("records only a buyer report, not a confirmed payment", () => {
+    expect(paymentReportFor("awaiting_payment", "2026-12-13T03:00:00Z")).toEqual({ status: "payment_reported", payment_reported_at: "2026-12-13T03:00:00Z" });
+    expect(paymentReportFor("paid", "2026-12-13T03:00:00Z")).toBeNull();
+  });
+  it("adds a cable and combines repeated additions into quantities", () => {
+    const first = changeBag([], { action: "add", productId: id });
+    expect(changeBag(first, { action: "add", productId: id })).toEqual([{ productId: id, quantity: 2 }]);
+    expect(subtotalFor([{ productId: id, quantity: 2 }])).toBe(4980);
+  });
+  it("removes an item when its quantity reaches zero", () => {
+    expect(changeBag([{ productId: id, quantity: 1 }], { action: "set", productId: id, quantity: 0 })).toEqual([]);
+  });
+  it("invalidates a quote when the quantity changes", () => {
+    expect(bagFingerprint([{ productId: id, quantity: 1 }])).not.toBe(bagFingerprint([{ productId: id, quantity: 2 }]));
+  });
+  it("uses the confirmed origin and packed dimensions", () => {
+    expect(ORIGIN_POSTAL_CODE).toBe("14403118");
+    expect(shippingPackages[id]).toEqual({ weight: 0.28, height: 8, length: 8, width: 3 });
+  });
+  it("uses carrier price and range and excludes unavailable services", () => {
+    const options = carrierOptions([{ id: 1, name: "PAC", error: "Transportadora não atende este trecho." }, { id: 2, name: "SEDEX", price: "12.00", custom_price: "9.94", delivery_range: { min: 2, max: 5 }, custom_delivery_range: { min: 1, max: 4 }, company: { name: "Correios" } }]);
+    expect(options).toEqual([{ serviceId: "2", service: "SEDEX", carrier: "Correios", priceCents: 994, minBusinessDays: 1, maxBusinessDays: 4 }]);
+  });
+  it("never turns an absent carrier price into free shipping", () => {
+    expect(carrierOptions([{ id: 2, name: "SEDEX", delivery_time: 3 }])).toEqual([]);
+  });
+  it("prepares the order and address for the confirmed WhatsApp", () => {
+    const order: CreatedOrder = { orderId: "test", orderCode: "NEX123", customerName: "Cliente de teste", customerPhone: "11999999999", formattedAddress: "Rua de teste, 10, São Paulo-SP", subtotalCents: 2490, shippingCents: 994, totalCents: 3484, shippingService: "Correios SEDEX", minBusinessDays: 1, maxBusinessDays: 4, items: [{ productId: id, name: "Altomex 4 em 1", quantity: 1, unitPriceCents: 2490 }] };
+    const url = new URL(orderWhatsAppUrl(order));
+    expect(url.pathname).toBe("/5516992852287");
+    expect(url.searchParams.get("text")).toContain(order.formattedAddress);
+    expect(url.searchParams.get("text")).toContain("Total: R$ 34,84");
+  });
+});

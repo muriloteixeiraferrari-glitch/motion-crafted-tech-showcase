@@ -100,3 +100,8 @@ export function orderWhatsAppUrl(order: CreatedOrder): string {
   ].join("\n");
   return `https://wa.me/${STORE_WHATSAPP.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
 }
+
+/** A buyer report never confirms funds and never overwrites a settled order. */
+export function paymentReportFor(status: string, now: string) {
+  return status === "awaiting_payment" ? { status: "payment_reported", payment_reported_at: now } : null;
+}
