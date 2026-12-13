@@ -2,7 +2,7 @@ import { z } from "zod";
 export const shippingPackageSchema = z.object({ width: z.number().positive().max(200), height: z.number().positive().max(200), length: z.number().positive().max(200), weight: z.number().positive().max(100) });
 export type ShippingPackage = z.infer<typeof shippingPackageSchema>;
 // Only confirmed packed measurements go here; never guess billable dimensions.
-export const shippingPackages: Record<string, ShippingPackage | undefined> = {};
+export const shippingPackages: Record<string, ShippingPackage | undefined> = { "altomex-4-em-1": { weight: 0.28, height: 8, length: 8, width: 3 } };
 export const ORIGIN_POSTAL_CODE = "14403118";
 const serviceSchema = z.object({
   id: z.union([z.string(), z.number()]), name: z.string(),
