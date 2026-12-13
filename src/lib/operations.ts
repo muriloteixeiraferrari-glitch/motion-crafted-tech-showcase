@@ -10,11 +10,15 @@ export const shippingStatusLabel: Record<string, string> = {
   undelivered: "Entrega não concluída", suspended: "Envio suspenso", canceled: "Envio cancelado", cancelled: "Envio cancelado", expired: "Etiqueta expirada",
 };
 export const adminActionSchema = z.object({
-  orderId: z.string().uuid(), action: z.enum(["confirm_payment", "cancel", "record_refund", "retry_shipping", "archive", "restore"]),
+  orderId: z.string().uuid(), action: z.enum(["confirm_payment", "cancel", "record_refund", "retry_shipping", "archive", "restore", "delete"]),
   acknowledged: z.literal(true),
 });
 type OrderState = { status: string; paid_at: string | null; cancellation_requested_at: string | null; cancelled_at: string | null; refund_recorded_at: string | null; archived_at?: string | null };
 export function operationChanges(order: OrderState, action: z.infer<typeof adminActionSchema>["action"], now: string, actor: string) {
+  if (action === "delete") {
+    if (!order.archived_at) throw new Error("Arquive o pedido antes de apagá-lo.");
+    return null;
+  }
   if (action === "archive") {
     if (order.archived_at) throw new Error("Este pedido já está arquivado.");
     return { archived_at: now };

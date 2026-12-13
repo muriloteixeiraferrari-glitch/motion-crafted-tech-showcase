@@ -28,6 +28,15 @@ export const actOnOrder = createServerFn({ method: "POST" }).middleware([require
   if (data.action === "retry_shipping" && !["idle", "failed"].includes(order.shipping_submission_state)) throw new Error("A tentativa anterior está em andamento ou teve resultado incerto. Confira o carrinho do Melhor Envio; o reenvio está bloqueado para evitar duplicação.");
   const mpRefund = data.action === "record_refund" && !!order.mp_payment_id && order.mp_payment_status === "approved";
   const changes = operationChanges(order, data.action, new Date().toISOString(), context.userId);
+  if (data.action === "delete") {
+    for (const table of ["order_events", "order_items"] as const) {
+      const { error: childError } = await supabaseAdmin.from(table).delete().eq("order_id", order.id);
+      if (childError) throw new Error("Não foi possível apagar o pedido.");
+    }
+    const { data: gone, error: deleteError } = await supabaseAdmin.from("orders").delete().eq("id", order.id).not("archived_at", "is", null).select("id");
+    if (deleteError || !gone?.length) throw new Error("Não foi possível apagar o pedido.");
+    return { ok: true };
+  }
   if (mpRefund && order.mp_payment_id) {
     const { refundOrder } = await import("./mercadopago.server");
     try { await refundOrder(supabaseAdmin, { id: order.id, mp_payment_id: order.mp_payment_id }); }

@@ -47,3 +47,9 @@ describe("Operação segura sem Mercado Pago", () => {
     expect(canSubmitShipping({ ...shipping, status: "awaiting_payment" })).toBe(false);
   });
 });
+import { operationChanges as oc } from "@/lib/operations";
+describe("apagar pedido", () => {
+  const base = { status: "awaiting_payment", paid_at: null, cancellation_requested_at: null, cancelled_at: null, refund_recorded_at: null };
+  it("exige arquivar antes", () => { expect(() => oc({ ...base, archived_at: null }, "delete", "t", "a")).toThrow(); });
+  it("permite apagar arquivado", () => { expect(oc({ ...base, archived_at: "x" }, "delete", "t", "a")).toBeNull(); });
+});

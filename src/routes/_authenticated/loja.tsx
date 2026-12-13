@@ -19,10 +19,11 @@ export const Route = createFileRoute("/_authenticated/loja")({
   component: StorePage,
 });
 
-type Action = "mp_refund" | "confirm_payment" | "cancel" | "record_refund" | "retry_shipping" | "archive" | "restore";
-const actionLabel: Record<Action, string> = { mp_refund: "Devolver Pix pelo Mercado Pago", confirm_payment: "Confirmar Pix conferido no banco", cancel: "Cancelar pedido", archive: "Arquivar pedido", restore: "Restaurar pedido", record_refund: "Registrar Pix devolvido", retry_shipping: "Tentar envio ao carrinho" };
+type Action = "mp_refund" | "confirm_payment" | "cancel" | "record_refund" | "retry_shipping" | "archive" | "restore" | "delete";
+const actionLabel: Record<Action, string> = { mp_refund: "Devolver Pix pelo Mercado Pago", confirm_payment: "Confirmar Pix conferido no banco", cancel: "Cancelar pedido", archive: "Arquivar pedido", delete: "Apagar pedido de vez", restore: "Restaurar pedido", record_refund: "Registrar Pix devolvido", retry_shipping: "Tentar envio ao carrinho" };
 const actionWarning: Record<Action, string> = {
   mp_refund: "Quero devolver o valor total deste Pix ao cliente pelo Mercado Pago. Isso devolve dinheiro de verdade e não pode ser desfeito.",
+  delete: "Quero apagar este pedido para sempre, com itens e histórico. Ele some de todas as listas e não pode ser recuperado. Isso não devolve Pix nem cancela etiqueta.",
   archive: "Quero tirar este pedido da lista principal, sem cancelar a compra, apagar o histórico ou alterar o Melhor Envio. Posso restaurá-lo em Arquivados.",
   restore: "Quero devolver este pedido à lista principal, mantendo sua situação atual.",
   confirm_payment: "Conferi no meu banco que o Pix correto deste pedido caiu. O comprovante sozinho não confirma pagamento.",
@@ -60,6 +61,7 @@ function StorePage() {
           !o.cancelled_at && !o.cancellation_requested_at && ["awaiting_payment", "payment_reported"].includes(o.status) ? "confirm_payment" : null,
           !o.cancelled_at && o.status !== "cancelled" ? "cancel" : null,
           o.archived_at ? "restore" : "archive",
+          o.archived_at ? "delete" : null,
           o.cancelled_at && !o.refund_recorded_at ? (o.mp_payment_status === "approved" ? "mp_refund" : "record_refund") : null,
           canSubmitShipping(o) ? "retry_shipping" : null,
         ] as Array<Action | null>).map((action) => action && <button key={action} onClick={() => { mutation.reset(); setAcknowledged(false); setSelection({ orderId: o.id, action }); }} className="rounded-full border border-border px-4 py-2 text-xs">{action === "cancel" && <span aria-hidden="true">× </span>}{actionLabel[action]}</button>)}</div>
