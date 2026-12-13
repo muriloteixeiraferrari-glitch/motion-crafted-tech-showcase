@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AccountLink } from "@/components/AccountLink";
 import { motion, useScroll, useTransform, useSpring, type MotionValue } from "framer-motion";
 import { useRef, type ReactNode } from "react";
-import cableAsset from "@/assets/cabo-horizontal.png.asset.json";
 import { useShop } from "@/components/ShopProvider";
 import { CableAd } from "@/components/CableAd";
 import { cableProduct } from "@/lib/cable";
@@ -128,7 +127,7 @@ function Index() {
       <section id="produtos" className="relative z-10 mx-auto max-w-6xl px-6 py-24">
         <Reveal><h2 className="mb-14 text-center text-4xl font-semibold tracking-tight md:text-6xl">Nossos produtos</h2></Reveal>
         <div className="mx-auto max-w-xl">
-          <CableAd image={cableAsset.url} onBuy={() => addItem(cableProduct.id)} />
+          <CableAd onBuy={() => addItem(cableProduct.id)} />
         </div>
       </section>
 

@@ -33,7 +33,7 @@ use the editor.
 - Storefront glass and card finishes use shared styles in src/styles.css with semantic color tokens — why: keep the subtle Apple-inspired treatment consistent without copying another brand.
 - CableAd keeps scroll-linked approach motion clipped inside its rectangle and disables transforms for reduced motion; never render a page-wide floating cable.
 - The cable product data lives in src/lib/cable.ts and is shared by its ad, detail route and Pix checkout to keep purchase details consistent.
-- The cable ad uses a stretched Link with the purchase button layered above it; its product detail route shows sourced specs and the original product cutout separately from illustrative ad imagery.
+- The cable ad uses a stretched Link with purchase and manual photo-selector buttons layered above it; show cutouts from the owner's real photos, not invented connectors, while the detail route keeps sourced specs.
 
 - Guest bags are stored in Lovable Cloud and scoped by a server-issued HttpOnly cookie; quote/order handlers check the same bag to avoid cross-visitor access.
 - Shipping uses the linked Melhor Envio production connector and confirmed packed product measurements; never substitute AI, made-up rates, or free shipping.

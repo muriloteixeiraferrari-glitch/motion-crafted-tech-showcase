@@ -1,10 +1,12 @@
 # Roadmap
 
+- [x] Selecionar e recortar três fotos reais do cabo; colocar no anúncio e conferir no computador e celular
+
 - [x] Refinar o estilo Apple com menu de vidro, cartões e espaçamento; conferir no computador e celular
 
 - [x] Trocar a marca para Unnixa em textos, títulos, produtos e Pix; conferir as páginas
 
-- [ ] Corrigir a imagem horizontal: USB-A com o mesmo acabamento da ponta Lightning
+- [x] Substituir a ilustração das pontas por fotos reais do cabo e dos adaptadores
 - [x] Criar sacola persistente com quantidades e painel lateral no computador
 - [x] Finalizar pedido: endereço e contato antes do pagamento Pix
 - [x] Consultar frete real do Melhor Envio com origem 14403-118 e pacote 280 g / 8 x 8 x 3 cm
