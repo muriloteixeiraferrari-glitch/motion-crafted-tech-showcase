@@ -25,6 +25,7 @@
 - [x] Foto e anúncio abrem página própria com descrição, detalhes e Pix; conferir no computador e celular
 - [x] Igualar o anúncio do cabo aos demais cartões e corrigir as pontas para Lightning e USB-A
 - [x] Cartão de débito e crédito: Shopify recomendado; usuário optou por manter somente Pix por enquanto
+- [x] Botão "Pagar com cartão" na tela de pagamento, logo abaixo do botão do Pix
 
 - [x] Trocar a frase do manifesto para "a tecnologia deve prosperar"
 - [x] Colocar botão de compra em todos os cartões de produto

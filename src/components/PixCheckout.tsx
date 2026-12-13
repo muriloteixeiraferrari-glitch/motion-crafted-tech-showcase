@@ -155,14 +155,6 @@ export function PixCheckout({
         {order && <p className="text-xs text-muted-foreground">Entrega: {order.formattedAddress}. Total inclui produtos e frete. {mp ? "O pagamento é confirmado automaticamente pelo Mercado Pago." : "A loja confirma o pagamento após conferir o comprovante."}</p>}
         {paid && <div role="status" className="rounded-2xl border border-primary bg-primary/10 p-4 text-center"><p className="font-semibold text-primary">Pagamento confirmado!</p><p className="mt-1 text-sm text-muted-foreground">Recebemos seu Pix. Seu pedido {order?.orderCode} já está sendo preparado para envio; acompanhe em Minha conta.</p></div>}
 
-        {order && !paid && <div className="space-y-2 rounded-2xl border border-border bg-background/60 p-4">
-          <p className="text-sm font-medium">Prefere cartão de crédito ou débito?</p>
-          <button type="button" onClick={() => cardMutation.mutate({ data: { orderId: order.orderId, origin: window.location.origin } })} disabled={cardMutation.isPending} className="block w-full rounded-full border border-primary px-4 py-3 text-center text-sm font-medium text-primary transition hover:bg-primary/10 disabled:opacity-60">{cardMutation.isPending ? "Abrindo Mercado Pago…" : "Pagar com cartão"}</button>
-          <p className="text-xs text-muted-foreground">Abre a página segura do Mercado Pago numa nova aba. Crédito em até 12x. Depois de pagar, volte aqui: esta tela confirma sozinha.</p>
-          {cardMutation.data && !cardMutation.data.ok && <p role="alert" className="text-xs text-destructive">{cardMutation.data.error}</p>}
-          {cardMutation.isError && <p role="alert" className="text-xs text-destructive">Não consegui abrir o pagamento com cartão. Tente novamente.</p>}
-        </div>}
-
         <div className="flex justify-center rounded-2xl border border-border bg-white p-4">
           {qr ? (
             <img
@@ -214,6 +206,13 @@ export function PixCheckout({
 
         {order && mp && !paid && <div className="space-y-2"><button type="button" onClick={() => statusQuery.refetch()} disabled={statusQuery.isFetching} className="block w-full rounded-full bg-primary px-4 py-3 text-center text-sm font-medium text-primary-foreground disabled:opacity-60">{statusQuery.isFetching ? "Verificando pagamento…" : "Já paguei: verificar pagamento"}</button><p className="text-center text-xs text-muted-foreground">Esta tela confere sozinha a cada poucos segundos. Pague até {new Date(mp.expiresAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}.</p>{statusQuery.isFetched && !statusQuery.isFetching && <p role="status" className="text-center text-xs text-muted-foreground">Ainda aguardando o Pix. Se já pagou, pode levar alguns instantes.</p>}<a href={orderWhatsAppUrl(order)} target="_blank" rel="noopener noreferrer" className="block text-center text-xs text-muted-foreground underline">Falar com a loja pelo WhatsApp</a></div>}
         {order && !mp && <div className="space-y-2"><a href={orderWhatsAppUrl(order)} target="_blank" rel="noopener noreferrer" onClick={() => reportMutation.mutate({ data: { orderId: order.orderId } })} className="block rounded-full bg-primary px-4 py-3 text-center text-sm font-medium text-primary-foreground">Já paguei: enviar pedido pelo WhatsApp</a><p className="text-center text-xs text-muted-foreground">O WhatsApp abre com o pedido e endereço. Toque em enviar na conversa e anexe o comprovante. Isso não confirma o pagamento automaticamente.</p></div>}
+        {order && !paid && <div className="space-y-2 rounded-2xl border border-border bg-background/60 p-4">
+          <p className="text-sm font-medium">Prefere cartão de crédito ou débito?</p>
+          <button type="button" onClick={() => cardMutation.mutate({ data: { orderId: order.orderId, origin: window.location.origin } })} disabled={cardMutation.isPending} className="block w-full rounded-full border border-primary px-4 py-3 text-center text-sm font-medium text-primary transition hover:bg-primary/10 disabled:opacity-60">{cardMutation.isPending ? "Abrindo Mercado Pago…" : "Pagar com cartão"}</button>
+          <p className="text-xs text-muted-foreground">Abre a página segura do Mercado Pago numa nova aba. Crédito em até 12x. Depois de pagar, volte aqui: esta tela confirma sozinha.</p>
+          {cardMutation.data && !cardMutation.data.ok && <p role="alert" className="text-xs text-destructive">{cardMutation.data.error}</p>}
+          {cardMutation.isError && <p role="alert" className="text-xs text-destructive">Não consegui abrir o pagamento com cartão. Tente novamente.</p>}
+        </div>}
         {order && !paid && <CancellationRequest orderId={order.orderId} />}
         {(reportMutation.isError || (reportMutation.isSuccess && !reportMutation.data.ok)) && <p role="alert" className="text-xs text-destructive">Não foi possível registrar o aviso de pagamento. Envie a mensagem pelo WhatsApp e peça à loja para conferir o pedido.</p>}
 
