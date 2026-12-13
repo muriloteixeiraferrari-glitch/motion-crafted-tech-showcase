@@ -40,7 +40,8 @@ use the editor.
 
 - Guest bags are stored in Lovable Cloud and scoped by a server-issued HttpOnly cookie; quote/order handlers check the same bag to avoid cross-visitor access.
 - Shipping uses the linked Melhor Envio production connector and confirmed packed product measurements; never substitute AI, made-up rates, or free shipping.
-- Direct-key Pix remains static even with an amount, with alphanumeric explicit references; a payment report is not bank confirmation.
+- Orders get a Mercado Pago Pix (mercadopago.server.ts, idempotency key pix-<orderId>-1); paid only when an approved BRL payment matches external_reference and the exact total, via webhook, Pix-screen polling and the hourly job; refunds use refund-<orderId>-1 — why: notifications are unsigned and Pix buyers rarely return.
+- If Mercado Pago fails to create the Pix, the static direct-key Pix with manual confirmation remains the fallback; a payment report is not bank confirmation.
 
 - Brand renames change display names and metadata, not persisted catalog IDs or guest cookie names, to preserve existing bags and orders.
 - Customer accounts use Cloud email/password with required email confirmation; profile/address live in `profiles` (owner-only RLS, created by signup trigger) — why: checkout prefill and order history.

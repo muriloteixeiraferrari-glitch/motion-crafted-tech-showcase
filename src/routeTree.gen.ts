@@ -16,6 +16,7 @@ import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
 import { Route as AuthenticatedContaRouteImport } from './routes/_authenticated/conta'
 import { Route as AuthenticatedLojaRouteImport } from './routes/_authenticated/loja'
 import { Route as ProdutosCabo4Em1RouteImport } from './routes/produtos.cabo-4-em-1'
+import { Route as ApiPublicMercadopagoWebhookRouteImport } from './routes/api/public/mercadopago-webhook'
 import { Route as ApiPublicJobsTrackingRouteImport } from './routes/api/public/jobs/tracking'
 
 const IndexRoute = IndexRouteImport.update({
@@ -52,6 +53,12 @@ const ProdutosCabo4Em1Route = ProdutosCabo4Em1RouteImport.update({
   path: '/produtos/cabo-4-em-1',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMercadopagoWebhookRoute =
+  ApiPublicMercadopagoWebhookRouteImport.update({
+    id: '/api/public/mercadopago-webhook',
+    path: '/api/public/mercadopago-webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicJobsTrackingRoute = ApiPublicJobsTrackingRouteImport.update({
   id: '/api/public/jobs/tracking',
   path: '/api/public/jobs/tracking',
@@ -65,6 +72,7 @@ export interface FileRoutesByFullPath {
   '/conta': typeof AuthenticatedContaRoute
   '/loja': typeof AuthenticatedLojaRoute
   '/produtos/cabo-4-em-1': typeof ProdutosCabo4Em1Route
+  '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
   '/api/public/jobs/tracking': typeof ApiPublicJobsTrackingRoute
 }
 export interface FileRoutesByTo {
@@ -74,6 +82,7 @@ export interface FileRoutesByTo {
   '/conta': typeof AuthenticatedContaRoute
   '/loja': typeof AuthenticatedLojaRoute
   '/produtos/cabo-4-em-1': typeof ProdutosCabo4Em1Route
+  '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
   '/api/public/jobs/tracking': typeof ApiPublicJobsTrackingRoute
 }
 export interface FileRoutesById {
@@ -85,6 +94,7 @@ export interface FileRoutesById {
   '/_authenticated/conta': typeof AuthenticatedContaRoute
   '/_authenticated/loja': typeof AuthenticatedLojaRoute
   '/produtos/cabo-4-em-1': typeof ProdutosCabo4Em1Route
+  '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
   '/api/public/jobs/tracking': typeof ApiPublicJobsTrackingRoute
 }
 export interface FileRouteTypes {
@@ -96,6 +106,7 @@ export interface FileRouteTypes {
     | '/conta'
     | '/loja'
     | '/produtos/cabo-4-em-1'
+    | '/api/public/mercadopago-webhook'
     | '/api/public/jobs/tracking'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -105,6 +116,7 @@ export interface FileRouteTypes {
     | '/conta'
     | '/loja'
     | '/produtos/cabo-4-em-1'
+    | '/api/public/mercadopago-webhook'
     | '/api/public/jobs/tracking'
   id:
     | '__root__'
@@ -115,6 +127,7 @@ export interface FileRouteTypes {
     | '/_authenticated/conta'
     | '/_authenticated/loja'
     | '/produtos/cabo-4-em-1'
+    | '/api/public/mercadopago-webhook'
     | '/api/public/jobs/tracking'
   fileRoutesById: FileRoutesById
 }
@@ -124,6 +137,7 @@ export interface RootRouteChildren {
   EntrarRoute: typeof EntrarRoute
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
   ProdutosCabo4Em1Route: typeof ProdutosCabo4Em1Route
+  ApiPublicMercadopagoWebhookRoute: typeof ApiPublicMercadopagoWebhookRoute
   ApiPublicJobsTrackingRoute: typeof ApiPublicJobsTrackingRoute
 }
 
@@ -178,6 +192,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProdutosCabo4Em1RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/mercadopago-webhook': {
+      id: '/api/public/mercadopago-webhook'
+      path: '/api/public/mercadopago-webhook'
+      fullPath: '/api/public/mercadopago-webhook'
+      preLoaderRoute: typeof ApiPublicMercadopagoWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/jobs/tracking': {
       id: '/api/public/jobs/tracking'
       path: '/api/public/jobs/tracking'
@@ -207,6 +228,7 @@ const rootRouteChildren: RootRouteChildren = {
   EntrarRoute: EntrarRoute,
   RedefinirSenhaRoute: RedefinirSenhaRoute,
   ProdutosCabo4Em1Route: ProdutosCabo4Em1Route,
+  ApiPublicMercadopagoWebhookRoute: ApiPublicMercadopagoWebhookRoute,
   ApiPublicJobsTrackingRoute: ApiPublicJobsTrackingRoute,
 }
 export const routeTree = rootRouteImport

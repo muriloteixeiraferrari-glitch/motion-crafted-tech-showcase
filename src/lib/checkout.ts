@@ -24,6 +24,7 @@ export const deliveryAddressSchema = z.object({
   customerName: z.string().trim().min(3).max(100),
   customerPhone: z.string().trim().min(10).max(20),
   customerDocument: cpfSchema,
+  customerEmail: z.string().trim().email("E-mail inválido").max(120),
   postalCode: z.string().trim().regex(/^\d{5}-?\d{3}$/, "CEP inválido"),
   street: z.string().trim().min(2).max(120),
   streetNumber: z.string().trim().min(1).max(15),
@@ -54,6 +55,7 @@ export const createOrderSchema = z.object({
   customerName: z.string().trim().min(3).max(100),
   customerPhone: z.string().trim().min(10).max(20),
   customerDocument: cpfSchema,
+  customerEmail: z.string().trim().email().max(120),
   quoteId: z.string().uuid(),
   items: z.array(z.object({
     productId: z.string().trim().min(1).max(80),
@@ -77,6 +79,8 @@ export type CreatedOrder = {
   minBusinessDays: number;
   maxBusinessDays: number;
   items: Array<{ productId: string; name: string; quantity: number; unitPriceCents: number }>;
+  /** Mercado Pago Pix; null means the static Pix with manual confirmation is shown instead. */
+  mercadoPago: { qrCode: string; qrBase64: string; expiresAt: string } | null;
 };
 
 export type CreateOrderResult =

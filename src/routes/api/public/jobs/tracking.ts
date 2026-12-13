@@ -10,6 +10,9 @@ export const Route = createFileRoute("/api/public/jobs/tracking")({
       if (!body || body.kind !== "tracking") return Response.json({ ok: false }, { status: 400 });
       const { syncTracking } = await import("@/lib/tracking.server");
       const result = await syncTracking();
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { reconcilePendingPayments } = await import("@/lib/mercadopago.server");
+      await reconcilePendingPayments(supabaseAdmin).catch((error) => console.error("Payment reconcile failed", error));
       return Response.json({ ok: true, checked: result.checked });
     } catch { return Response.json({ ok: false }, { status: 503 }); }
   } } },

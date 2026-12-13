@@ -92,6 +92,7 @@ export const createOrder = createServerFn({ method: "POST" })
         customer_name: data.customerName,
         customer_phone: data.customerPhone,
         customer_document: data.customerDocument,
+        customer_email: data.customerEmail,
         subtotal_cents: subtotalCents,
         shipping_cents: shippingCents,
         total_cents: totalCents,
@@ -116,6 +117,8 @@ export const createOrder = createServerFn({ method: "POST" })
         await supabaseAdmin.from("orders").delete().eq("id", order.id);
         throw itemsError;
       }
+      const { createPixForOrder } = await import("./mercadopago.server");
+      const mercadoPago = await createPixForOrder(supabaseAdmin, { id: order.id, order_code: order.order_code, total_cents: totalCents, customer_email: data.customerEmail, customer_name: data.customerName, customer_document: data.customerDocument });
 
       return {
         ok: true,
@@ -133,6 +136,7 @@ export const createOrder = createServerFn({ method: "POST" })
           shippingService: `${quote.shipping_carrier} ${quote.shipping_service}`,
           minBusinessDays: quote.min_business_days,
           maxBusinessDays: quote.max_business_days,
+          mercadoPago,
           items: data.items.map((item) => {
             const product = productById(item.productId)!;
             return { productId: product.id, name: product.name, quantity: item.quantity, unitPriceCents: product.priceCents };
@@ -176,4 +180,22 @@ export const checkCoupon = createServerFn({ method: "POST" })
     const { resolveCoupon } = await import("./coupon.server");
     const coupon = await resolveCoupon(bag.db, data.code, subtotalFor(bag.items));
     return coupon ? { ok: true, ...coupon } : { ok: false, error: "Esse cupom não é válido ou já expirou." };
+  });
+
+/** Polled by the Pix screen: asks Mercado Pago about this visitor's order and returns its state. */
+export const getOrderPaymentStatus = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => z.object({ orderId: z.string().uuid() }).parse(input))
+  .handler(async ({ data }): Promise<{ status: string | null }> => {
+    const { currentBag } = await import("./bag.server");
+    const bag = await currentBag();
+    const read = () => bag.db.from("orders").select("status, mp_payment_id, cancelled_at").eq("id", data.orderId).eq("bag_id", bag.id).maybeSingle();
+    const { data: order } = await read();
+    if (!order) return { status: null };
+    if (order.mp_payment_id && !order.cancelled_at && ["awaiting_payment", "payment_reported"].includes(order.status)) {
+      const { checkOrderPayment } = await import("./mercadopago.server");
+      await checkOrderPayment(bag.db, data.orderId).catch((error) => console.error("Payment check failed", error));
+      const { data: fresh } = await read();
+      return { status: fresh?.status ?? order.status };
+    }
+    return { status: order.status };
   });

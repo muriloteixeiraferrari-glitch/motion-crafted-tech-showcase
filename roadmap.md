@@ -44,7 +44,8 @@
 - [x] Testes das regras, segurança de acesso e páginas no navegador
 - [ ] Ativar consulta horária após publicar a loja; agendamento unnixa-tracking-hourly está pausado até existir destino publicado
 - [ ] Avisos automáticos WhatsApp — depende de conectar WhatsApp Business (cartão não concluído)
-- [ ] Pix e reembolso automáticos — depende de conectar Mercado Pago posteriormente
+- [x] Pix do Mercado Pago com confirmação automática, envio ao Melhor Envio e devolução pelo painel
+- [ ] Murilo fazer uma compra real pequena para conferir o Pix do Mercado Pago de ponta a ponta
 
 ## Controles de pedidos do lojista
 - [x] Cancelar diretamente pelo painel sem exigir solicitação prévia do comprador

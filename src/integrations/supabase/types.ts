@@ -205,10 +205,18 @@ export type Database = {
           coupon_code: string | null
           created_at: string
           customer_document: string | null
+          customer_email: string | null
           customer_name: string
           customer_phone: string
           discount_cents: number
           id: string
+          mp_error: string | null
+          mp_expires_at: string | null
+          mp_payment_id: string | null
+          mp_payment_status: string | null
+          mp_qr_base64: string | null
+          mp_qr_code: string | null
+          mp_refund_id: string | null
           order_code: string
           paid_at: string | null
           payment_confirmed_by: string | null
@@ -238,10 +246,18 @@ export type Database = {
           coupon_code?: string | null
           created_at?: string
           customer_document?: string | null
+          customer_email?: string | null
           customer_name: string
           customer_phone: string
           discount_cents?: number
           id?: string
+          mp_error?: string | null
+          mp_expires_at?: string | null
+          mp_payment_id?: string | null
+          mp_payment_status?: string | null
+          mp_qr_base64?: string | null
+          mp_qr_code?: string | null
+          mp_refund_id?: string | null
           order_code: string
           paid_at?: string | null
           payment_confirmed_by?: string | null
@@ -270,10 +286,18 @@ export type Database = {
           coupon_code?: string | null
           created_at?: string
           customer_document?: string | null
+          customer_email?: string | null
           customer_name?: string
           customer_phone?: string
           discount_cents?: number
           id?: string
+          mp_error?: string | null
+          mp_expires_at?: string | null
+          mp_payment_id?: string | null
+          mp_payment_status?: string | null
+          mp_qr_base64?: string | null
+          mp_qr_code?: string | null
+          mp_refund_id?: string | null
           order_code?: string
           paid_at?: string | null
           payment_confirmed_by?: string | null

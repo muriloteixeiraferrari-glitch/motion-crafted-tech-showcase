@@ -1,8 +1,8 @@
 import * as React from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { orderWhatsAppUrl, type CreatedOrder } from "@/lib/checkout";
-import { reportOrderPayment } from "@/lib/checkout.functions";
+import { getOrderPaymentStatus, reportOrderPayment } from "@/lib/checkout.functions";
 import { CancellationRequest } from "@/components/CancellationRequest";
 import {
   Dialog,
@@ -76,16 +76,31 @@ export function PixCheckout({
 }) {
   const report = useServerFn(reportOrderPayment);
   const reportMutation = useMutation({ mutationFn: report });
+  const open = product !== null;
+  const checkStatus = useServerFn(getOrderPaymentStatus);
+  const queryClient = useQueryClient();
+  const mp = order?.mercadoPago ?? null;
+  const statusQuery = useQuery({
+    queryKey: ["order-payment", order?.orderId],
+    queryFn: () => checkStatus({ data: { orderId: order!.orderId } }),
+    enabled: open && !!mp && !!order,
+    refetchInterval: (query) => (query.state.data?.status === "paid" ? false : 5000),
+  });
+  const paid = statusQuery.data?.status === "paid";
+  React.useEffect(() => { if (paid) queryClient.invalidateQueries({ queryKey: ["my-orders"] }); }, [paid, queryClient]);
   const [qr, setQr] = React.useState<string | null>(null);
   const [copied, setCopied] = React.useState(false);
-  const open = product !== null;
 
   const payload = React.useMemo(
-    () => (product ? pixPayloadFor(product.price, order?.orderCode ?? txidFor(product.name)) : ""),
-    [product, order],
+    () => (mp ? mp.qrCode : product ? pixPayloadFor(product.price, order?.orderCode ?? txidFor(product.name)) : ""),
+    [product, order, mp],
   );
 
   React.useEffect(() => {
+    if (mp) {
+      setQr(`data:image/png;base64,${mp.qrBase64}`);
+      return;
+    }
     if (!open || !payload) {
       setQr(null);
       return;
@@ -97,7 +112,7 @@ export function PixCheckout({
     return () => {
       alive = false;
     };
-  }, [open, payload]);
+  }, [open, payload, mp]);
 
   React.useEffect(() => {
     if (!copied) return;
@@ -131,7 +146,8 @@ export function PixCheckout({
           </div>
         )}
 
-        {order && <p className="text-xs text-muted-foreground">Entrega: {order.formattedAddress}. Total inclui produtos e frete. A loja confirma o pagamento após conferir o comprovante.</p>}
+        {order && <p className="text-xs text-muted-foreground">Entrega: {order.formattedAddress}. Total inclui produtos e frete. {mp ? "O pagamento é confirmado automaticamente pelo Mercado Pago." : "A loja confirma o pagamento após conferir o comprovante."}</p>}
+        {paid && <div role="status" className="rounded-2xl border border-primary bg-primary/10 p-4 text-center"><p className="font-semibold text-primary">Pagamento confirmado!</p><p className="mt-1 text-sm text-muted-foreground">Recebemos seu Pix. Seu pedido {order?.orderCode} já está sendo preparado para envio; acompanhe em Minha conta.</p></div>}
 
         <div className="flex justify-center rounded-2xl border border-border bg-white p-4">
           {qr ? (
@@ -182,17 +198,18 @@ export function PixCheckout({
           ))}
         </ol>
 
-        {order && <div className="space-y-2"><a href={orderWhatsAppUrl(order)} target="_blank" rel="noopener noreferrer" onClick={() => reportMutation.mutate({ data: { orderId: order.orderId } })} className="block rounded-full bg-primary px-4 py-3 text-center text-sm font-medium text-primary-foreground">Já paguei: enviar pedido pelo WhatsApp</a><p className="text-center text-xs text-muted-foreground">O WhatsApp abre com o pedido e endereço. Toque em enviar na conversa e anexe o comprovante. Isso não confirma o pagamento automaticamente.</p></div>}
-        {order && <CancellationRequest orderId={order.orderId} />}
+        {order && mp && !paid && <div className="space-y-2"><button type="button" onClick={() => statusQuery.refetch()} disabled={statusQuery.isFetching} className="block w-full rounded-full bg-primary px-4 py-3 text-center text-sm font-medium text-primary-foreground disabled:opacity-60">{statusQuery.isFetching ? "Verificando pagamento…" : "Já paguei: verificar pagamento"}</button><p className="text-center text-xs text-muted-foreground">Esta tela confere sozinha a cada poucos segundos. Pague até {new Date(mp.expiresAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}.</p>{statusQuery.isFetched && !statusQuery.isFetching && <p role="status" className="text-center text-xs text-muted-foreground">Ainda aguardando o Pix. Se já pagou, pode levar alguns instantes.</p>}<a href={orderWhatsAppUrl(order)} target="_blank" rel="noopener noreferrer" className="block text-center text-xs text-muted-foreground underline">Falar com a loja pelo WhatsApp</a></div>}
+        {order && !mp && <div className="space-y-2"><a href={orderWhatsAppUrl(order)} target="_blank" rel="noopener noreferrer" onClick={() => reportMutation.mutate({ data: { orderId: order.orderId } })} className="block rounded-full bg-primary px-4 py-3 text-center text-sm font-medium text-primary-foreground">Já paguei: enviar pedido pelo WhatsApp</a><p className="text-center text-xs text-muted-foreground">O WhatsApp abre com o pedido e endereço. Toque em enviar na conversa e anexe o comprovante. Isso não confirma o pagamento automaticamente.</p></div>}
+        {order && !paid && <CancellationRequest orderId={order.orderId} />}
         {(reportMutation.isError || (reportMutation.isSuccess && !reportMutation.data.ok)) && <p role="alert" className="text-xs text-destructive">Não foi possível registrar o aviso de pagamento. Envie a mensagem pelo WhatsApp e peça à loja para conferir o pedido.</p>}
 
-        <p className="text-center text-xs text-muted-foreground">
+        {!mp && <p className="text-center text-xs text-muted-foreground">
           Pagou? Envie o comprovante para{" "}
           <a href={`mailto:${PIX_CONFIG.comprovanteEmail}`} className="text-foreground underline">
             {PIX_CONFIG.comprovanteEmail}
           </a>{" "}
           e a gente confirma a entrega.
-        </p>
+        </p>}
       </DialogContent>
     </Dialog>
   );

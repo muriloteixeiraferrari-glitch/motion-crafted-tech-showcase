@@ -12,7 +12,7 @@ export const getStoreOrders = createServerFn({ method: "GET" }).middleware([requ
   const { data: allowed, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
   if (roleError || !allowed) throw new Error("Acesso exclusivo do lojista.");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  let query = supabaseAdmin.from("orders").select("id, archived_at, order_code, customer_name, customer_phone, total_cents, status, created_at, paid_at, payment_reported_at, cancellation_requested_at, cancellation_reason, cancelled_at, refund_recorded_at, shipping_cart_id, shipping_cart_error, shipping_submission_state, tracking_code, shipping_status, tracking_checked_at, tracking_error, delivery_quotes(street, street_number, complement, neighborhood, city, state, postal_code, shipping_carrier, shipping_service), order_items(product_name, quantity), order_events(kind, created_at)").order("created_at", { ascending: false }).limit(100);
+  let query = supabaseAdmin.from("orders").select("id, archived_at, order_code, customer_name, customer_phone, total_cents, status, created_at, paid_at, payment_reported_at, cancellation_requested_at, cancellation_reason, cancelled_at, refund_recorded_at, shipping_cart_id, shipping_cart_error, mp_payment_id, mp_payment_status, mp_error, shipping_submission_state, tracking_code, shipping_status, tracking_checked_at, tracking_error, delivery_quotes(street, street_number, complement, neighborhood, city, state, postal_code, shipping_carrier, shipping_service), order_items(product_name, quantity), order_events(kind, created_at)").order("created_at", { ascending: false }).limit(100);
   query = input.archived ? query.not("archived_at", "is", null) : query.is("archived_at", null);
   const { data, error } = await query;
   if (error) throw new Error("Não foi possível carregar os pedidos.");
@@ -26,7 +26,14 @@ export const actOnOrder = createServerFn({ method: "POST" }).middleware([require
   const { data: order, error } = await supabaseAdmin.from("orders").select("*").eq("id", data.orderId).single();
   if (error || !order) throw new Error("Pedido não encontrado.");
   if (data.action === "retry_shipping" && !["idle", "failed"].includes(order.shipping_submission_state)) throw new Error("A tentativa anterior está em andamento ou teve resultado incerto. Confira o carrinho do Melhor Envio; o reenvio está bloqueado para evitar duplicação.");
+  const mpRefund = data.action === "record_refund" && !!order.mp_payment_id && order.mp_payment_status === "approved";
   const changes = operationChanges(order, data.action, new Date().toISOString(), context.userId);
+  if (mpRefund && order.mp_payment_id) {
+    const { refundOrder } = await import("./mercadopago.server");
+    try { await refundOrder(supabaseAdmin, { id: order.id, mp_payment_id: order.mp_payment_id }); }
+    catch { throw new Error("O Mercado Pago não fez a devolução. Confira o saldo e a situação do pagamento no Mercado Pago e tente novamente."); }
+    return { ok: true };
+  }
   if (changes) {
     let update = supabaseAdmin.from("orders").update(changes).eq("id", order.id).eq("status", order.status);
     update = order.cancellation_requested_at ? update.eq("cancellation_requested_at", order.cancellation_requested_at) : update.is("cancellation_requested_at", null);
