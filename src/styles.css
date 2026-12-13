@@ -73,10 +73,10 @@
 }
 
 :root {
-  --radius: 1rem;
+  --radius: 1.25rem;
   --background: oklch(0.08 0 0);
   --foreground: oklch(0.97 0 0);
-  --card: oklch(0.14 0.02 270);
+  --card: oklch(0.16 0.004 270);
   --card-foreground: oklch(0.97 0 0);
   --popover: oklch(0.14 0.02 270);
   --popover-foreground: oklch(0.97 0 0);
@@ -104,7 +104,7 @@
 }
 
 @theme inline {
-  --font-sans: "Sora", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", ui-sans-serif, system-ui, sans-serif;
   --color-glow-orange: var(--glow-orange);
   --color-glow-pink: var(--glow-pink);
   --color-glow-blue: var(--glow-blue);
@@ -162,3 +162,8 @@
     color: var(--color-foreground);
   }
 }
+
+/* Apple-style touch: crisp type, tight headings, frosted surfaces */
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; letter-spacing: -0.011em; }
+h1, h2, h3 { letter-spacing: -0.03em; }
+header > nav, header a.rounded-full, header div > a.rounded-full { backdrop-filter: saturate(180%) blur(20px); }
