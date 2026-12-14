@@ -203,3 +203,8 @@ section[id] { scroll-margin-top: 7rem; }
   .store-header a, .premium-surface button, #contato a { transition: none; }
   button.product-glass-control:hover, button.product-glass-control:active { transform: none; }
 }
+
+/* Hero words paint from the server HTML (no JS needed) so they count for LCP immediately. */
+@keyframes hero-rise { from { transform: translateY(40px); opacity: 0.35; } to { transform: none; opacity: 1; } }
+.hero-rise { animation: hero-rise 1s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) { .hero-rise { animation: none; } }

@@ -62,3 +62,4 @@ use the editor.
 
 - Storefront languages use translations.ts and LanguageProvider, with lang retained in router search for SSR and navigation. Translate display copy only, never catalog IDs, money, buyer data or payment payloads. Why: language changes must not affect purchases.
 - The AI product finder (recommend.server.ts) uses the Gateway responses model with a strict JSON schema and keeps only real catalog IDs — why: never recommend invented products or prices.
+- Above-the-fold hero text animates with the CSS hero-rise class, never a framer-motion initial opacity: 0 — why: it must paint from server HTML for LCP.

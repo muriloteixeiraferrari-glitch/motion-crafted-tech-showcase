@@ -94,14 +94,14 @@ function Index() {
       {/* Hero */}
       <section ref={heroRef} className="store-intro relative z-10 mx-auto flex min-h-[96vh] max-w-6xl flex-col justify-center px-6 pb-16 pt-32">
         <motion.div style={{ opacity: heroFade }} className="relative">
-          <motion.h1 style={{ x: w1 }} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1 }} className="text-[22vw] font-semibold leading-[0.85] tracking-tighter md:text-[10rem]">
-            future
+          <motion.h1 style={{ x: w1 }} className="text-[22vw] font-semibold leading-[0.85] tracking-tighter md:text-[10rem]">
+            <span className="hero-rise block" style={{ animationDelay: "0s" }}>future</span>
           </motion.h1>
-          <motion.h1 style={{ x: w2 }} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.15 }} className="text-right text-[22vw] font-semibold leading-[0.85] tracking-tighter md:text-[10rem]">
-            in your
+          <motion.h1 style={{ x: w2 }} className="text-right text-[22vw] font-semibold leading-[0.85] tracking-tighter md:text-[10rem]">
+            <span className="hero-rise block" style={{ animationDelay: "0.15s" }}>in your</span>
           </motion.h1>
-          <motion.h1 style={{ x: w3 }} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.3 }} className="pl-[12vw] text-[22vw] font-semibold leading-[0.85] tracking-tighter md:text-[10rem]">
-            hands
+          <motion.h1 style={{ x: w3 }} className="pl-[12vw] text-[22vw] font-semibold leading-[0.85] tracking-tighter md:text-[10rem]">
+            <span className="hero-rise block" style={{ animationDelay: "0.3s" }}>hands</span>
           </motion.h1>
 
           <div className="mt-14 grid gap-8 border-t border-border pt-8 md:grid-cols-3">
