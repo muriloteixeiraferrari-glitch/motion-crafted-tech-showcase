@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
-import { shippingPackages } from "./shipping";
+import { shippingPackages, ORIGIN_POSTAL_CODE, carrierOptions as carrierOptionsFrom } from "./shipping";
 import { canSubmitShipping } from "./operations";
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/udc_melhor_envio";
@@ -92,5 +92,43 @@ export async function sendOrderToShippingCart(db: SupabaseClient<Database>, orde
       const { error: saveError } = await db.from("orders").update({ shipping_submission_state: uncertain ? "unknown" : "failed", shipping_cart_error: `${uncertain ? "Resultado incerto: confira o carrinho do Melhor Envio; não vamos reenviar automaticamente. " : ""}${message}`.slice(0, 1000) }).eq("id", orderId);
       if (saveError) console.error("Shipping failure storage failed", orderId, saveError);
     }
+  }
+}
+
+/** Puts an arrived reservation into the Melhor Envio cart using the cheapest real quote. Claims first; never retries an unknown outcome. */
+export async function sendReservationToShippingCart(db: SupabaseClient<Database>, id: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { data: r } = await db.from("reservations").select("*").eq("id", id).maybeSingle();
+  if (!r) return { ok: false, error: "Reserva não encontrada." };
+  if (r.shipping_cart_id || r.status === "label_sending") return { ok: false, error: "Esta reserva já foi enviada ao Melhor Envio. Confira o carrinho de lá." };
+  const pack = shippingPackages[r.product_id];
+  if (!pack) return { ok: false, error: "Ainda faltam o peso e as medidas do pacote deste produto. Me passe esses dados no chat para liberar a etiqueta." };
+  if (!r.customer_document) return { ok: false, error: "Reserva sem CPF do cliente." };
+  const { data: claim } = await db.from("reservations").update({ status: "label_sending" }).eq("id", id).is("shipping_cart_id", null).in("status", ["reserved", "notified", "label_failed"]).select("id");
+  if (!claim?.length) return { ok: false, error: "A reserva mudou. Atualize a página." };
+  let submitting = false;
+  try {
+    const volumes = Array.from({ length: r.quantity }, () => ({ ...pack }));
+    const quotes = carrierOptionsFrom(await call("/api/v2/me/shipment/calculate", { method: "POST", body: { from: { postal_code: ORIGIN_POSTAL_CODE }, to: { postal_code: r.postal_code.replace(/\D/g, "") }, products: [{ id: r.product_id, ...pack, insurance_value: r.unit_price_cents / 100, quantity: r.quantity }], options: { receipt: false, own_hand: false } } }));
+    const service = quotes[0];
+    if (!service) throw new ShippingResponseError("Nenhuma transportadora disponível para este CEP.");
+    const me = (await call("/api/v2/me", { method: "GET" })) as MeResponse;
+    const from = me.address;
+    if (!from || !me.document) throw new ShippingResponseError("Conta do Melhor Envio sem endereço ou CPF do remetente");
+    submitting = true;
+    const cart = (await call("/api/v2/me/cart", { method: "POST", body: {
+      service: Number(service.serviceId),
+      from: { name: me.name ?? "Unnixa", phone: me.phone?.phone ?? "", email: me.email ?? "", document: me.document, address: from.address ?? "", number: from.number ?? "", complement: from.complement ?? "", district: from.district ?? "", city: from.city?.city ?? "", state_abbr: from.city?.state?.state_abbr ?? "", country_id: "BR", postal_code: from.postal_code ?? "" },
+      to: { name: r.customer_name, phone: r.customer_phone, email: r.customer_email ?? "", document: r.customer_document, address: r.street, number: r.street_number, complement: r.complement ?? "", district: r.neighborhood, city: r.city, state_abbr: r.state, country_id: "BR", postal_code: r.postal_code.replace(/\D/g, "") },
+      products: [{ name: r.product_name, quantity: r.quantity, unitary_value: r.unit_price_cents / 100 }], volumes,
+      options: { insurance_value: (r.unit_price_cents * r.quantity) / 100, receipt: false, own_hand: false, reverse: false, non_commercial: true, tags: [{ tag: `RES-${r.id.slice(0, 8)}` }] },
+    } })) as { id?: string };
+    if (!cart.id) throw new Error("Melhor Envio não devolveu o código do envio");
+    await db.from("reservations").update({ shipping_cart_id: cart.id, shipping_error: null, status: "label_created" }).eq("id", id);
+    return { ok: true };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Erro desconhecido";
+    const uncertain = submitting && !(error instanceof ShippingResponseError);
+    await db.from("reservations").update({ status: uncertain ? "label_unknown" : "label_failed", shipping_error: message.slice(0, 1000) }).eq("id", id);
+    return { ok: false, error: uncertain ? "Resultado incerto: confira o carrinho do Melhor Envio antes de tentar de novo." : `O Melhor Envio recusou: ${message.slice(0, 200)}` };
   }
 }

@@ -10,6 +10,7 @@ import { AppleSpotlight } from "@/components/AppleSpotlight";
 import { ProductFinder } from "@/components/ProductFinder";
 import { PromoCountdown } from "@/components/PromoCountdown";
 import { StickyBuyBar } from "@/components/StickyBuyBar";
+import { ComingSoon } from "@/components/ComingSoon";
 import { cableProduct } from "@/lib/cable";
 import { ShieldCheck, Truck, BadgePercent } from "lucide-react";
 
@@ -88,6 +89,7 @@ function Index() {
         <nav className="hidden items-center gap-7 px-4 py-2 text-xs font-medium md:flex">
           <a href="#produtos" className="text-muted-foreground transition hover:text-foreground">{t("Produtos")}</a>
           <a href="#marcas" className="text-muted-foreground transition hover:text-foreground">{t("Parceiros")}</a>
+          <a href="#em-breve" className="text-muted-foreground transition hover:text-foreground">{t("Em Breve")}</a>
           <a href="#beneficios" className="text-muted-foreground transition hover:text-foreground">{t("Benefícios")}</a>
           <a href="#contato" className="text-muted-foreground transition hover:text-foreground">{t("Contato")}</a>
         </nav>
@@ -139,6 +141,8 @@ function Index() {
         </div>
         <Reveal className="mt-16"><ProductFinder /></Reveal>
       </section>
+
+      <ComingSoon />
 
       {/* Brands */}
       <section id="marcas" className="relative z-10 border-y border-border py-10">

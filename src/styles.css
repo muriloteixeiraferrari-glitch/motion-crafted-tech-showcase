@@ -221,3 +221,12 @@ section[id] { scroll-margin-top: 7rem; }
 .apple-link { color: var(--primary); transition: opacity 250ms; }
 .apple-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 .spotlight-glow { background: radial-gradient(circle, color-mix(in oklab, var(--primary) 45%, transparent), transparent 70%); filter: blur(40px); }
+
+@keyframes float-y { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-18px) rotate(2deg); } }
+.float-y { animation: float-y 4s ease-in-out infinite; }
+.float-y-slow { animation: float-y 6s ease-in-out infinite; }
+@keyframes ear-orbit { from { transform: rotate(0deg) translateX(var(--r)) rotate(0deg) scale(0.9); } 50% { transform: rotate(180deg) translateX(var(--r)) rotate(-180deg) scale(1.15); } to { transform: rotate(360deg) translateX(var(--r)) rotate(-360deg) scale(0.9); } }
+.ear-tip { width: 26px; height: 26px; margin: -13px; border-radius: 9999px; background: radial-gradient(circle at 50% 50%, var(--background) 0 22%, color-mix(in oklab, var(--foreground) 22%, var(--background)) 24% 100%); box-shadow: inset 0 -3px 6px color-mix(in oklab, var(--background) 80%, transparent), 0 6px 14px color-mix(in oklab, var(--background) 70%, transparent); animation: ear-orbit 7.2s linear infinite; }
+@keyframes soon-pulse { 0%,100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 45%, transparent); } 50% { box-shadow: 0 0 0 10px transparent; } }
+.soon-badge { animation: soon-pulse 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .float-y, .float-y-slow, .ear-tip, .soon-badge { animation: none; } .ear-tip { display: none; } }

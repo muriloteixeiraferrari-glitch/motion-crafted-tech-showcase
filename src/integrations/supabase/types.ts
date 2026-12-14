@@ -386,6 +386,97 @@ export type Database = {
         }
         Relationships: []
       }
+      reservations: {
+        Row: {
+          city: string
+          complement: string | null
+          created_at: string
+          customer_document: string | null
+          customer_email: string | null
+          customer_name: string
+          customer_phone: string
+          id: string
+          mp_error: string | null
+          mp_payment_id: string | null
+          mp_payment_status: string | null
+          mp_qr_base64: string | null
+          mp_qr_code: string | null
+          neighborhood: string
+          notified_at: string | null
+          paid_at: string | null
+          postal_code: string
+          product_id: string
+          product_name: string
+          quantity: number
+          shipping_cart_id: string | null
+          shipping_error: string | null
+          state: string
+          status: string
+          street: string
+          street_number: string
+          unit_price_cents: number
+        }
+        ComputedFields: never
+        Insert: {
+          city: string
+          complement?: string | null
+          created_at?: string
+          customer_document?: string | null
+          customer_email?: string | null
+          customer_name: string
+          customer_phone: string
+          id?: string
+          mp_error?: string | null
+          mp_payment_id?: string | null
+          mp_payment_status?: string | null
+          mp_qr_base64?: string | null
+          mp_qr_code?: string | null
+          neighborhood: string
+          notified_at?: string | null
+          paid_at?: string | null
+          postal_code: string
+          product_id: string
+          product_name: string
+          quantity?: number
+          shipping_cart_id?: string | null
+          shipping_error?: string | null
+          state: string
+          status?: string
+          street: string
+          street_number: string
+          unit_price_cents: number
+        }
+        Update: {
+          city?: string
+          complement?: string | null
+          created_at?: string
+          customer_document?: string | null
+          customer_email?: string | null
+          customer_name?: string
+          customer_phone?: string
+          id?: string
+          mp_error?: string | null
+          mp_payment_id?: string | null
+          mp_payment_status?: string | null
+          mp_qr_base64?: string | null
+          mp_qr_code?: string | null
+          neighborhood?: string
+          notified_at?: string | null
+          paid_at?: string | null
+          postal_code?: string
+          product_id?: string
+          product_name?: string
+          quantity?: number
+          shipping_cart_id?: string | null
+          shipping_error?: string | null
+          state?: string
+          status?: string
+          street?: string
+          street_number?: string
+          unit_price_cents?: number
+        }
+        Relationships: []
+      }
       shopping_bags: {
         Row: {
           created_at: string

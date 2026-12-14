@@ -85,6 +85,20 @@
       "when": 1797220686233,
       "tag": "0011_whatsapp_safe_processing",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797275677981,
+      "tag": "0012_create_reservations",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797275785432,
+      "tag": "0013_reservation_pix",
+      "breakpoints": true
     }
   ]
 }

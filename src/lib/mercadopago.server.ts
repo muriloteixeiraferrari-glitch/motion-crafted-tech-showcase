@@ -104,6 +104,7 @@ export async function confirmPayment(db: Db, paymentId: string): Promise<"paid" 
 }
 
 async function applyPayment(db: Db, payment: MpPayment): Promise<"paid" | "ignored" | "reversed"> {
+  if (payment.external_reference?.startsWith("res-")) return applyReservationPayment(db, payment);
   const orderId = payment.external_reference;
   if (!orderId || !/^[0-9a-f-]{36}$/.test(orderId)) return "ignored";
   const { data: order, error } = await db.from("orders").select("id, bag_id, total_cents, status, mp_payment_id, refund_recorded_at").eq("id", orderId).maybeSingle();
@@ -151,4 +152,44 @@ export async function reconcilePendingPayments(db: Db): Promise<number> {
   const { data } = await db.from("orders").select("id").in("status", ["awaiting_payment", "payment_reported"]).is("cancelled_at", null).gt("created_at", new Date(Date.now() - 3 * 86400000).toISOString()).limit(50);
   for (const row of data ?? []) await checkOrderPayment(db, row.id).catch(() => undefined);
   return data?.length ?? 0;
+}
+
+/** Reservation Pix: external_reference "res-<id>", idempotency key res-pix-<id>-1; paid only by an approved BRL payment of the exact total. */
+export async function createPixForReservation(db: Db, r: { id: string; total_cents: number; product_name: string; customer_email: string; customer_name: string; customer_document: string }): Promise<PixResult> {
+  try {
+    const expires = new Date(Date.now() + 24 * 3600 * 1000);
+    const [first, ...rest] = r.customer_name.trim().split(/\s+/);
+    const payment = (await mercadopago("v1/payments", { method: "POST", idempotencyKey: `res-pix-${r.id}-1`, body: {
+      transaction_amount: r.total_cents / 100, payment_method_id: "pix", description: `Unnixa reserva ${r.product_name}`,
+      external_reference: `res-${r.id}`, notification_url: notificationUrl(),
+      date_of_expiration: expires.toISOString().replace("Z", "-00:00").replace(/\.\d+-/, ".000-"),
+      payer: { email: r.customer_email, first_name: first ?? "", last_name: rest.join(" "), identification: { type: "CPF", number: r.customer_document } },
+    } })) as MpPayment & { point_of_interaction?: { transaction_data?: { qr_code?: string; qr_code_base64?: string } } };
+    const data = payment.point_of_interaction?.transaction_data;
+    if (!data?.qr_code || !data.qr_code_base64) throw new MercadoPagoError("Pix sem QR Code");
+    await db.from("reservations").update({ mp_payment_id: String(payment.id), mp_payment_status: payment.status ?? null, mp_qr_code: data.qr_code, mp_qr_base64: data.qr_code_base64, mp_error: null }).eq("id", r.id);
+    return { qrCode: data.qr_code, qrBase64: data.qr_code_base64, expiresAt: expires.toISOString() };
+  } catch (error) {
+    await db.from("reservations").update({ mp_error: (error instanceof Error ? error.message : "Falha no Mercado Pago").slice(0, 500) }).eq("id", r.id);
+    return null;
+  }
+}
+
+async function applyReservationPayment(db: Db, payment: MpPayment): Promise<"paid" | "ignored" | "reversed"> {
+  const id = payment.external_reference!.slice(4);
+  if (!/^[0-9a-f-]{36}$/.test(id)) return "ignored";
+  const { data: r } = await db.from("reservations").select("id, unit_price_cents, quantity, status, mp_payment_id").eq("id", id).maybeSingle();
+  if (!r) return "ignored";
+  if (isReversal(payment.status)) {
+    if (r.mp_payment_id === String(payment.id)) await db.from("reservations").update({ mp_payment_status: payment.status ?? null }).eq("id", id);
+    return "reversed";
+  }
+  if (!paymentSettlesOrder(payment, { id: `res-${r.id}`, total_cents: r.unit_price_cents * r.quantity })) return "ignored";
+  await db.from("reservations").update({ status: "reserved", paid_at: new Date().toISOString(), mp_payment_id: String(payment.id), mp_payment_status: "approved" }).eq("id", id).eq("status", "awaiting_payment");
+  return "paid";
+}
+
+export async function checkReservationPayment(db: Db, id: string): Promise<void> {
+  const result = (await mercadopago(`v1/payments/search?external_reference=res-${id}&sort=date_created&criteria=desc`)) as { results?: MpPayment[] };
+  for (const payment of result.results ?? []) if ((await applyReservationPayment(db, payment)) === "paid") return;
 }
