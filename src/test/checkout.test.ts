@@ -22,7 +22,7 @@ describe("Sacola e frete real", () => {
   });
   it("uses the confirmed origin and packed dimensions", () => {
     expect(ORIGIN_POSTAL_CODE).toBe("14403118");
-    expect(shippingPackages[id]).toEqual({ weight: 0.28, height: 8, length: 8, width: 3 });
+    expect(shippingPackages[id]).toEqual({ weight: 0.121, height: 8, length: 8, width: 3 });
   });
   it("uses carrier price and range and excludes unavailable services", () => {
     const options = carrierOptions([{ id: 1, name: "PAC", error: "Transportadora não atende este trecho." }, { id: 2, name: "SEDEX", price: "12.00", custom_price: "9.94", delivery_range: { min: 2, max: 5 }, custom_delivery_range: { min: 1, max: 4 }, company: { name: "Correios" } }]);
