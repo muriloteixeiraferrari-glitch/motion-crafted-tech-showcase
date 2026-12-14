@@ -1,4 +1,9 @@
 export const translations: Record<string, { en: string; es: string }> = {
+  "Oferta de Natal": {"en":"Christmas offer","es":"Oferta de Navidad"},
+  "10% off extra com o cupom": {"en":"Extra 10% off with code","es":"10% extra con el cupón"},
+  "Válido até 31/12. Um uso por pessoa.": {"en":"Valid until Dec 31. One use per person.","es":"Válido hasta el 31/12. Un uso por persona."},
+  "Tempo restante da oferta": {"en":"Time left on the offer","es":"Tiempo restante de la oferta"},
+  "dias": {"en":"days","es":"días"},
   "Não sabe o que escolher?": {"en":"Not sure what to choose?","es":"¿No sabes qué elegir?"},
   "Conte o que você precisa e a nossa IA indica o produto ideal.": {"en":"Tell us what you need and our AI suggests the right product.","es":"Cuéntanos qué necesitas y nuestra IA te indica el producto ideal."},
   "O que você procura?": {"en":"What are you looking for?","es":"¿Qué buscas?"},

@@ -208,3 +208,11 @@ section[id] { scroll-margin-top: 7rem; }
 @keyframes hero-rise { from { transform: translateY(40px); opacity: 0.35; } to { transform: none; opacity: 1; } }
 .hero-rise { animation: hero-rise 1s cubic-bezier(0.22, 1, 0.36, 1) both; }
 @media (prefers-reduced-motion: reduce) { .hero-rise { animation: none; } }
+
+/* Conversion accents: soft breathing glow and a light sweep on key buttons. */
+@keyframes promo-glow { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 0%, transparent); } 50% { box-shadow: 0 0 48px 4px color-mix(in oklab, var(--primary) 28%, transparent); } }
+.promo-glow { animation: promo-glow 3.2s ease-in-out infinite; }
+@keyframes shine-sweep { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(220%) skewX(-20deg); } }
+.shine { position: relative; overflow: hidden; }
+.shine::after { content: ""; position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--primary-foreground) 45%, transparent), transparent); animation: shine-sweep 2.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .promo-glow, .shine::after { animation: none; } }

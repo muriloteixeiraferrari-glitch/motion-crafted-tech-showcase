@@ -7,6 +7,8 @@ import { useRef, type ReactNode } from "react";
 import { useShop } from "@/components/ShopProvider";
 import { CableAd } from "@/components/CableAd";
 import { ProductFinder } from "@/components/ProductFinder";
+import { PromoCountdown } from "@/components/PromoCountdown";
+import { StickyBuyBar } from "@/components/StickyBuyBar";
 import { cableProduct } from "@/lib/cable";
 import { ShieldCheck, Truck, BadgePercent } from "lucide-react";
 
@@ -91,6 +93,8 @@ function Index() {
         <div className="flex shrink-0 items-center gap-2"><LanguageSwitcher /><AccountLink /><a href="#produtos" className="rounded-full bg-foreground px-3 py-2 text-sm md:px-5 font-medium text-background transition hover:opacity-90">{t("comprar")}</a></div>
       </header>
 
+      <StickyBuyBar onBuy={() => addItem(cableProduct.id)} />
+
       {/* Hero */}
       <section ref={heroRef} className="store-intro relative z-10 mx-auto flex min-h-[96vh] max-w-6xl flex-col justify-center px-6 pb-16 pt-32">
         <motion.div style={{ opacity: heroFade }} className="relative">
@@ -115,7 +119,7 @@ function Index() {
       {/* Manifesto */}
       <section className="relative z-10 mx-auto grid min-h-[45vh] max-w-6xl items-center gap-10 px-6 py-20 md:grid-cols-2">
         <Reveal>
-          <div className="inline-flex items-center gap-3 rounded-full border border-border bg-background/50 p-1 pl-5 text-sm backdrop-blur">{t("conheça a linha 2027")}<a href="#produtos" className="rounded-full bg-primary px-4 py-1.5 text-primary-foreground">{t("ver agora")}</a>
+          <div className="inline-flex items-center gap-3 rounded-full border border-border bg-background/50 p-1 pl-5 text-sm backdrop-blur">{t("conheça a linha 2027")}<a href="#produtos" className="shine rounded-full bg-primary px-4 py-1.5 text-primary-foreground">{t("ver agora")}</a>
           </div>
         </Reveal>
         <Reveal delay={0.15}>
@@ -126,6 +130,7 @@ function Index() {
       {/* Products */}
       <section id="produtos" className="relative z-10 mx-auto max-w-6xl px-6 py-24">
         <Reveal><h2 className="mb-14 text-center text-4xl font-semibold tracking-tight md:text-6xl">{t("Nossos produtos")}</h2></Reveal>
+        <Reveal className="mx-auto mb-10 max-w-xl"><PromoCountdown /></Reveal>
         <div className="mx-auto max-w-xl">
           <CableAd onBuy={() => addItem(cableProduct.id)} />
         </div>
