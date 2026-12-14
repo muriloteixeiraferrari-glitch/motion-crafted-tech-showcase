@@ -1,4 +1,15 @@
 export const translations: Record<string, { en: string; es: string }> = {
+  "Não sabe o que escolher?": {"en":"Not sure what to choose?","es":"¿No sabes qué elegir?"},
+  "Conte o que você precisa e a nossa IA indica o produto ideal.": {"en":"Tell us what you need and our AI suggests the right product.","es":"Cuéntanos qué necesitas y nuestra IA te indica el producto ideal."},
+  "O que você procura?": {"en":"What are you looking for?","es":"¿Qué buscas?"},
+  "Ex.: preciso de algo para carregar celular e fone no carro": {"en":"E.g. I need something to charge my phone and earbuds in the car","es":"Ej.: necesito algo para cargar el celular y los auriculares en el auto"},
+  "Recomendar": {"en":"Recommend","es":"Recomendar"},
+  "Preciso carregar meu iPhone rápido": {"en":"I need to charge my iPhone fast","es":"Necesito cargar mi iPhone rápido"},
+  "Quero um cabo longo para usar na cama": {"en":"I want a long cable to use in bed","es":"Quiero un cable largo para usar en la cama"},
+  "Um presente de tecnologia barato": {"en":"An affordable tech gift","es":"Un regalo tecnológico económico"},
+  "Pensando na melhor opção para você…": {"en":"Finding the best option for you…","es":"Buscando la mejor opción para ti…"},
+  "Não foi possível buscar recomendações agora. Tente de novo em instantes.": {"en":"We couldn't get recommendations right now. Please try again shortly.","es":"No pudimos obtener recomendaciones ahora. Inténtalo de nuevo en breve."},
+  "Ver produto": {"en":"View product","es":"Ver producto"},
   "Sacola": {"en":"Bag","es":"Bolsa"},
   "Produtos": {
     "en": "Products",

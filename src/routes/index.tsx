@@ -6,6 +6,7 @@ import { motion, useScroll, useTransform, useSpring, type MotionValue } from "fr
 import { useRef, type ReactNode } from "react";
 import { useShop } from "@/components/ShopProvider";
 import { CableAd } from "@/components/CableAd";
+import { ProductFinder } from "@/components/ProductFinder";
 import { cableProduct } from "@/lib/cable";
 import { ShieldCheck, Truck, BadgePercent } from "lucide-react";
 
@@ -128,6 +129,7 @@ function Index() {
         <div className="mx-auto max-w-xl">
           <CableAd onBuy={() => addItem(cableProduct.id)} />
         </div>
+        <Reveal className="mt-16"><ProductFinder /></Reveal>
       </section>
 
       {/* Brands */}
