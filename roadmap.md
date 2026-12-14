@@ -44,7 +44,8 @@
 - [x] Acompanhamento real do Melhor Envio na conta e no painel, com consulta manual e agendamento preparado
 - [x] Testes das regras, segurança de acesso e páginas no navegador
 - [x] Ativar consulta horária após publicar a loja; agendamento unnixa-tracking-hourly reativado em 13/12/2026
-- [ ] Avisos automáticos WhatsApp — depende de conectar WhatsApp Business (cartão não concluído)
+- [ ] Avisos automáticos WhatsApp Business: conexão concluída; preparar rastreio, respostas do robô e lembrete único após 8 horas com NATAL10, somente com autorização
+- [ ] Meta aprovar os modelos de mensagem e direcionar as mensagens recebidas para esta loja antes do teste real
 - [x] Pix do Mercado Pago com confirmação automática, envio ao Melhor Envio e devolução pelo painel
 - [ ] Murilo fazer uma compra real pequena para conferir o Pix do Mercado Pago de ponta a ponta
 
