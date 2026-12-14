@@ -60,3 +60,4 @@
 
 ## Preenchimento por CEP
 - [x] Preencher rua, bairro, cidade e UF pelo CEP na sacola e na conta; consulta real e alternativa manual conferidas no navegador
+- [x] Orientar o cliente a digitar o CEP e depois apenas número/complemento; conferir dois CEPs reais na sacola e preservar os campos pessoais

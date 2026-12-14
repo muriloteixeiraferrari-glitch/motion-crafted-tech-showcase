@@ -78,7 +78,7 @@ export function BagPanel() {
   return <>
     <Sheet open={shop.isBagOpen} onOpenChange={shop.setBagOpen}>
       <SheetContent className="flex w-full flex-col gap-5 overflow-y-auto border-border bg-card sm:max-w-md">
-        <SheetHeader><SheetTitle>{step === "bag" ? "Sua sacola" : "Endereço e entrega"}</SheetTitle><SheetDescription>{step === "bag" ? "Confira seus produtos antes de finalizar o pedido." : "Informe onde receber. O frete entra no total antes do Pix."}</SheetDescription></SheetHeader>
+        <SheetHeader><SheetTitle>{step === "bag" ? "Sua sacola" : "Endereço e entrega"}</SheetTitle><SheetDescription>{step === "bag" ? "Confira seus produtos antes de finalizar o pedido." : "Digite o CEP: rua, bairro, cidade e estado são preenchidos automaticamente. Depois, informe o número e o complemento, se houver. Se o CEP não informar algum campo, você pode completá-lo."}</SheetDescription></SheetHeader>
         {shop.error && <p role="alert" className="text-sm text-destructive">{shop.error}</p>}
         {step === "bag" ? <>
           {!shop.lines.length ? <div className="py-16 text-center"><p className="text-muted-foreground">Sua sacola está vazia.</p><button className="mt-5 text-primary underline" onClick={() => shop.setBagOpen(false)}>Continuar comprando</button></div> : <>
