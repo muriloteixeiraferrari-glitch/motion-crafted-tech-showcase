@@ -238,6 +238,7 @@ export type Database = {
           tracking_code: string | null
           tracking_error: string | null
           user_id: string | null
+          whatsapp_notifications: boolean
         }
         ComputedFields: never
         Insert: {
@@ -279,6 +280,7 @@ export type Database = {
           tracking_code?: string | null
           tracking_error?: string | null
           user_id?: string | null
+          whatsapp_notifications?: boolean
         }
         Update: {
           archived_at?: string | null
@@ -319,6 +321,7 @@ export type Database = {
           tracking_code?: string | null
           tracking_error?: string | null
           user_id?: string | null
+          whatsapp_notifications?: boolean
         }
         Relationships: [
           {
@@ -389,6 +392,9 @@ export type Database = {
           id: string
           items: NonNullable<Json>
           updated_at: string
+          whatsapp_phone: string | null
+          whatsapp_reminded_at: string | null
+          whatsapp_reminder_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -396,12 +402,18 @@ export type Database = {
           id?: string
           items?: NonNullable<Json>
           updated_at?: string
+          whatsapp_phone?: string | null
+          whatsapp_reminded_at?: string | null
+          whatsapp_reminder_at?: string | null
         }
         Update: {
           created_at?: string
           id?: string
           items?: NonNullable<Json>
           updated_at?: string
+          whatsapp_phone?: string | null
+          whatsapp_reminded_at?: string | null
+          whatsapp_reminder_at?: string | null
         }
         Relationships: []
       }
@@ -421,6 +433,157 @@ export type Database = {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
+        }
+        Relationships: []
+      }
+      whatsapp_contacts: {
+        Row: {
+          created_at: string
+          opted_in_at: string | null
+          opted_out_at: string | null
+          phone: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          opted_in_at?: string | null
+          opted_out_at?: string | null
+          phone: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          opted_in_at?: string | null
+          opted_out_at?: string | null
+          phone?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      whatsapp_inbound_messages: {
+        Row: {
+          id: string
+          payload: NonNullable<Json>
+          phone: string
+          received_at: string
+          reply_error: string | null
+          reply_provider_message_id: string | null
+          reply_status: string
+        }
+        ComputedFields: never
+        Insert: {
+          id: string
+          payload: NonNullable<Json>
+          phone: string
+          received_at?: string
+          reply_error?: string | null
+          reply_provider_message_id?: string | null
+          reply_status?: string
+        }
+        Update: {
+          id?: string
+          payload?: NonNullable<Json>
+          phone?: string
+          received_at?: string
+          reply_error?: string | null
+          reply_provider_message_id?: string | null
+          reply_status?: string
+        }
+        Relationships: []
+      }
+      whatsapp_outbound_messages: {
+        Row: {
+          accepted_at: string | null
+          attempts: number
+          created_at: string
+          dedupe_key: string
+          delivered_at: string | null
+          error: string | null
+          failed_at: string | null
+          id: string
+          kind: string
+          next_retry_at: string | null
+          payload: NonNullable<Json>
+          phone: string
+          provider_message_id: string | null
+          read_at: string | null
+          sent_at: string | null
+          status: string
+          status_history: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          attempts?: number
+          created_at?: string
+          dedupe_key: string
+          delivered_at?: string | null
+          error?: string | null
+          failed_at?: string | null
+          id?: string
+          kind: string
+          next_retry_at?: string | null
+          payload?: NonNullable<Json>
+          phone: string
+          provider_message_id?: string | null
+          read_at?: string | null
+          sent_at?: string | null
+          status?: string
+          status_history?: NonNullable<Json>
+        }
+        Update: {
+          accepted_at?: string | null
+          attempts?: number
+          created_at?: string
+          dedupe_key?: string
+          delivered_at?: string | null
+          error?: string | null
+          failed_at?: string | null
+          id?: string
+          kind?: string
+          next_retry_at?: string | null
+          payload?: NonNullable<Json>
+          phone?: string
+          provider_message_id?: string | null
+          read_at?: string | null
+          sent_at?: string | null
+          status?: string
+          status_history?: NonNullable<Json>
+        }
+        Relationships: []
+      }
+      whatsapp_webhook_events: {
+        Row: {
+          delivery_id: string
+          event: string
+          id: string
+          next_retry_at: string
+          payload: NonNullable<Json>
+          processed_at: string | null
+          processing_error: string | null
+          received_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          delivery_id: string
+          event: string
+          id?: string
+          next_retry_at?: string
+          payload: NonNullable<Json>
+          processed_at?: string | null
+          processing_error?: string | null
+          received_at?: string
+        }
+        Update: {
+          delivery_id?: string
+          event?: string
+          id?: string
+          next_retry_at?: string
+          payload?: NonNullable<Json>
+          processed_at?: string | null
+          processing_error?: string | null
+          received_at?: string
         }
         Relationships: []
       }

@@ -71,6 +71,13 @@
       "when": 1797171965694,
       "tag": "0009_coupon_first_purchase",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797210347218,
+      "tag": "0010_whatsapp_store_bot",
+      "breakpoints": true
     }
   ]
 }
