@@ -44,7 +44,7 @@
 - [x] Acompanhamento real do Melhor Envio na conta e no painel, com consulta manual e agendamento preparado
 - [x] Testes das regras, segurança de acesso e páginas no navegador
 - [x] Ativar consulta horária após publicar a loja; agendamento unnixa-tracking-hourly reativado em 13/12/2026
-- [ ] Avisos automáticos WhatsApp Business: conexão concluída; preparar rastreio, respostas do robô e lembrete único após 8 horas com NATAL10, somente com autorização
+- [x] Preparar WhatsApp Business: rastreio, respostas e lembrete único após 8 horas com NATAL10, somente com autorização; ativação depende dos passos abaixo
 - [ ] Meta aprovar os modelos de mensagem e direcionar as mensagens recebidas para esta loja antes do teste real
 - [x] Pix do Mercado Pago com confirmação automática, envio ao Melhor Envio e devolução pelo painel
 - [ ] Murilo fazer uma compra real pequena para conferir o Pix do Mercado Pago de ponta a ponta
@@ -62,3 +62,9 @@
 ## Preenchimento por CEP
 - [x] Preencher rua, bairro, cidade e UF pelo CEP na sacola e na conta; consulta real e alternativa manual conferidas no navegador
 - [x] Orientar o cliente a digitar o CEP e depois apenas número/complemento; conferir dois CEPs reais na sacola e preservar os campos pessoais
+
+## Robô do WhatsApp
+- [x] Número +57 321 9409706 e prazos confirmados: sacola 8 horas; clientes antigos 30 dias
+- [x] Autorização na sacola e no pagamento, respostas e recuperação durável
+- [x] Controles exclusivos do lojista e testes sem mandar mensagens reais
+- [ ] Publicar, escolher a loja em Incoming messages e testar uma mensagem real

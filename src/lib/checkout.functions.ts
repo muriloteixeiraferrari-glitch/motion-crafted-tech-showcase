@@ -4,6 +4,7 @@ import { productById, subtotalFor } from "@/lib/catalog";
 import { bagFingerprint, bagItemsSchema } from "@/lib/bag";
 import { carrierOptions, ORIGIN_POSTAL_CODE, shippingPackages } from "@/lib/shipping";
 import { couponCodeSchema } from "@/lib/coupon";
+import { normalizeWhatsAppPhone, marketingAllowed } from "./whatsapp";
 import { orderOwnerFor } from "@/lib/account";
 import { cpfSchema, createOrderSchema, deliveryAddressSchema, formatAddress, paymentReportFor, type CreateOrderResult, type ShippingQuoteResult } from "@/lib/checkout";
 
@@ -84,6 +85,11 @@ export const createOrder = createServerFn({ method: "POST" })
       }
       const discountCents = coupon?.discountCents ?? 0;
       const totalCents = subtotalCents - discountCents + shippingCents;
+      const phone = normalizeWhatsAppPhone(data.customerPhone);
+      const { data: consent, error: consentError } = phone
+        ? await supabaseAdmin.from("whatsapp_contacts").select("opted_in_at, opted_out_at").eq("phone", phone).maybeSingle()
+        : { data: null, error: null };
+      if (consentError) throw consentError;
       const orderCode = `NEX-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
       const { data: order, error: orderError } = await supabaseAdmin.from("orders").insert({
         ...orderOwnerFor(userId),
@@ -91,7 +97,8 @@ export const createOrder = createServerFn({ method: "POST" })
         bag_id: bag.id,
         quote_id: quote.id,
         customer_name: data.customerName,
-        customer_phone: data.customerPhone,
+        customer_phone: phone ?? data.customerPhone,
+        whatsapp_notifications: marketingAllowed(consent),
         customer_document: data.customerDocument,
         customer_email: data.customerEmail,
         subtotal_cents: subtotalCents,

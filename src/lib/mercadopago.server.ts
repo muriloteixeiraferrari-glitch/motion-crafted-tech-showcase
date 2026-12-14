@@ -106,7 +106,7 @@ export async function confirmPayment(db: Db, paymentId: string): Promise<"paid" 
 async function applyPayment(db: Db, payment: MpPayment): Promise<"paid" | "ignored" | "reversed"> {
   const orderId = payment.external_reference;
   if (!orderId || !/^[0-9a-f-]{36}$/.test(orderId)) return "ignored";
-  const { data: order, error } = await db.from("orders").select("id, total_cents, status, mp_payment_id, refund_recorded_at").eq("id", orderId).maybeSingle();
+  const { data: order, error } = await db.from("orders").select("id, bag_id, total_cents, status, mp_payment_id, refund_recorded_at").eq("id", orderId).maybeSingle();
   if (error) throw error;
   if (!order) return "ignored";
   const id = String(payment.id);
@@ -122,6 +122,10 @@ async function applyPayment(db: Db, payment: MpPayment): Promise<"paid" | "ignor
     .eq("id", order.id).in("status", ["awaiting_payment", "payment_reported"]).is("cancelled_at", null).select("id");
   if (writeError) throw writeError;
   if (changed?.length) {
+    if (order.bag_id) {
+      const { error: reminderError } = await db.from("shopping_bags").update({ whatsapp_reminder_at: null }).eq("id", order.bag_id);
+      if (reminderError) throw reminderError;
+    }
     const { sendOrderToShippingCart } = await import("./melhor-envio.server");
     await sendOrderToShippingCart(db, order.id);
   }

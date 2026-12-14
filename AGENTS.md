@@ -57,3 +57,5 @@ use the editor.
 - Merchant cancellation does not require a buyer request; archiving uses orders.archived_at with separate authenticated lists and restoration, permanent deletion only for already-archived orders by the admin (children removed first), never payment/shipping changes — why: clean test orders safely without losing history.
 
 - Address lookups follow src/hooks/AGENTS.md — why: avoid stale results.
+
+- WhatsApp lives in whatsapp.functions.ts/whatsapp.server.ts with a signed durable inbox and atomic SQL status processing; every send is claimed before I/O and ambiguous outcomes never retry. Admin activation requires approved templates and a verified callback; consent, SAIR and current payment state gate all marketing. Why: prevent duplicate or unsolicited messages.

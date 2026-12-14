@@ -2,13 +2,14 @@ import { z } from "zod";
 import { orderStatusLabel, shippingStatusLabel } from "./operations";
 
 export const CART_REMINDER_DELAY_MS = 8 * 60 * 60 * 1000;
+export const INACTIVE_CUSTOMER_DELAY_MS = 30 * 86400000;
 export const CART_COUPON_END = "2027-01-01T03:00:00.000Z";
 
 /** Meta requires digits only, including the country code. Brazilian local numbers get 55. */
 export function normalizeWhatsAppPhone(value: string): string | null {
   const input = value.trim();
   let digits = input.replace(/\D/g, "");
-  if ((digits.length === 10 || digits.length === 11) && !input.replace(/\D/g, "").startsWith("55")) digits = `55${digits}`;
+  if ((digits.length === 10 || digits.length === 11) && !input.startsWith("+")) digits = `55${digits}`;
   return /^[0-9]{10,15}$/.test(digits) ? digits : null;
 }
 
@@ -27,6 +28,7 @@ export function marketingAllowed(contact: { opted_in_at: string | null; opted_ou
 
 const statusRank: Record<string, number> = { pending: 0, accepted: 1, sent: 2, delivered: 3, read: 4, failed: 4, skipped: 0 };
 export function nextDeliveryStatus(current: string, incoming: string): string {
+  if (incoming === "failed" && ["delivered", "read"].includes(current)) return current;
   return (statusRank[incoming] ?? 0) >= (statusRank[current] ?? 0) ? incoming : current;
 }
 
@@ -89,4 +91,11 @@ export function payloadValue(payload: unknown) {
 export function providerTimestamp(value: string | undefined): string {
   const seconds = Number(value);
   return Number.isFinite(seconds) && seconds > 0 ? new Date(seconds * 1000).toISOString() : new Date().toISOString();
+}
+
+export function canSendCartReminder(input: { reminderAt: string | null; remindedAt: string | null; quantity: number; hasPaidOrder: boolean }, now: Date): boolean {
+  return !!input.reminderAt && Date.parse(input.reminderAt) <= now.getTime() && !input.remindedAt && input.quantity > 0 && !input.hasPaidOrder;
+}
+export function canSendInactiveReminder(input: { latestOrderId: string | null; queuedOrderId: string; paidAt: string | null }, now: Date): boolean {
+  return input.latestOrderId === input.queuedOrderId && !!input.paidAt && Date.parse(input.paidAt) <= now.getTime() - INACTIVE_CUSTOMER_DELAY_MS;
 }

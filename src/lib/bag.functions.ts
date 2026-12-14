@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { cartReminderAt } from "./whatsapp";
 import { bagChangeSchema, changeBag } from "./bag";
 export const getBag = createServerFn({ method: "GET" }).handler(async () => {
   const { currentBag } = await import("./bag.server");
@@ -10,7 +11,7 @@ export const updateBag = createServerFn({ method: "POST" })
     const { currentBag } = await import("./bag.server");
     const bag = await currentBag();
     const items = changeBag(bag.items, data);
-    const { error } = await bag.db.from("shopping_bags").update({ items, updated_at: new Date().toISOString() }).eq("id", bag.id);
+    const { error } = await bag.db.from("shopping_bags").update({ items, whatsapp_reminder_at: items.length ? cartReminderAt(new Date()) : null, updated_at: new Date().toISOString() }).eq("id", bag.id);
     if (error) throw error;
     return items;
   });

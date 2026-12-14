@@ -1,242 +1,145 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/integrations/supabase/types";
-import { bagItemsSchema } from "./bag";
-import { productById } from "./catalog";
-import { cartCouponAt, isOptOutText, marketingAllowed, normalizeWhatsAppPhone, orderReply, payloadValue, providerTimestamp, nextDeliveryStatus } from "./whatsapp";
-
-const GATEWAY_URL = "https://connector-gateway.lovable.dev/whatsapp";
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Database, Json } from '@/integrations/supabase/types';
+import { bagItemsSchema } from './bag';
+import { productById, subtotalFor } from './catalog';
+import { shippingStatusLabel } from './operations';
+import { cartCouponAt, isOptOutText, marketingAllowed, normalizeWhatsAppPhone, orderReply, INACTIVE_CUSTOMER_DELAY_MS, canSendCartReminder, canSendInactiveReminder } from './whatsapp';
 type Db = SupabaseClient<Database>;
-type Outbound = Database["public"]["Tables"]["whatsapp_outbound_messages"]["Row"];
-type SendResult = { state: "accepted" | "rejected" | "unknown" | "skipped"; providerId: string | null; error: string | null };
-
-async function updateOutbound(db: Db, id: string, changes: Database["public"]["Tables"]["whatsapp_outbound_messages"]["Update"]) {
-  const { error } = await db.from("whatsapp_outbound_messages").update(changes).eq("id", id);
-  if (error) throw error;
+type Outbound = Database['public']['Tables']['whatsapp_outbound_messages']['Row'];
+const GATEWAY = 'https://connector-gateway.lovable.dev/whatsapp';
+export const toJson = (value: unknown): NonNullable<Json> => { const parsed: Json = JSON.parse(JSON.stringify(value)); if (parsed === null) throw new Error("Payload vazio"); return parsed; };
+function checked(result: {error: unknown}) { if (result.error) throw result.error; }
+export async function botEnabled(db: Db) {
+ const {data,error}=await db.from('whatsapp_bot_settings').select('enabled, account_blocked').eq('id',true).single();
+ checked({error}); return !!data?.enabled && !data.account_blocked;
 }
-
-async function dispatchOutbound(db: Db, row: Outbound): Promise<SendResult> {
-  const attempts = row.attempts + 1;
-  let response: Response;
-  try {
-    const lovableKey = process.env["LOVABLE_API_KEY"];
-    const key = process.env["WHATSAPP_API_KEY"];
-    if (!lovableKey || !key) throw new Error("WhatsApp Business não está conectado.");
-    response = await fetch(`${GATEWAY_URL}/messages`, {
-      method: "POST",
-      signal: AbortSignal.timeout(3500),
-      headers: { Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": key, "Content-Type": "application/json" },
-      body: JSON.stringify(row.payload),
-    });
-  } catch (error) {
-    const message = (error instanceof Error ? error.message : "Resultado do envio desconhecido").slice(0, 500);
-    await updateOutbound(db, row.id, { status: "failed", attempts, error: `Resultado incerto; não reenviar automaticamente: ${message}`, next_retry_at: null, failed_at: new Date().toISOString() });
-    return { state: "unknown", providerId: null, error: message };
-  }
-  const text = await response.text();
-  if (!response.ok) {
-    const message = `WhatsApp [${response.status}]: ${text.slice(0, 350)}`;
-    console.error(message);
-    const retryable = response.status === 429 || (response.status >= 400 && response.status < 500);
-    const retryAt = retryable && attempts < 3 ? new Date(Date.now() + (response.status === 429 ? 3600000 : 86400000)).toISOString() : null;
-    await updateOutbound(db, row.id, { status: "failed", attempts, error: message, next_retry_at: retryAt, failed_at: new Date().toISOString() });
-    return { state: "rejected", providerId: null, error: message };
-  }
-  try {
-    const body = JSON.parse(text) as { messages?: Array<{ id?: string }> };
-    const providerId = body.messages?.[0]?.id;
-    if (!providerId) throw new Error("WhatsApp aceitou o envio, mas não informou o identificador da mensagem.");
-    await updateOutbound(db, row.id, { status: "accepted", attempts, provider_message_id: providerId, accepted_at: new Date().toISOString(), error: null, next_retry_at: null });
-    await reconcileEarlyStatuses(db, providerId);
-    return { state: "accepted", providerId, error: null };
-  } catch (error) {
-    const message = (error instanceof Error ? error.message : "Resposta inválida do WhatsApp").slice(0, 500);
-    await updateOutbound(db, row.id, { status: "failed", attempts, error: `Resultado incerto; não reenviar automaticamente: ${message}`, next_retry_at: null });
-    return { state: "unknown", providerId: null, error: message };
-  }
+export async function whatsappProvider(path: string, body?: Json) {
+ const key=process.env['WHATSAPP_API_KEY'], auth=process.env['LOVABLE_API_KEY'];
+ if(!key || !auth) throw new Error('WhatsApp Business não está conectado.');
+ const response=await fetch(`${GATEWAY}${path}`,{method:body?'POST':'GET',signal:AbortSignal.timeout(1400),headers:{Authorization:`Bearer ${auth}`,'X-Connection-Api-Key':key,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
+ const text=await response.text();
+ if(!response.ok) {console.error(`WhatsApp [${response.status}]: ${text}`); throw new Error(`WhatsApp [${response.status}]: ${text.slice(0,500)}`);}
+ return JSON.parse(text) as {messages?:Array<{id:string}>;data?:Array<{name:string;status:string;language:string}>;display_phone_number?:string};
 }
-
-async function reserveAndDispatch(db: Db, input: { dedupeKey: string; phone: string; kind: string; payload: Record<string, unknown> }): Promise<SendResult> {
-  const inserted = await db.from("whatsapp_outbound_messages").insert({ dedupe_key: input.dedupeKey, phone: input.phone, kind: input.kind, payload: input.payload }).select("*").maybeSingle();
-  if (inserted.data) return dispatchOutbound(db, inserted.data);
-  if (inserted.error?.code !== "23505") throw inserted.error ?? new Error("Não foi possível registrar a mensagem.");
-  const { data: existing, error } = await db.from("whatsapp_outbound_messages").select("*").eq("dedupe_key", input.dedupeKey).single();
-  if (error) throw error;
-  if (["accepted", "sent", "delivered", "read"].includes(existing.status)) return { state: "accepted", providerId: existing.provider_message_id, error: null };
-  if (existing.status === "skipped") return { state: "skipped", providerId: null, error: null };
-  const due = !existing.next_retry_at || Date.parse(existing.next_retry_at) <= Date.now();
-  if (existing.status === "failed" && existing.next_retry_at && due) return dispatchOutbound(db, existing);
-  if (existing.status === "pending" && existing.attempts === 0) return dispatchOutbound(db, existing);
-  return { state: existing.error?.startsWith("Resultado incerto") ? "unknown" : "rejected", providerId: existing.provider_message_id, error: existing.error };
+export async function processWebhookEvent(db: Db,id:string) {
+ const result=await db.rpc('process_whatsapp_inbox',{p_event:id});
+ if(result.error) {checked(await db.from('whatsapp_webhook_events').update({processing_error:'Falha no processamento; nova tentativa horária.',next_retry_at:new Date(Date.now()+3600000).toISOString()}).eq('id',id));throw result.error;}
+ return result.data;
 }
-
-async function contactFor(db: Db, phone: string) {
-  const { data, error } = await db.from("whatsapp_contacts").select("opted_in_at, opted_out_at").eq("phone", phone).maybeSingle();
-  if (error) throw error;
-  return data;
+async function consent(db:Db,phone:string) {
+ const {data,error}=await db.from('whatsapp_contacts').select('opted_in_at,opted_out_at').eq('phone',phone).maybeSingle();checked({error});return marketingAllowed(data);
 }
-
-async function sendTemplate(db: Db, input: { dedupeKey: string; phone: string; kind: "tracking" | "cart_reminder"; template: "unnixa_rastreio" | "unnixa_sacola"; parameters: string[] }): Promise<SendResult> {
-  const phone = normalizeWhatsAppPhone(input.phone);
-  if (!phone) return { state: "skipped", providerId: null, error: "Telefone inválido" };
-  if (!marketingAllowed(await contactFor(db, phone))) {
-    await db.from("whatsapp_outbound_messages").insert({ dedupe_key: input.dedupeKey, phone, kind: input.kind, status: "skipped", error: "Sem autorização atual para mensagens." }).select("id").maybeSingle();
-    return { state: "skipped", providerId: null, error: null };
-  }
-  return reserveAndDispatch(db, {
-    dedupeKey: input.dedupeKey, phone, kind: input.kind,
-    payload: {
-      messaging_product: "whatsapp", to: phone, type: "template",
-      template: { name: input.template, language: { code: "pt_BR" }, components: [{ type: "body", parameters: input.parameters.map((value) => ({ type: "text", text: value.slice(0, 1000) })) }] },
-    },
-  });
+export async function queueTrackingUpdates(db:Db) {
+ const {data,error}=await db.from('orders').select('id,order_code,customer_phone,shipping_status,tracking_code').eq('whatsapp_notifications',true).eq('status','paid').is('cancelled_at',null).is('archived_at',null).not('shipping_status','is',null).order('tracking_checked_at',{ascending:false}).limit(30);checked({error});
+ for(const o of data??[]) {
+ const phone=normalizeWhatsAppPhone(o.customer_phone); if(!phone || !o.shipping_status || !await consent(db,phone)) continue;
+ await queue(db,`tracking:${o.id}:${o.shipping_status}`,phone,'tracking','unnixa_rastreio',[o.order_code,shippingStatusLabel[o.shipping_status]??o.shipping_status,o.tracking_code??'Ainda não disponível']);
+ }
 }
-
-async function sendText(db: Db, input: { dedupeKey: string; phone: string; kind: "reply" | "opt_out"; text: string }): Promise<SendResult> {
-  const phone = normalizeWhatsAppPhone(input.phone);
-  if (!phone) return { state: "skipped", providerId: null, error: "Telefone inválido" };
-  return reserveAndDispatch(db, { ...input, phone, payload: { messaging_product: "whatsapp", to: phone, type: "text", text: { body: input.text.slice(0, 4000), preview_url: false } } });
+async function queue(db:Db,key:string,phone:string,kind:string,name:string,parameters:string[]) {
+ checked(await db.from('whatsapp_outbound_messages').upsert({dedupe_key:key,phone,kind,payload:toJson({messaging_product:'whatsapp',to:phone,type:'template',template:{name,language:{code:'pt_BR'},...(parameters.length?{components:[{type:'body',parameters:parameters.map(text=>({type:'text',text:text.slice(0,1000)}))}]}:{})}})},{onConflict:'dedupe_key',ignoreDuplicates:true}));
 }
-
-/** Sends only real carrier state. Meta still needs to approve the utility template. */
-export async function sendTrackingUpdate(db: Db, order: { id: string; order_code: string; customer_phone: string; shipping_status: string; tracking_code: string | null }, label: string) {
-  return sendTemplate(db, {
-    dedupeKey: `tracking:${order.id}:${order.shipping_status}`,
-    phone: order.customer_phone, kind: "tracking", template: "unnixa_rastreio",
-    parameters: [order.order_code, label, order.tracking_code ?? "Ainda não disponível"],
-  });
+export async function processCartReminders(db:Db) {
+ const now=new Date();
+ const {data,error}=await db.from('shopping_bags').select('id,items,whatsapp_phone,whatsapp_reminder_at').is('whatsapp_reminded_at',null).lte('whatsapp_reminder_at',now.toISOString()).order('whatsapp_reminder_at').limit(10);checked({error});
+ for(const bag of data??[]) {
+ const phone=bag.whatsapp_phone; const coupon=cartCouponAt(now); const items=bagItemsSchema.parse(bag.items);
+ const {data:paid,error:paidError}=await db.from('orders').select('id').eq('bag_id',bag.id).eq('status','paid').is('cancelled_at',null).limit(1);checked({error:paidError});
+ if(!phone||!coupon||!items.length||paid?.length||!await consent(db,phone)) {checked(await db.from('shopping_bags').update({whatsapp_reminder_at:null}).eq('id',bag.id));continue;}
+ const {resolveCoupon}=await import('./coupon.server');
+ const {data:buyer,error:buyerError}=await db.from('orders').select('user_id,customer_document').eq('bag_id',bag.id).order('created_at',{ascending:false}).limit(1).maybeSingle();checked({error:buyerError});
+ // Skip coupon marketing when known purchase evidence says the buyer cannot use it.
+ const offer=await resolveCoupon(db,coupon,subtotalFor(items),{userId:buyer?.user_id??null,cpf:buyer?.customer_document??null});
+ if(!offer.ok) {checked(await db.from('shopping_bags').update({whatsapp_reminder_at:null}).eq('id',bag.id));continue;}
+ await queue(db,`cart:${bag.id}:1`,phone,'cart_reminder','unnixa_sacola',[items.map(i=>`${i.quantity}x ${productById(i.productId)?.name??'produto'}`).join(', '),coupon]);
+ }
 }
-
-/** One opted-in reminder, eight hours after the last bag activation/change. */
-export async function processCartReminders(db: Db): Promise<number> {
-  const now = new Date();
-  const { data: bags, error } = await db.from("shopping_bags").select("id, items, whatsapp_phone").not("whatsapp_phone", "is", null).not("whatsapp_reminder_at", "is", null).is("whatsapp_reminded_at", null).lte("whatsapp_reminder_at", now.toISOString()).order("whatsapp_reminder_at", { ascending: true }).limit(3);
-  if (error) throw error;
-  let sent = 0;
-  for (const bag of bags ?? []) {
-    const coupon = cartCouponAt(now);
-    if (!coupon || !bag.whatsapp_phone) {
-      await db.from("shopping_bags").update({ whatsapp_reminder_at: null }).eq("id", bag.id);
-      continue;
-    }
-    const items = bagItemsSchema.parse(bag.items);
-    if (!items.length) {
-      await db.from("shopping_bags").update({ whatsapp_reminder_at: null }).eq("id", bag.id);
-      continue;
-    }
-    const summary = items.map((item) => `${item.quantity}x ${productById(item.productId)?.name ?? "produto"}`).join(", ").slice(0, 500);
-    const result = await sendTemplate(db, { dedupeKey: `cart:${bag.id}:1`, phone: bag.whatsapp_phone, kind: "cart_reminder", template: "unnixa_sacola", parameters: [summary, coupon] });
-    if (result.state === "accepted") {
-      const { error: writeError } = await db.from("shopping_bags").update({ whatsapp_reminded_at: now.toISOString(), whatsapp_reminder_at: null }).eq("id", bag.id);
-      if (writeError) throw writeError;
-      sent += 1;
-    } else if (result.state === "skipped") {
-      await db.from("shopping_bags").update({ whatsapp_reminder_at: null }).eq("id", bag.id);
-    }
-  }
-  return sent;
+async function queueInactive(db:Db) {
+ const cutoff=new Date(Date.now()-INACTIVE_CUSTOMER_DELAY_MS).toISOString();
+ const {data,error}=await db.from('orders').select('id,customer_phone,paid_at').eq('status','paid').eq('whatsapp_notifications',true).is('cancelled_at',null).lte('paid_at',cutoff).order('paid_at',{ascending:false}).limit(15);checked({error});
+ for(const order of data??[]) {
+ const phone=normalizeWhatsAppPhone(order.customer_phone);if(!phone||!await consent(db,phone))continue;
+ const {data:newer,error:e}=await db.from('orders').select('id,customer_phone').eq('status','paid').in('customer_phone',[phone,phone.startsWith('55')?phone.slice(2):phone]).gt('paid_at',order.paid_at??cutoff).is('cancelled_at',null).limit(1);checked({error:e});
+ if(newer?.some(o=>normalizeWhatsAppPhone(o.customer_phone)===phone))continue;
+ await queue(db,`inactive:${order.id}`,phone,'inactive','unnixa_volte',[]);
+ }
 }
-
-async function applyStatus(db: Db, deliveryId: string, status: { id: string; status: "sent" | "delivered" | "read" | "failed"; timestamp?: string | undefined; errors?: Array<{ code?: number | undefined; title?: string | undefined; message?: string | undefined }> | undefined }): Promise<boolean> {
-  const { data: row, error } = await db.from("whatsapp_outbound_messages").select("*").eq("provider_message_id", status.id).maybeSingle();
-  if (error) throw error;
-  if (!row) return false;
-  const at = providerTimestamp(status.timestamp);
-  const history = [...(Array.isArray(row.status_history) ? row.status_history : []), { delivery_id: deliveryId, status: status.status, provider_timestamp: at, errors: status.errors ?? [] }];
-  const changes: Database["public"]["Tables"]["whatsapp_outbound_messages"]["Update"] = {
-    status: nextDeliveryStatus(row.status, status.status), status_history: history,
-    error: status.errors?.length ? JSON.stringify(status.errors).slice(0, 1000) : row.error,
-  };
-  if (status.status === "sent") changes.sent_at = row.sent_at ?? at;
-  if (status.status === "delivered") changes.delivered_at = row.delivered_at ?? at;
-  if (status.status === "read") changes.read_at = row.read_at ?? at;
-  if (status.status === "failed") changes.failed_at = row.failed_at ?? at;
-  await updateOutbound(db, row.id, changes);
-  return true;
+async function queueReply(db:Db,messageId?:string) {
+ let query=db.from('whatsapp_inbound_messages').select('*').eq('reply_status','pending');
+ if(messageId)query=query.eq('id',messageId);else query=query.lte('next_retry_at',new Date().toISOString());
+ const {data,error}=await query.order('next_retry_at').limit(1);checked({error});
+ const message=data?.[0];if(!message)return;
+ // Replies cannot reopen the 24-hour customer service window.
+ if(Date.parse(message.received_at)<Date.now()-23*3600000) {checked(await db.from('whatsapp_inbound_messages').update({reply_status:'skipped',reply_error:'Janela de resposta encerrada.'}).eq('id',message.id));return;}
+ const payload=message.payload as {text?:{body?:string}};
+ let text:string;
+ if(isOptOutText(payload.text?.body??'')) text='Tudo bem. Os avisos e lembretes automáticos da Unnixa foram interrompidos neste número. Para voltar, autorize novamente na loja.';
+ else {
+ // Restrict lookup to normalized variants of this verified inbound phone, never a supplied order code.
+ const phones=[message.phone, message.phone.startsWith('55')?message.phone.slice(2):message.phone];
+ const {data:orders,error:e}=await db.from('orders').select('order_code,status,shipping_status,tracking_code,cancelled_at').in('customer_phone',phones).order('created_at',{ascending:false}).limit(1);checked({error:e});
+ text=orderReply(orders?.[0]??null);
+ }
+ checked(await db.from('whatsapp_outbound_messages').upsert({dedupe_key:`reply:${message.id}`,phone:message.phone,kind:'reply',payload:toJson({messaging_product:'whatsapp',to:message.phone,type:'text',text:{body:text,preview_url:false}})},{onConflict:'dedupe_key',ignoreDuplicates:true}));
+ checked(await db.from('whatsapp_inbound_messages').update({next_retry_at:new Date(Date.now()+3600000).toISOString()}).eq('id',message.id));
 }
-
-export async function processWebhookEvent(db: Db, eventId: string): Promise<boolean> {
-  const { data: event, error } = await db.from("whatsapp_webhook_events").select("*").eq("id", eventId).single();
-  if (error) throw error;
-  if (event.processed_at) return true;
-  try {
-    if (event.event === "whatsapp.status") {
-      const statuses = payloadValue(event.payload)?.statuses ?? [];
-      let complete = true;
-      for (const status of statuses) {
-        if (!(await applyStatus(db, event.delivery_id, status))) complete = false;
-      }
-      if (!complete) {
-        await db.from("whatsapp_webhook_events").update({ processing_error: "Aguardando o registro do envio para reconciliar o estado.", next_retry_at: new Date(Date.now() + 300000).toISOString() }).eq("id", event.id);
-        return false;
-      }
-    } else if (event.event === "whatsapp.message") {
-      const messages = payloadValue(event.payload)?.messages ?? [];
-      for (const message of messages) {
-        const { error: insertError } = await db.from("whatsapp_inbound_messages").upsert({ id: message.id, phone: message.from, payload: message }, { onConflict: "id", ignoreDuplicates: true });
-        if (insertError) throw insertError;
-      }
-      await processPendingInbound(db, 1);
-    } else if (event.event === "whatsapp.smb_message_echoes") {
-      const echoes = payloadValue(event.payload)?.message_echoes ?? [];
-      for (const echo of echoes) {
-        const { error: insertError } = await db.from("whatsapp_inbound_messages").upsert({ id: echo.id, phone: echo.from, payload: echo, reply_status: "skipped" }, { onConflict: "id", ignoreDuplicates: true });
-        if (insertError) throw insertError;
-      }
-    }
-    const { error: doneError } = await db.from("whatsapp_webhook_events").update({ processed_at: new Date().toISOString(), processing_error: null }).eq("id", event.id);
-    if (doneError) throw doneError;
-    return true;
-  } catch (failure) {
-    const message = (failure instanceof Error ? failure.message : "Falha ao processar mensagem").slice(0, 500);
-    await db.from("whatsapp_webhook_events").update({ processing_error: message, next_retry_at: new Date(Date.now() + 3600000).toISOString() }).eq("id", event.id);
-    throw failure;
-  }
+async function eligible(db:Db,row:Outbound) {
+ if(row.kind==='reply') {
+ const {data,error}=await db.from('whatsapp_inbound_messages').select('received_at').eq('id',row.dedupe_key.slice(6)).single();checked({error});return !!data&&Date.parse(data.received_at)>Date.now()-23*3600000;
+ }
+ if(!await consent(db,row.phone))return false;
+ if(row.kind==='cart_reminder') {
+ const bagId=row.dedupe_key.split(':')[1]??'';
+ const {data:bag,error}=await db.from('shopping_bags').select('items,whatsapp_reminder_at,whatsapp_reminded_at').eq('id',bagId).maybeSingle();checked({error});
+ const {data:orders,error:e}=await db.from('orders').select('id').eq('bag_id',bagId).eq('status','paid').is('cancelled_at',null).limit(1);checked({error:e});
+ return !!bag&&canSendCartReminder({reminderAt:bag.whatsapp_reminder_at,remindedAt:bag.whatsapp_reminded_at,quantity:bagItemsSchema.parse(bag.items).length,hasPaidOrder:!!orders?.length},new Date())&&!!cartCouponAt(new Date());
+ }
+ const id=row.dedupe_key.split(':')[1]??'';
+ const {data:o,error}=await db.from('orders').select('status,cancelled_at,whatsapp_notifications,shipping_status').eq('id',id).maybeSingle();checked({error});
+ if(row.kind==='inactive') {
+ const {data:latest,error:latestError}=await db.from('orders').select('id,paid_at').eq('status','paid').in('customer_phone',[row.phone,row.phone.startsWith('55')?row.phone.slice(2):row.phone]).is('cancelled_at',null).order('paid_at',{ascending:false}).limit(1);checked({error:latestError});
+ if(!canSendInactiveReminder({latestOrderId:latest?.[0]?.id??null,queuedOrderId:id,paidAt:latest?.[0]?.paid_at??null},new Date()))return false;
+ }
+ return !!o&&o.status==='paid'&&!o.cancelled_at&&o.whatsapp_notifications&&(row.kind!=='tracking'||o.shipping_status===row.dedupe_key.split(':')[2]);
 }
-
-async function processPendingInbound(db: Db, limit: number): Promise<void> {
-  const { data: messages, error } = await db.from("whatsapp_inbound_messages").select("*").in("reply_status", ["pending", "failed"]).order("received_at", { ascending: true }).limit(limit);
-  if (error) throw error;
-  if (!messages?.length) return;
-  const { data: orders, error: ordersError } = await db.from("orders").select("order_code, status, shipping_status, tracking_code, cancelled_at, customer_phone, created_at").order("created_at", { ascending: false }).limit(50);
-  if (ordersError) throw ordersError;
-  for (const message of messages) {
-    const body = typeof message.payload === "object" && message.payload && "text" in message.payload
-      ? (message.payload as { text?: { body?: string } }).text?.body ?? "" : "";
-    let text: string;
-    if (isOptOutText(body)) {
-      const now = new Date().toISOString();
-      const { error: optOutError } = await db.from("whatsapp_contacts").upsert({ phone: message.phone, opted_out_at: now, updated_at: now }, { onConflict: "phone" });
-      if (optOutError) throw optOutError;
-      await db.from("shopping_bags").update({ whatsapp_reminder_at: null }).eq("whatsapp_phone", message.phone);
-      text = "Tudo bem. Você não receberá mais lembretes de sacola nem avisos automáticos da Unnixa neste número. Se quiser voltar, autorize novamente na sacola.";
-    } else {
-      const order = (orders ?? []).find((candidate) => normalizeWhatsAppPhone(candidate.customer_phone) === normalizeWhatsAppPhone(message.phone)) ?? null;
-      text = orderReply(order);
-    }
-    const result = await sendText(db, { dedupeKey: `reply:${message.id}`, phone: message.phone, kind: isOptOutText(body) ? "opt_out" : "reply", text });
-    const replyStatus = result.state === "accepted" ? "accepted" as const : result.state === "skipped" ? "skipped" as const : "failed" as const;
-    const { error: writeError } = await db.from("whatsapp_inbound_messages").update({ reply_status: replyStatus, reply_provider_message_id: result.providerId, reply_error: result.error }).eq("id", message.id);
-    if (writeError) throw writeError;
-  }
+async function dispatch(db:Db,row:Outbound) {
+ if(!await eligible(db,row)) {checked(await db.from('whatsapp_outbound_messages').update({status:'skipped',next_retry_at:null}).eq('id',row.id));return;}
+ if(row.kind!=='reply') {
+ const templates=await whatsappProvider('/message_templates?fields=name,status,language&limit=100');
+ const template=(row.payload as {template?:{name?:string}}).template?.name;
+ if(!templates.data?.some(t=>t.name===template&&t.status==='APPROVED'&&t.language==='pt_BR')) {checked(await db.from('whatsapp_outbound_messages').update({next_retry_at:new Date(Date.now()+86400000).toISOString(),error:'Modelo aguardando aprovação do Meta.'}).eq('id',row.id));return;}
+ }
+ // Persist an unresolved claim BEFORE network I/O: only one caller can send, and a crashed worker never blindly resends.
+ const {data:claim,error}=await db.from('whatsapp_outbound_messages').update({status:'failed',error:'Resultado incerto; envio reservado, conferir antes de reenviar.',next_retry_at:null,attempts:row.attempts+1}).eq('id',row.id).eq('status',row.status).eq('attempts',row.attempts).select('id');checked({error});if(!claim?.length)return;
+ let result:Awaited<ReturnType<typeof whatsappProvider>>;
+ try {result=await whatsappProvider('/messages',row.payload);} catch(e) {
+ const msg=e instanceof Error?e.message:'Resultado incerto';
+ // Explicit provider rejection is retryable; transport/timeouts remain unresolved to prevent duplicate sends.
+ const rejected=/WhatsApp \[4\d\d\]/.test(msg);
+ checked(await db.from('whatsapp_outbound_messages').update({error:msg,status:'failed',failed_at:new Date().toISOString(),next_retry_at:rejected&&row.attempts<2?new Date(Date.now()+86400000).toISOString():null}).eq('id',row.id));return;
+ }
+ const providerId=result.messages?.[0]?.id;
+ if(!providerId) {checked(await db.from('whatsapp_outbound_messages').update({error:'Resultado incerto: resposta sem identificador.'}).eq('id',row.id));return;}
+ checked(await db.from('whatsapp_outbound_messages').update({provider_message_id:providerId,status:'accepted',accepted_at:new Date().toISOString(),error:null}).eq('id',row.id));
+ checked(await db.rpc('reconcile_whatsapp_statuses',{p_id:providerId}));
+ if(row.kind==='reply')checked(await db.from('whatsapp_inbound_messages').update({reply_status:'accepted',reply_provider_message_id:providerId}).eq('id',row.dedupe_key.slice(6)));
+ if(row.kind==='cart_reminder')checked(await db.from('shopping_bags').update({whatsapp_reminded_at:new Date().toISOString(),whatsapp_reminder_at:null}).eq('id',row.dedupe_key.split(':')[1]??''));
 }
-
-async function reconcileEarlyStatuses(db: Db, providerId: string): Promise<void> {
-  const { data: events, error } = await db.from("whatsapp_webhook_events").select("id, payload").eq("event", "whatsapp.status").is("processed_at", null).order("received_at", { ascending: true }).limit(20);
-  if (error) return;
-  for (const event of events ?? []) {
-    if ((payloadValue(event.payload)?.statuses ?? []).some((status) => status.id === providerId)) {
-      await db.from("whatsapp_webhook_events").update({ next_retry_at: new Date().toISOString() }).eq("id", event.id);
-      await processWebhookEvent(db, event.id).catch((failure) => console.error("Early WhatsApp status reconciliation failed", failure));
-    }
-  }
+export async function recoverWhatsApp(db:Db) {
+ const started=Date.now();
+ const {data,error}=await db.from('whatsapp_webhook_events').select('id').is('processed_at',null).lte('next_retry_at',new Date().toISOString()).order('next_retry_at').limit(3);checked({error});
+ for(const ev of data??[])await processWebhookEvent(db,ev.id).catch(e=>console.error('WhatsApp recovery',e));
+ if(!await botEnabled(db))return {enabled:false,events:data?.length??0};
+ await queueReply(db);
+ await processCartReminders(db);
+ await queueInactive(db);
+ await queueTrackingUpdates(db);
+ const {data:messages,error:e}=await db.from('whatsapp_outbound_messages').select('*').or('status.eq.pending,and(status.eq.failed,next_retry_at.not.is.null)').or(`next_retry_at.is.null,next_retry_at.lte.${new Date().toISOString()}`).order('created_at').limit(1);checked({error:e});
+ const row=messages?.[0];if(row&&Date.now()-started<1300)await dispatch(db,row);
+ return {enabled:true,events:data?.length??0};
 }
-
-/** Hourly recovery for replies/statuses and the single abandoned-cart reminder. */
-export async function recoverWhatsApp(db: Db): Promise<{ reminders: number; events: number }> {
-  const { data: events, error } = await db.from("whatsapp_webhook_events").select("id").is("processed_at", null).lte("next_retry_at", new Date().toISOString()).order("received_at", { ascending: true }).limit(3);
-  if (error) throw error;
-  for (const event of events ?? []) await processWebhookEvent(db, event.id).catch((failure) => console.error("WhatsApp event recovery failed", failure));
-  await processPendingInbound(db, 1);
-  const reminders = await processCartReminders(db);
-  return { reminders, events: events?.length ?? 0 };
+export async function replyToInbound(db:Db,messageId:string) {
+ if(!await botEnabled(db))return;
+ await queueReply(db,messageId);
+ const {data,error}=await db.from('whatsapp_outbound_messages').select('*').eq('dedupe_key',`reply:${messageId}`).eq('status','pending').maybeSingle();checked({error});if(data)await dispatch(db,data);
 }

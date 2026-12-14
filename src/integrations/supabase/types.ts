@@ -436,6 +436,31 @@ export type Database = {
         }
         Relationships: []
       }
+      whatsapp_bot_settings: {
+        Row: {
+          account_blocked: boolean
+          account_event: string | null
+          enabled: boolean
+          id: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_blocked?: boolean
+          account_event?: string | null
+          enabled?: boolean
+          id?: boolean
+          updated_at?: string
+        }
+        Update: {
+          account_blocked?: boolean
+          account_event?: string | null
+          enabled?: boolean
+          id?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       whatsapp_contacts: {
         Row: {
           created_at: string
@@ -464,6 +489,7 @@ export type Database = {
       whatsapp_inbound_messages: {
         Row: {
           id: string
+          next_retry_at: string
           payload: NonNullable<Json>
           phone: string
           received_at: string
@@ -474,6 +500,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           id: string
+          next_retry_at?: string
           payload: NonNullable<Json>
           phone: string
           received_at?: string
@@ -483,6 +510,7 @@ export type Database = {
         }
         Update: {
           id?: string
+          next_retry_at?: string
           payload?: NonNullable<Json>
           phone?: string
           received_at?: string
@@ -553,6 +581,37 @@ export type Database = {
         }
         Relationships: []
       }
+      whatsapp_status_callbacks: {
+        Row: {
+          delivery_id: string
+          payload: NonNullable<Json>
+          processed_at: string | null
+          provider_at: string | null
+          provider_id: string
+          status: string
+          status_index: number
+        }
+        ComputedFields: never
+        Insert: {
+          delivery_id: string
+          payload: NonNullable<Json>
+          processed_at?: string | null
+          provider_at?: string | null
+          provider_id: string
+          status: string
+          status_index: number
+        }
+        Update: {
+          delivery_id?: string
+          payload?: NonNullable<Json>
+          processed_at?: string | null
+          provider_at?: string | null
+          provider_id?: string
+          status?: string
+          status_index?: number
+        }
+        Relationships: []
+      }
       whatsapp_webhook_events: {
         Row: {
           delivery_id: string
@@ -599,6 +658,8 @@ export type Database = {
         }
         Returns: boolean
       }
+      process_whatsapp_inbox: { Args: { p_event: string }; Returns: boolean }
+      reconcile_whatsapp_statuses: { Args: { p_id: string }; Returns: number }
     }
     Enums: {
       app_role: "admin" | "user"

@@ -78,6 +78,13 @@
       "when": 1797210347218,
       "tag": "0010_whatsapp_store_bot",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797220686233,
+      "tag": "0011_whatsapp_safe_processing",
+      "breakpoints": true
     }
   ]
 }
