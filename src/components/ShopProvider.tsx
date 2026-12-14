@@ -1,3 +1,4 @@
+import { useLanguage } from "./LanguageProvider";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { queryOptions, useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
@@ -32,7 +33,8 @@ export function ShopProvider({ children }: { children: ReactNode }) {
 }
 export function useShop() { const context = useContext(ShopContext); if (!context) throw new Error("ShopProvider necessário"); return context; }
 export function BagTrigger() {
+  const { t } = useLanguage();
   const { count, setBagOpen, isBagOpen } = useShop();
   if (isBagOpen) return null;
-  return <button type="button" aria-label={`Abrir sacola, ${count} ${count === 1 ? "item" : "itens"}`} onClick={() => setBagOpen(true)} className="fixed bottom-5 right-5 z-40 flex h-14 items-center gap-2 rounded-full border border-border bg-foreground px-5 text-sm font-medium text-background shadow-lg"><ShoppingBagIcon className="h-5 w-5" aria-hidden /><span>Sacola</span><span className="rounded-full bg-primary px-2 py-1 text-xs text-primary-foreground">{count}</span></button>;
+  return <button type="button" aria-label={`Abrir sacola, ${count} ${count === 1 ? "item" : "itens"}`} onClick={() => setBagOpen(true)} className="fixed bottom-5 right-5 z-40 flex h-14 items-center gap-2 rounded-full border border-border bg-foreground px-5 text-sm font-medium text-background shadow-lg"><ShoppingBagIcon className="h-5 w-5" aria-hidden /><span>{t("Sacola")}</span><span className="rounded-full bg-primary px-2 py-1 text-xs text-primary-foreground">{count}</span></button>;
 }

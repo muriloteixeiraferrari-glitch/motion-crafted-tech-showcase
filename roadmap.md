@@ -68,3 +68,7 @@
 - [x] Autorização na sacola e no pagamento, respostas e recuperação durável
 - [x] Controles exclusivos do lojista e testes sem mandar mensagens reais
 - [ ] Publicar, escolher a loja em Incoming messages e testar uma mensagem real
+
+## Idiomas
+- [x] Botão redondo no topo: português, inglês e espanhol; textos da vitrine, produto e compra sem mudar preços nem regras
+- [x] Testar troca de idioma no celular, computador e após recarregar

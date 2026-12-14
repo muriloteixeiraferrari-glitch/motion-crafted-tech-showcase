@@ -1,3 +1,4 @@
+import { useLanguage } from "@/components/LanguageProvider";
 import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -74,6 +75,7 @@ export function PixCheckout({
   order?: CreatedOrder | undefined;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useLanguage();
   const report = useServerFn(reportOrderPayment);
   const reportMutation = useMutation({ mutationFn: report });
   const open = product !== null;
@@ -124,11 +126,9 @@ export function PixCheckout({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[95dvh] overflow-y-auto max-w-md rounded-3xl border-border bg-card p-6 sm:p-8">
         <DialogHeader>
-          <span className="text-xs uppercase tracking-widest text-primary">pagamento</span>
+          <span className="text-xs uppercase tracking-widest text-primary">{t("pagamento")}</span>
           <DialogTitle className="text-2xl">Pix</DialogTitle>
-          <DialogDescription>
-            Escaneie o QR Code ou use o copia e cola. O valor já vai preenchido.
-          </DialogDescription>
+          <DialogDescription>{t("Escaneie o QR Code ou use o copia e cola. O valor já vai preenchido.")}</DialogDescription>
         </DialogHeader>
 
         {product && (
@@ -146,8 +146,8 @@ export function PixCheckout({
           </div>
         )}
 
-        {order && <p className="text-xs text-muted-foreground">Entrega: {order.formattedAddress}. Total inclui produtos e frete. {mp ? "O pagamento é confirmado automaticamente pelo Mercado Pago." : "A loja confirma o pagamento após conferir o comprovante."}</p>}
-        {paid && <div role="status" className="rounded-2xl border border-primary bg-primary/10 p-4 text-center"><p className="font-semibold text-primary">Pagamento confirmado!</p><p className="mt-1 text-sm text-muted-foreground">Recebemos seu Pix. Seu pedido {order?.orderCode} já está sendo preparado para envio; acompanhe em Minha conta.</p></div>}
+        {order && <p className="text-xs text-muted-foreground">Entrega: {order.formattedAddress}. Total inclui produtos e frete. {mp ? t("O pagamento é confirmado automaticamente pelo Mercado Pago.") : t("A loja confirma o pagamento após conferir o comprovante.")}</p>}
+        {paid && <div role="status" className="rounded-2xl border border-primary bg-primary/10 p-4 text-center"><p className="font-semibold text-primary">{t("Pagamento confirmado!")}</p><p className="mt-1 text-sm text-muted-foreground">Recebemos seu Pix. Seu pedido {order?.orderCode} já está sendo preparado para envio; acompanhe em Minha conta.</p></div>}
 
         <div className="flex justify-center rounded-2xl border border-border bg-white p-4">
           {qr ? (
@@ -159,17 +159,13 @@ export function PixCheckout({
               height={208}
             />
           ) : (
-            <div className="flex h-52 w-52 items-center justify-center text-sm text-neutral-500">
-              gerando QR Code…
-            </div>
+            <div className="flex h-52 w-52 items-center justify-center text-sm text-neutral-500">{t("gerando QR Code…")}</div>
           )}
         </div>
 
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-xs uppercase tracking-widest text-muted-foreground">
-              pix copia e cola
-            </span>
+            <span className="text-xs uppercase tracking-widest text-muted-foreground">{t("pix copia e cola")}</span>
             <button
               type="button"
               onClick={() => {
@@ -179,7 +175,7 @@ export function PixCheckout({
               }}
               className="rounded-full border border-border px-3 py-1 text-xs transition hover:bg-accent/40"
             >
-              {copied ? "copiado!" : "copiar"}
+              {copied ? t("copiado!") : t("copiar")}
             </button>
           </div>
           <p className="max-h-24 overflow-y-auto break-all rounded-2xl border border-border bg-background/60 p-3 font-mono text-[10px] leading-relaxed text-muted-foreground">
@@ -193,15 +189,15 @@ export function PixCheckout({
               <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-semibold text-primary">
                 {i + 1}
               </span>
-              {s}
+              {t(s)}
             </li>
           ))}
         </ol>
 
-        {order && mp && !paid && <div className="space-y-2"><button type="button" onClick={() => statusQuery.refetch()} disabled={statusQuery.isFetching} className="block w-full rounded-full bg-primary px-4 py-3 text-center text-sm font-medium text-primary-foreground disabled:opacity-60">{statusQuery.isFetching ? "Verificando pagamento…" : "Já paguei: verificar pagamento"}</button><p className="text-center text-xs text-muted-foreground">Esta tela confere sozinha a cada poucos segundos. Pague até {new Date(mp.expiresAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}.</p>{statusQuery.isFetched && !statusQuery.isFetching && <p role="status" className="text-center text-xs text-muted-foreground">Ainda aguardando o Pix. Se já pagou, pode levar alguns instantes.</p>}<a href={orderWhatsAppUrl(order)} target="_blank" rel="noopener noreferrer" className="block text-center text-xs text-muted-foreground underline">Falar com a loja pelo WhatsApp</a></div>}
-        {order && !mp && <div className="space-y-2"><a href={orderWhatsAppUrl(order)} target="_blank" rel="noopener noreferrer" onClick={() => reportMutation.mutate({ data: { orderId: order.orderId } })} className="block rounded-full bg-primary px-4 py-3 text-center text-sm font-medium text-primary-foreground">Já paguei: enviar pedido pelo WhatsApp</a><p className="text-center text-xs text-muted-foreground">O WhatsApp abre com o pedido e endereço. Toque em enviar na conversa e anexe o comprovante. Isso não confirma o pagamento automaticamente.</p></div>}
+        {order && mp && !paid && <div className="space-y-2"><button type="button" onClick={() => statusQuery.refetch()} disabled={statusQuery.isFetching} className="block w-full rounded-full bg-primary px-4 py-3 text-center text-sm font-medium text-primary-foreground disabled:opacity-60">{statusQuery.isFetching ? t("Verificando pagamento…") : t("Já paguei: verificar pagamento")}</button><p className="text-center text-xs text-muted-foreground">Esta tela confere sozinha a cada poucos segundos. Pague até {new Date(mp.expiresAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}.</p>{statusQuery.isFetched && !statusQuery.isFetching && <p role="status" className="text-center text-xs text-muted-foreground">{t("Ainda aguardando o Pix. Se já pagou, pode levar alguns instantes.")}</p>}<a href={orderWhatsAppUrl(order)} target="_blank" rel="noopener noreferrer" className="block text-center text-xs text-muted-foreground underline">{t("Falar com a loja pelo WhatsApp")}</a></div>}
+        {order && !mp && <div className="space-y-2"><a href={orderWhatsAppUrl(order)} target="_blank" rel="noopener noreferrer" onClick={() => reportMutation.mutate({ data: { orderId: order.orderId } })} className="block rounded-full bg-primary px-4 py-3 text-center text-sm font-medium text-primary-foreground">{t("Já paguei: enviar pedido pelo WhatsApp")}</a><p className="text-center text-xs text-muted-foreground">{t("O WhatsApp abre com o pedido e endereço. Toque em enviar na conversa e anexe o comprovante. Isso não confirma o pagamento automaticamente.")}</p></div>}
         {order && !paid && <CancellationRequest orderId={order.orderId} />}
-        {(reportMutation.isError || (reportMutation.isSuccess && !reportMutation.data.ok)) && <p role="alert" className="text-xs text-destructive">Não foi possível registrar o aviso de pagamento. Envie a mensagem pelo WhatsApp e peça à loja para conferir o pedido.</p>}
+        {(reportMutation.isError || (reportMutation.isSuccess && !reportMutation.data.ok)) && <p role="alert" className="text-xs text-destructive">{t("Não foi possível registrar o aviso de pagamento. Envie a mensagem pelo WhatsApp e peça à loja para conferir o pedido.")}</p>}
 
         {!mp && <p className="text-center text-xs text-muted-foreground">
           Pagou? Envie o comprovante para{" "}

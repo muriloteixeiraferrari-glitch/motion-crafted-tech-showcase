@@ -7,7 +7,11 @@ import {
   HeadContent,
   Scripts,
   type ErrorComponentProps,
+  retainSearchParams,
 } from "@tanstack/react-router";
+import { z } from "zod";
+import { LanguageProvider } from "@/components/LanguageProvider";
+import { parseLanguage } from "@/lib/translations";
 import { useEffect, type ReactNode } from "react";
 
 import { BagTrigger, ShopProvider, bagQueryOptions } from "@/components/ShopProvider";
@@ -78,6 +82,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  validateSearch: z.object({ lang: z.string().optional() }).passthrough(),
+  search: { middlewares: [retainSearchParams(["lang"])] },
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
@@ -112,8 +118,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const language = parseLanguage(Route.useSearch().lang);
   return (
-    <html lang="pt-BR">
+    <html lang={language === "pt" ? "pt-BR" : language}>
       <head>
         <HeadContent />
       </head>
@@ -131,7 +138,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <AuthProvider><ShopProvider><Outlet /><BagTrigger /><BagPanel /></ShopProvider></AuthProvider>
+      <LanguageProvider><AuthProvider><ShopProvider><Outlet /><BagTrigger /><BagPanel /></ShopProvider></AuthProvider></LanguageProvider>
     </QueryClientProvider>
   );
 }

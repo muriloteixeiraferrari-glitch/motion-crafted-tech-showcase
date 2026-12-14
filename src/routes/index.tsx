@@ -1,4 +1,6 @@
+import { useLanguage } from "@/components/LanguageProvider";
 import { createFileRoute } from "@tanstack/react-router";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { AccountLink } from "@/components/AccountLink";
 import { motion, useScroll, useTransform, useSpring, type MotionValue } from "framer-motion";
 import { useRef, type ReactNode } from "react";
@@ -45,6 +47,7 @@ function Reveal({ children, delay = 0, className }: { children: ReactNode; delay
 }
 
 function Index() {
+  const { t } = useLanguage();
   const { addItem } = useShop();
   const { scrollYProgress } = useScroll();
   const p = useSpring(scrollYProgress, { stiffness: 80, damping: 20 });
@@ -79,12 +82,12 @@ function Index() {
           Unnixa
         </a>
         <nav className="hidden items-center gap-7 px-4 py-2 text-xs font-medium md:flex">
-          <a href="#produtos" className="text-muted-foreground transition hover:text-foreground">Produtos</a>
-          <a href="#marcas" className="text-muted-foreground transition hover:text-foreground">Parceiros</a>
-          <a href="#beneficios" className="text-muted-foreground transition hover:text-foreground">Benefícios</a>
-          <a href="#contato" className="text-muted-foreground transition hover:text-foreground">Contato</a>
+          <a href="#produtos" className="text-muted-foreground transition hover:text-foreground">{t("Produtos")}</a>
+          <a href="#marcas" className="text-muted-foreground transition hover:text-foreground">{t("Parceiros")}</a>
+          <a href="#beneficios" className="text-muted-foreground transition hover:text-foreground">{t("Benefícios")}</a>
+          <a href="#contato" className="text-muted-foreground transition hover:text-foreground">{t("Contato")}</a>
         </nav>
-        <div className="flex shrink-0 items-center gap-2"><AccountLink /><a href="#produtos" className="rounded-full bg-foreground px-5 py-2 text-sm font-medium text-background transition hover:opacity-90">comprar</a></div>
+        <div className="flex shrink-0 items-center gap-2"><LanguageSwitcher /><AccountLink /><a href="#produtos" className="rounded-full bg-foreground px-3 py-2 text-sm md:px-5 font-medium text-background transition hover:opacity-90">{t("comprar")}</a></div>
       </header>
 
       {/* Hero */}
@@ -101,9 +104,9 @@ function Index() {
           </motion.h1>
 
           <div className="mt-14 grid gap-8 border-t border-border pt-8 md:grid-cols-3">
-            <p className="max-w-xs text-sm text-muted-foreground">Tecnologia pensada para acompanhar seu ritmo — som, saúde e casa conectados em um só lugar.</p>
-            <Stat value="+120k" label="clientes satisfeitos" />
-            <Stat value="+4.9★" label="avaliação média" />
+            <p className="max-w-xs text-sm text-muted-foreground">{t("Tecnologia pensada para acompanhar seu ritmo — som, saúde e casa conectados em um só lugar.")}</p>
+            <Stat value="+120k" label={t("clientes satisfeitos")} />
+            <Stat value="+4.9★" label={t("avaliação média")} />
           </div>
         </motion.div>
       </section>
@@ -111,21 +114,17 @@ function Index() {
       {/* Manifesto */}
       <section className="relative z-10 mx-auto grid min-h-[45vh] max-w-6xl items-center gap-10 px-6 py-20 md:grid-cols-2">
         <Reveal>
-          <div className="inline-flex items-center gap-3 rounded-full border border-border bg-background/50 p-1 pl-5 text-sm backdrop-blur">
-            conheça a linha 2027
-            <a href="#produtos" className="rounded-full bg-primary px-4 py-1.5 text-primary-foreground">ver agora</a>
+          <div className="inline-flex items-center gap-3 rounded-full border border-border bg-background/50 p-1 pl-5 text-sm backdrop-blur">{t("conheça a linha 2027")}<a href="#produtos" className="rounded-full bg-primary px-4 py-1.5 text-primary-foreground">{t("ver agora")}</a>
           </div>
         </Reveal>
         <Reveal delay={0.15}>
-          <p className="text-lg leading-relaxed text-muted-foreground">
-            Cada produto Unnixa nasce da mesma ideia: <span className="text-foreground">a tecnologia deve prosperar</span> e deixar só a experiência. Materiais premium, software fluido e integração total.
-          </p>
+          <p className="text-lg leading-relaxed text-muted-foreground">{t("Cada produto Unnixa nasce da mesma ideia:")}{" "}<span className="text-foreground">{t("a tecnologia deve prosperar")}</span>{" "}{t("e deixar só a experiência. Materiais premium, software fluido e integração total.")}</p>
         </Reveal>
       </section>
 
       {/* Products */}
       <section id="produtos" className="relative z-10 mx-auto max-w-6xl px-6 py-24">
-        <Reveal><h2 className="mb-14 text-center text-4xl font-semibold tracking-tight md:text-6xl">Nossos produtos</h2></Reveal>
+        <Reveal><h2 className="mb-14 text-center text-4xl font-semibold tracking-tight md:text-6xl">{t("Nossos produtos")}</h2></Reveal>
         <div className="mx-auto max-w-xl">
           <CableAd onBuy={() => addItem(cableProduct.id)} />
         </div>
@@ -140,14 +139,14 @@ function Index() {
 
       {/* Benefits */}
       <section id="beneficios" className="relative z-10 mx-auto max-w-6xl px-6 py-32">
-        <Reveal><h2 className="mb-14 text-center text-4xl font-semibold tracking-tight md:text-5xl">Por que Unnixa</h2></Reveal>
+        <Reveal><h2 className="mb-14 text-center text-4xl font-semibold tracking-tight md:text-5xl">{t("Por que Unnixa")}</h2></Reveal>
         <div className="grid gap-6 md:grid-cols-3">
           {benefits.map((b, i) => (
             <Reveal key={b.t} delay={i * 0.12}>
               <div className="premium-surface h-full rounded-3xl border border-border p-8 md:p-10">
                 <span className="mb-8 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"><b.icon aria-hidden size={24} strokeWidth={1.5} /></span>
-                <h3 className="text-xl font-semibold">{b.t}</h3>
-                <p className="mt-3 text-sm text-muted-foreground">{b.d}</p>
+                <h3 className="text-xl font-semibold">{t(b.t)}</h3>
+                <p className="mt-3 text-sm text-muted-foreground">{t(b.d)}</p>
               </div>
             </Reveal>
           ))}
@@ -159,17 +158,15 @@ function Index() {
         <Reveal>
           <div className="premium-surface relative overflow-hidden rounded-[2.5rem] border border-border p-10 text-center md:p-20">
             <div className="blob -bottom-40 left-1/2 -z-10 h-96 w-96 -translate-x-1/2 opacity-70" />
-            <h2 className="text-4xl font-semibold tracking-tight md:text-6xl">O futuro já chegou.</h2>
-            <p className="mx-auto mt-4 max-w-md text-muted-foreground">Fale com nosso time e receba 10% de desconto na primeira compra.</p>
-            <a href="mailto:muriloteixeiraferrari@gmail.com" className="mt-8 inline-flex rounded-full bg-primary px-8 py-3 font-medium text-primary-foreground transition hover:scale-105">Falar com a Unnixa</a>
+            <h2 className="text-4xl font-semibold tracking-tight md:text-6xl">{t("O futuro já chegou.")}</h2>
+            <p className="mx-auto mt-4 max-w-md text-muted-foreground">{t("Fale com nosso time e receba 10% de desconto na primeira compra.")}</p>
+            <a href="mailto:muriloteixeiraferrari@gmail.com" className="mt-8 inline-flex rounded-full bg-primary px-8 py-3 font-medium text-primary-foreground transition hover:scale-105">{t("Falar com a Unnixa")}</a>
           </div>
         </Reveal>
         <footer className="mt-16 flex flex-col items-center justify-between gap-4 text-sm text-muted-foreground md:flex-row">
-          <span>© 2026 Unnixa Tecnologia</span>
+          <span>{t("© 2026 Unnixa Tecnologia")}</span>
           <span className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-1.5 text-xs">
-            <span aria-hidden className="text-primary">◆</span>
-            pagamento via Pix — QR Code e copia e cola
-          </span>
+            <span aria-hidden className="text-primary">◆</span>{t("pagamento via Pix — QR Code e copia e cola")}</span>
           <span>muriloteixeiraferrari@gmail.com</span>
         </footer>
       </section>
@@ -197,6 +194,7 @@ function ProductCard({ name, tag, price, oldPrice, desc, img, wide, i, onBuy }: 
 }
 
 function ProductInner({ refEl, y, rot, name, tag, price, oldPrice, desc, img, wide, onBuy }: { refEl: React.RefObject<HTMLDivElement | null>; y: MotionValue<number>; rot: MotionValue<number>; name: string; tag: string; price: string; oldPrice?: string | undefined; desc: string; img?: string | undefined; wide?: boolean | undefined; onBuy: () => void }) {
+  const { t } = useLanguage();
   return (
     <motion.div
       ref={refEl}
@@ -220,9 +218,7 @@ function ProductInner({ refEl, y, rot, name, tag, price, oldPrice, desc, img, wi
           </span>
         </div>
         <p className="mt-3 text-sm text-muted-foreground">{desc}</p>
-        <button type="button" onClick={onBuy} className="mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground transition hover:scale-[1.03] hover:opacity-90">
-          comprar agora
-          <span aria-hidden>→</span>
+        <button type="button" onClick={onBuy} className="mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground transition hover:scale-[1.03] hover:opacity-90">{t("comprar agora")}<span aria-hidden>→</span>
         </button>
       </div>
     </motion.div>
