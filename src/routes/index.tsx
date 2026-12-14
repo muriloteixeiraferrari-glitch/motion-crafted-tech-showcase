@@ -6,6 +6,7 @@ import { motion, useScroll, useTransform, useSpring, type MotionValue } from "fr
 import { useRef, type ReactNode } from "react";
 import { useShop } from "@/components/ShopProvider";
 import { CableAd } from "@/components/CableAd";
+import { AppleSpotlight } from "@/components/AppleSpotlight";
 import { ProductFinder } from "@/components/ProductFinder";
 import { PromoCountdown } from "@/components/PromoCountdown";
 import { StickyBuyBar } from "@/components/StickyBuyBar";
@@ -126,6 +127,8 @@ function Index() {
           <p className="text-lg leading-relaxed text-muted-foreground">{t("Cada produto Unnixa nasce da mesma ideia:")}{" "}<span className="text-foreground">{t("a tecnologia deve prosperar")}</span>{" "}{t("e deixar só a experiência. Materiais premium, software fluido e integração total.")}</p>
         </Reveal>
       </section>
+
+      <AppleSpotlight onBuy={() => addItem(cableProduct.id)} />
 
       {/* Products */}
       <section id="produtos" className="relative z-10 mx-auto max-w-6xl px-6 py-24">

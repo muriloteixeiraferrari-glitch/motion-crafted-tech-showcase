@@ -216,3 +216,8 @@ section[id] { scroll-margin-top: 7rem; }
 .shine { position: relative; overflow: hidden; }
 .shine::after { content: ""; position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--primary-foreground) 45%, transparent), transparent); animation: shine-sweep 2.8s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .promo-glow, .shine::after { animation: none; } }
+
+/* Apple-style text links and product spotlight, in Unnixa orange. */
+.apple-link { color: var(--primary); transition: opacity 250ms; }
+.apple-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.spotlight-glow { background: radial-gradient(circle, color-mix(in oklab, var(--primary) 45%, transparent), transparent 70%); filter: blur(40px); }

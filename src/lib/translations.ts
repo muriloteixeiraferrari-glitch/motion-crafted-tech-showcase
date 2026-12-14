@@ -1,4 +1,11 @@
 export const translations: Record<string, { en: string; es: string }> = {
+  "Novo": { en: "New", es: "Nuevo" },
+  "Um cabo. Todos os aparelhos.": { en: "One cable. Every device.", es: "Un cable. Todos los dispositivos." },
+  "Saiba mais": { en: "Learn more", es: "Más información" },
+  "Comprar": { en: "Buy", es: "Comprar" },
+  "Carga rápida de verdade.": { en: "Truly fast charging.", es: "Carga rápida de verdad." },
+  "Alcance do sofá à tomada.": { en: "From the couch to the outlet.", es: "Del sofá al enchufe." },
+  "Garantia sem burocracia.": { en: "Warranty, no hassle.", es: "Garantía sin burocracia." },
   "Oferta de Natal": {"en":"Christmas offer","es":"Oferta de Navidad"},
   "10% off extra com o cupom": {"en":"Extra 10% off with code","es":"10% extra con el cupón"},
   "Válido até 31/12. Um uso por pessoa.": {"en":"Valid until Dec 31. One use per person.","es":"Válido hasta el 31/12. Un uso por persona."},
