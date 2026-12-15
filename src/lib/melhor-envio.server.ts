@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { shippingPackages, ORIGIN_POSTAL_CODE, carrierOptions as carrierOptionsFrom } from "./shipping";
+import { canShipReservation } from "./coming-soon";
 import { canSubmitShipping } from "./operations";
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/udc_melhor_envio";
@@ -100,10 +101,11 @@ export async function sendReservationToShippingCart(db: SupabaseClient<Database>
   const { data: r } = await db.from("reservations").select("*").eq("id", id).maybeSingle();
   if (!r) return { ok: false, error: "Reserva não encontrada." };
   if (r.shipping_cart_id || r.status === "label_sending") return { ok: false, error: "Esta reserva já foi enviada ao Melhor Envio. Confira o carrinho de lá." };
+  if (!canShipReservation(r)) return { ok: false, error: "Confirme o pagamento e a chegada antes de preparar o envio." };
   const pack = shippingPackages[r.product_id];
   if (!pack) return { ok: false, error: "Ainda faltam o peso e as medidas do pacote deste produto. Me passe esses dados no chat para liberar a etiqueta." };
   if (!r.customer_document) return { ok: false, error: "Reserva sem CPF do cliente." };
-  const { data: claim } = await db.from("reservations").update({ status: "label_sending" }).eq("id", id).is("shipping_cart_id", null).in("status", ["reserved", "notified", "label_failed"]).select("id");
+  const { data: claim } = await db.from("reservations").update({ status: "label_sending" }).eq("id", id).is("shipping_cart_id", null).in("status", ["ready", "notified", "label_failed"]).select("id");
   if (!claim?.length) return { ok: false, error: "A reserva mudou. Atualize a página." };
   let submitting = false;
   try {
@@ -123,7 +125,8 @@ export async function sendReservationToShippingCart(db: SupabaseClient<Database>
       options: { insurance_value: (r.unit_price_cents * r.quantity) / 100, receipt: false, own_hand: false, reverse: false, non_commercial: true, tags: [{ tag: `RES-${r.id.slice(0, 8)}` }] },
     } })) as { id?: string };
     if (!cart.id) throw new Error("Melhor Envio não devolveu o código do envio");
-    await db.from("reservations").update({ shipping_cart_id: cart.id, shipping_error: null, status: "label_created" }).eq("id", id);
+    const { error: saveError } = await db.from("reservations").update({ shipping_cart_id: cart.id, shipping_error: null, status: "label_created" }).eq("id", id);
+    if (saveError) throw new Error("Envio aceito mas não salvo: confira o carrinho antes de repetir.");
     return { ok: true };
   } catch (error) {
     const message = error instanceof Error ? error.message : "Erro desconhecido";

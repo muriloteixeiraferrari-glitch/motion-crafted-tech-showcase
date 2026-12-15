@@ -72,3 +72,11 @@
 ## Idiomas
 - [x] Botão redondo no topo: português, inglês e espanhol; textos da vitrine, produto e compra sem mudar preços nem regras
 - [x] Testar troca de idioma no celular, computador e após recarregar
+
+## Produtos Em Breve e reservas
+- [ ] Anúncios dos seis produtos reais, preços confirmados e animações no estilo Unnixa
+- [ ] Reservas com Pix antecipado, confirmação real e acesso privado
+- [ ] Listar reservas no painel, preparar aviso de chegada e envio Melhor Envio
+- [ ] Testes das regras, vitrine e formulário no celular e computador
+- [ ] Receber pesos/medidas dos novos pacotes (Murilo ainda não tem; etiqueta bloqueada)
+- [ ] Avisos automáticos de chegada pelo WhatsApp (aguarda modelo aprovado)

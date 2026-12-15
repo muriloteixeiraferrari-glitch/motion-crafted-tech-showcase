@@ -388,6 +388,8 @@ export type Database = {
       }
       reservations: {
         Row: {
+          arrived_at: string | null
+          bag_id: string | null
           city: string
           complement: string | null
           created_at: string
@@ -415,9 +417,12 @@ export type Database = {
           street: string
           street_number: string
           unit_price_cents: number
+          whatsapp_consent: boolean
         }
         ComputedFields: never
         Insert: {
+          arrived_at?: string | null
+          bag_id?: string | null
           city: string
           complement?: string | null
           created_at?: string
@@ -445,8 +450,11 @@ export type Database = {
           street: string
           street_number: string
           unit_price_cents: number
+          whatsapp_consent?: boolean
         }
         Update: {
+          arrived_at?: string | null
+          bag_id?: string | null
           city?: string
           complement?: string | null
           created_at?: string
@@ -474,8 +482,17 @@ export type Database = {
           street?: string
           street_number?: string
           unit_price_cents?: number
+          whatsapp_consent?: boolean
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "reservations_bag_id_fkey"
+            columns: ["bag_id"]
+            isOneToOne: false
+            referencedRelation: "shopping_bags"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       shopping_bags: {
         Row: {

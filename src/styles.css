@@ -230,3 +230,6 @@ section[id] { scroll-margin-top: 7rem; }
 @keyframes soon-pulse { 0%,100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 45%, transparent); } 50% { box-shadow: 0 0 0 10px transparent; } }
 .soon-badge { animation: soon-pulse 2.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .float-y, .float-y-slow, .ear-tip, .soon-badge { animation: none; } .ear-tip { display: none; } }
+
+.earbud-orbit { width: 62px; height: 70px; margin: -35px -31px; object-fit: contain; animation: ear-orbit 8s linear infinite; filter: drop-shadow(0 5px 10px var(--surface-shadow)); }
+@media (prefers-reduced-motion: reduce) { .earbud-orbit { animation: none; transform: translateX(var(--r)); } }

@@ -5,15 +5,16 @@ import { z } from "zod";
 import { useState } from "react";
 import { getStoreOrders, actOnOrder, syncStoreTracking } from "@/lib/operations.functions";
 import { WhatsAppPanel, whatsappPanelOptions } from "@/components/WhatsAppPanel";
+import { ReservationsPanel, reservationsOptions } from "@/components/ReservationsPanel";
 import { formatBRL } from "@/lib/catalog";
 import { formatAddress } from "@/lib/checkout";
 import { orderStatusLabel, shippingStatusLabel, canSubmitShipping } from "@/lib/operations";
 
 const ordersOptions = (archived: boolean) => queryOptions({ queryKey: ["store-orders", archived], queryFn: () => getStoreOrders({ data: { archived } }) });
 export const Route = createFileRoute("/_authenticated/loja")({
-  validateSearch: z.object({ archived: z.boolean().optional() }),
-  loaderDeps: ({ search }) => ({ archived: search.archived === true }),
-  loader: async ({ context, deps }) => { await Promise.all([context.queryClient.ensureQueryData(ordersOptions(deps.archived)), context.queryClient.ensureQueryData(whatsappPanelOptions())]); },
+  validateSearch: z.object({ archived: z.boolean().optional(), reservas: z.number().optional() }),
+  loaderDeps: ({ search }) => ({ archived: search.archived === true, reservas: Math.max(0, Math.floor(search.reservas ?? 0)) }),
+  loader: async ({ context, deps }) => { await Promise.all([context.queryClient.ensureQueryData(ordersOptions(deps.archived)), context.queryClient.ensureQueryData(whatsappPanelOptions()), context.queryClient.ensureQueryData(reservationsOptions(deps.reservas))]); },
   head: () => ({ meta: [{ title: "Painel da loja — Unnixa" }, { name: "description", content: "Pedidos, Pix, cancelamentos e acompanhamento de envios da Unnixa." }, { property: "og:title", content: "Painel da loja — Unnixa" }, { property: "og:description", content: "Operação privada da loja Unnixa." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   errorComponent: () => <main className="mx-auto max-w-xl p-8"><h1 className="text-2xl">Acesso exclusivo do lojista</h1><p className="mt-3 text-muted-foreground">Entre com a conta autorizada para consultar os pedidos. Se já entrou, tente atualizar a página.</p><Link to="/conta" className="mt-5 inline-block text-primary">Voltar à minha conta</Link></main>,
   notFoundComponent: () => <p>Página não encontrada.</p>,
@@ -34,6 +35,8 @@ const actionWarning: Record<Action, string> = {
 };
 function StorePage() {
   const archived = Route.useSearch().archived === true;
+  const reservationPage = Math.max(0, Math.floor(Route.useSearch().reservas ?? 0));
+  const navigate = Route.useNavigate();
   const { data: orders } = useSuspenseQuery(ordersOptions(archived));
   const queryClient = useQueryClient();
   const act = useServerFn(actOnOrder), sync = useServerFn(syncStoreTracking);
@@ -46,6 +49,7 @@ function StorePage() {
     <div className="mt-6 flex flex-wrap items-center justify-between gap-4"><div><p className="text-xs uppercase tracking-widest text-primary">Unnixa · área privada</p><h1 className="mt-2 text-3xl font-semibold">Painel da loja</h1></div><button onClick={() => refresh.mutate({})} disabled={refresh.isPending} className="rounded-full border border-border px-5 py-3 text-sm disabled:opacity-50">{refresh.isPending ? "Atualizando…" : "Atualizar acompanhamento"}</button></div>
     <section className="mt-6 rounded-3xl border border-border bg-card p-5"><h2 className="font-semibold">Sua operação, sem adivinhação</h2><p className="mt-2 text-sm text-muted-foreground">Pedidos com Pix do Mercado Pago são confirmados sozinhos e vão direto ao carrinho do Melhor Envio. Só confira no banco os pedidos marcados como Pix manual. A etiqueta continua sendo paga e impressa no Melhor Envio. Acompanhamento consulta a situação real da etiqueta; não mostra uma localização inventada.</p><p className="mt-2 text-sm text-muted-foreground">Acompanhamento automático a cada hora. Para consultar agora, use Atualizar acompanhamento.</p><p className="mt-2 text-sm text-muted-foreground">WhatsApp Business conectado: confira a ativação abaixo. Pix automático conectado ao Mercado Pago.</p><a href="https://melhorenvio.com.br" target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm text-primary underline">Abrir Melhor Envio para pagar e imprimir</a></section>
     <WhatsAppPanel />
+    <ReservationsPanel page={reservationPage} onPage={(page) => { void navigate({ to: ".", search: (prev) => ({ ...prev, reservas: page }) }); }} />
     <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">{[
       ["Pedidos recentes", orders.length], ["Conferir Pix", orders.filter((o) => o.status === "payment_reported" && !o.cancelled_at).length], ["Cancelamentos", orders.filter((o) => o.cancellation_requested_at && !o.cancelled_at).length], ["Problemas de envio", orders.filter((o) => o.shipping_cart_error || o.tracking_error).length],
     ].map(([label, count]) => <div key={label} className="rounded-2xl border border-border bg-card p-4"><p className="text-xs text-muted-foreground">{label}</p><p className="mt-1 text-2xl font-semibold">{count}</p></div>)}</div>

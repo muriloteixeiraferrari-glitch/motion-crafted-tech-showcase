@@ -1,0 +1,1 @@
+ALTER TABLE public.reservations ADD COLUMN whatsapp_consent boolean NOT NULL DEFAULT false, ADD COLUMN arrived_at timestamptz;
