@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useLanguage } from "@/components/LanguageProvider";
+import SpatialProductShowcase from "@/components/ui/spatial-product-showcase";
 import { comingSoonProducts, earbudImages, type ComingSoonProduct } from "@/lib/coming-soon";
 import { createReservation, getReservationStatus } from "@/lib/reservations.functions";
 import { formatBRL } from "@/lib/catalog";
@@ -12,14 +13,17 @@ import { usePostalCode } from "@/hooks/use-postal-code";
 export function ComingSoon() {
   const { t } = useLanguage();
   const [reserving, setReserving] = useState<ComingSoonProduct | null>(null);
+  const earbuds = comingSoonProducts.find((product) => product.id === "fone-inova-tws");
+  const otherProducts = comingSoonProducts.filter((product) => product.id !== "fone-inova-tws");
   return <section id="em-breve" className="relative z-10 mx-auto max-w-6xl px-6 py-24">
     <motion.div initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }} className="mb-14 text-center">
       <span className="soon-badge inline-flex rounded-full border border-primary/40 bg-primary/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.25em] text-primary">{t("Em Breve")}</span>
       <h2 className="mt-5 text-4xl font-semibold tracking-tight md:text-6xl">{t("Está chegando.")}</h2>
       <p className="mx-auto mt-4 max-w-lg text-lg text-muted-foreground">{t("Reserve agora com preço de lançamento. Quando chegar, enviamos direto para você.")}</p>
     </motion.div>
+    {earbuds && <SpatialProductShowcase product={earbuds} onReserve={() => setReserving(earbuds)} />}
     <div className="grid gap-6 md:grid-cols-2">
-      {comingSoonProducts.map((p, i) => <SoonAd key={p.id} product={p} index={i} onReserve={() => setReserving(p)} />)}
+      {otherProducts.map((p, i) => <SoonAd key={p.id} product={p} index={i} onReserve={() => setReserving(p)} />)}
     </div>
     {reserving && <ReserveDialog product={reserving} onClose={() => setReserving(null)} />}
   </section>;

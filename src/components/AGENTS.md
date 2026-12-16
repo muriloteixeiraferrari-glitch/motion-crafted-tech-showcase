@@ -1,0 +1,1 @@
+- SpatialProductShowcase uses real product photos and confirmed catalog copy; keep its side switcher inside Em Breve and disable continuous motion for reduced motion — why: polished marketing without fabricated live metrics or page-wide overlays.
