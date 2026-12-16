@@ -44,6 +44,8 @@ function Index() {
   const productY = useTransform(hero, [0, 1], [0, 100]);
   const productScale = useTransform(hero, [0, 1], [1, 0.88]);
   const productRotate = useTransform(hero, [0, 1], [-3, 4]);
+  const titleLeft = useTransform(hero, [0, 0.6], ["0%", "-6%"]);
+  const titleRight = useTransform(hero, [0, 0.6], ["0%", "6%"]);
   const blobY = useTransform(progress, [0, 1], [0, 900]);
   const blobRot = useTransform(progress, [0, 1], [0, 150]);
   const blobScale = useTransform(progress, [0, 0.35, 0.7, 1], [1, 1.3, 0.85, 1.12]);
@@ -73,8 +75,12 @@ function Index() {
             </div>
             <h1 className="mt-7 text-[clamp(4.2rem,10vw,8.8rem)] leading-[0.82] tracking-tighter">
               <span className="hero-rise mb-5 block text-sm font-semibold leading-normal tracking-normal sm:text-base">{t("Unnixa · Loja de cabos e acessórios de tecnologia")}</span>
-              <span className="hero-rise block" style={{ animationDelay: "0.05s" }}>future</span>
-              <span className="hero-rise block" style={{ animationDelay: "0.16s" }}>in your <span className="text-primary">hands</span></span>
+              <motion.span style={{ x: titleLeft }} className="block motion-reduce:transform-none!">
+                <span className="hero-rise block" style={{ animationDelay: "0.05s" }}>future</span>
+              </motion.span>
+              <motion.span style={{ x: titleRight }} className="block motion-reduce:transform-none!">
+                <span className="hero-rise block" style={{ animationDelay: "0.16s" }}>in your <span className="text-primary">hands</span></span>
+              </motion.span>
             </h1>
             <p className="hero-rise mx-auto mt-8 max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl lg:mx-0" style={{ animationDelay: "0.25s" }}>
               {t("Tecnologia útil, design que chama atenção e uma experiência de compra simples do começo à entrega.")}
