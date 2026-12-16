@@ -111,3 +111,7 @@
 ## Bolhas de volta
 - [x] Trazer de volta as bolhas de degradê na página inicial, ligadas à rolagem e a movimento reduzido
 - [x] Conferir as bolhas no computador e no celular, com movimento reduzido e abertura rápida
+
+## Caixinha de som fora da embalagem
+- [x] Gerar a imagem da caixinha Inova fora da embalagem e colocá-la como foto principal, com a embalada como extra
+- [x] Conferir a caixinha na vitrine Em Breve no computador e no celular
