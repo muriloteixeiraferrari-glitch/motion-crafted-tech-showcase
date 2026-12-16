@@ -1,4 +1,4 @@
-import wholePhoto from "@/assets/cabo-coil.webp.asset.json";
+import wholePhoto from "@/assets/altomex-clean.webp.asset.json";
 import lightningPhoto from "@/assets/cabo-real-lightning.webp.asset.json";
 import usbPhoto from "@/assets/cabo-real-usb.webp.asset.json";
 import frontPhoto from "@/assets/cabo-frente.webp.asset.json";

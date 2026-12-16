@@ -50,6 +50,7 @@ function SoonAd({ product, index, onReserve }: { product: ComingSoonProduct; ind
         className={`relative h-full w-full object-contain drop-shadow-[0_25px_35px_var(--surface-shadow)] motion-reduce:transform-none! ${product.effect === "float" ? "float-y" : product.effect === "buds" ? "float-y-slow" : ""}`} />
       {product.images.length > 1 && <button type="button" aria-label={t("Próxima foto")} onClick={() => setPhoto((photo + 1) % product.images.length)} className="product-glass-control absolute right-0 flex size-10 items-center justify-center rounded-full">→</button>}
     </div>
+    {product.illustrative && <p className="mb-3 text-xs text-muted-foreground">{t("Imagem ilustrativa · aparência pode variar")}</p>}
     <h3 className="text-2xl font-semibold tracking-tight">{product.name}</h3>
     <p className="mt-2 text-sm text-muted-foreground">{t(product.desc)}</p>
     <div className="mt-auto pt-6">

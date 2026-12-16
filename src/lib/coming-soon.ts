@@ -1,24 +1,24 @@
 import { z } from "zod";
 import foneCaixa from "@/assets/fone-caixa.webp.asset.json";
 import caixinhaSom from "@/assets/caixinha-som.webp.asset.json";
-import chargerOne from "@/assets/charger-y61-3.webp.asset.json";
-import chargerTwo from "@/assets/charger-y61-2.webp.asset.json";
-import cableLightning from "@/assets/cable-lightning.webp.asset.json";
-import cableTypeC from "@/assets/cable-type-c.webp.asset.json";
+import chargerOne from "@/assets/charger-y61-3-clean.webp.asset.json";
+import chargerTwo from "@/assets/charger-y61-2-clean.webp.asset.json";
+import cableLightning from "@/assets/lightning-simulated.webp.asset.json";
+import cableTypeC from "@/assets/type-c-simulated.webp.asset.json";
 import earbudsCase from "@/assets/earbuds-case.webp.asset.json";
 import earbudLeft from "@/assets/earbud-left.webp.asset.json";
 import earbudRight from "@/assets/earbud-right.webp.asset.json";
 import { cpfSchema } from "@/lib/checkout";
 
-export type ComingSoonProduct = { id: string; name: string; tag: string; desc: string; priceCents: number; oldPriceCents: number; promo: string; images: string[]; effect: "buds" | "float" | "glow" };
+export type ComingSoonProduct = { id: string; name: string; tag: string; desc: string; priceCents: number; oldPriceCents: number; promo: string; images: string[]; illustrative?: boolean; effect: "buds" | "float" | "glow" };
 
 export const comingSoonProducts: ComingSoonProduct[] = [
   { id: "fone-inova-tws", name: "Fone Inova TWS", tag: "Sem fio 6.0 · Redução de ruído", desc: "Fone sem fio com controle por toque, redução de ruído e estojo de carga.", priceCents: 4990, oldPriceCents: 7490, promo: "Promoção de chegada", images: [earbudsCase.url, foneCaixa.url], effect: "buds" },
   { id: "caixa-som-inova", name: "Caixinha de som Inova", tag: "Hi-Fi · À prova d'água IPX6", desc: "Som Hi-Fi, à prova d'água IPX6 e até 10 horas de música.", priceCents: 7990, oldPriceCents: 9990, promo: "Desconto de lançamento", images: [caixinhaSom.url], effect: "float" },
-  { id: "cabo-hmaston-lightning", name: "Cabo H'Maston Lightning", tag: "1 metro · 4.8A", desc: "Cabo de 1 metro para iPhone com carga de até 4.8A.", priceCents: 1490, oldPriceCents: 1990, promo: "Promoção", images: [cableLightning.url], effect: "glow" },
-  { id: "cabo-hmaston-tipo-c", name: "Cabo H'Maston Tipo-C", tag: "1 metro · 4.8A", desc: "Cabo de 1 metro USB-C com carga de até 4.8A.", priceCents: 1490, oldPriceCents: 1990, promo: "Promoção", images: [cableTypeC.url], effect: "glow" },
-  { id: "carregador-hmaston-y61-3", name: "Carregador Turbo H'Maston Y61-3", tag: "Carregador de tomada", desc: "Carregador turbo de tomada com cabo.", priceCents: 1990, oldPriceCents: 2790, promo: "Promoção", images: [chargerOne.url], effect: "glow" },
-  { id: "carregador-hmaston-y61-2", name: "Carregador Turbo H'Maston Y61-2", tag: "Carregador de tomada", desc: "Carregador turbo de tomada com cabo.", priceCents: 1990, oldPriceCents: 2790, promo: "Promoção", images: [chargerTwo.url], effect: "glow" },
+  { id: "cabo-hmaston-lightning", name: "Cabo H'Maston Lightning", tag: "1 metro · 4.8A", desc: "Cabo de 1 metro para iPhone com carga de até 4.8A.", priceCents: 1490, oldPriceCents: 1990, promo: "Promoção", images: [cableLightning.url], illustrative: true, effect: "glow" },
+  { id: "cabo-hmaston-tipo-c", name: "Cabo H'Maston Tipo-C", tag: "1 metro · 4.8A", desc: "Cabo de 1 metro USB-C com carga de até 4.8A.", priceCents: 1490, oldPriceCents: 1990, promo: "Promoção", images: [cableTypeC.url], illustrative: true, effect: "glow" },
+  { id: "carregador-hmaston-y61-3", name: "Carregador Turbo H'Maston Y61-3", tag: "Carregador de tomada", desc: "Carregador turbo de tomada com cabo.", priceCents: 1990, oldPriceCents: 2790, promo: "Promoção", images: [chargerOne.url], illustrative: true, effect: "glow" },
+  { id: "carregador-hmaston-y61-2", name: "Carregador Turbo H'Maston Y61-2", tag: "Carregador de tomada", desc: "Carregador turbo de tomada com cabo.", priceCents: 1990, oldPriceCents: 2790, promo: "Promoção", images: [chargerTwo.url], illustrative: true, effect: "glow" },
 ];
 export const earbudImages = [earbudLeft.url, earbudRight.url];
 export const comingSoonById = (id: string) => comingSoonProducts.find((p) => p.id === id);

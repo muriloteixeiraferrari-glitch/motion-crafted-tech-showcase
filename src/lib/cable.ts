@@ -1,4 +1,4 @@
-import cablePhoto from "@/assets/cabo-sem-fundo.png.asset.json";
+import cablePhoto from "@/assets/altomex-clean.webp.asset.json";
 
 export const cableProduct = {
   id: "altomex-4-em-1",

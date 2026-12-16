@@ -1,4 +1,5 @@
 export const premiumTranslations: Record<string, { en: string; es: string }> = {
+  "Imagem ilustrativa · aparência pode variar": { en: "Illustrative image · appearance may vary", es: "Imagen ilustrativa · la apariencia puede variar" },
   "Buscar produtos": { en: "Search products", es: "Buscar productos" },
   "Navegação principal": { en: "Main navigation", es: "Navegación principal" },
   "Menu móvel": { en: "Mobile menu", es: "Menú móvil" },

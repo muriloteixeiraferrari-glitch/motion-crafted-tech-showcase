@@ -89,3 +89,8 @@
 - [ ] Testes das regras, vitrine e formulário no celular e computador
 - [ ] Receber pesos/medidas dos novos pacotes (Murilo ainda não tem; etiqueta bloqueada)
 - [ ] Avisos automáticos de chegada pelo WhatsApp (aguarda modelo aprovado)
+
+## Recortes dos produtos
+- [x] Melhorar recorte do cabo Altomex e retirar embalagens dos carregadores
+- [x] Simular os cabos H’Maston fora das caixas, com autorização de Murilo e aviso de imagem ilustrativa
+- [x] Conferir imagens na vitrine e no celular, preservando compras e preços
