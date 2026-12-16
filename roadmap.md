@@ -115,3 +115,8 @@
 ## Caixinha de som fora da embalagem
 - [x] Gerar a imagem da caixinha Inova fora da embalagem e colocá-la como foto principal, com a embalada como extra
 - [x] Conferir a caixinha na vitrine Em Breve no computador e no celular
+
+## Detalhes reais da caixinha e dos carregadores
+- [ ] Corrigir a parte móvel da alça da caixinha e mostrar os cabos incluídos nos dois carregadores
+- [ ] Informar USB-C/USB-A no Y61-3 e Lightning/USB-A no Y61-2 em todos os idiomas
+- [ ] Conferir as três fotos e descrições na vitrine no computador e no celular
