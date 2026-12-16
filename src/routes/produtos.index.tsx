@@ -1,0 +1,62 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ArrowRight, Search, ShoppingBag } from "lucide-react";
+import { z } from "zod";
+import { useLanguage } from "@/components/LanguageProvider";
+import { Reveal } from "@/components/Reveal";
+import { useShop } from "@/components/ShopProvider";
+import { cableProduct } from "@/lib/cable";
+import { comingSoonProducts } from "@/lib/coming-soon";
+import { formatBRL } from "@/lib/catalog";
+
+export const Route = createFileRoute("/produtos/")({
+  validateSearch: z.object({ q: z.string().optional() }),
+  head: () => ({ meta: [
+    { title: "Catálogo — Unnixa" },
+    { name: "description", content: "Explore os produtos disponíveis e os próximos lançamentos da Unnixa, com preços e condições claros." },
+    { property: "og:title", content: "Catálogo — Unnixa" },
+    { property: "og:description", content: "Produtos Unnixa e lançamentos com reserva antecipada." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
+  component: CatalogPage,
+});
+
+type CatalogItem = { id: string; name: string; tag: string; desc: string; image: string; priceCents: number; oldPriceCents: number; available: boolean };
+const availableItem: CatalogItem = { id: cableProduct.id, name: cableProduct.name, tag: cableProduct.tag, desc: cableProduct.desc, image: cableProduct.img, priceCents: cableProduct.priceCents, oldPriceCents: cableProduct.oldPriceCents, available: true };
+const upcomingItems: CatalogItem[] = comingSoonProducts.flatMap((product) => {
+  const image = product.images[0];
+  return image ? [{ id: product.id, name: product.name, tag: product.tag, desc: product.desc, image, priceCents: product.priceCents, oldPriceCents: product.oldPriceCents, available: false }] : [];
+});
+const catalogItems = [availableItem, ...upcomingItems];
+const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+function CatalogPage() {
+  const { t, language } = useLanguage();
+  const { addItem } = useShop();
+  const navigate = useNavigate();
+  const search = Route.useSearch();
+  const q = search.q?.trim() ?? "";
+  const [query, setQuery] = useState(q);
+  useEffect(() => setQuery(q), [q]);
+  const filtered = catalogItems.filter((item) => !q || normalize(`${item.name} ${item.tag} ${item.desc}`).includes(normalize(q)));
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    void navigate({ to: "/produtos", search: { q: query.trim(), lang: language } });
+  }
+
+  return (
+    <main className="mx-auto min-h-[70vh] max-w-7xl px-5 pb-24 pt-8 sm:px-6 lg:pt-14">
+      <Reveal className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
+        <div><p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">{t("Unnixa Store")}</p><h1 className="mt-3 text-5xl font-semibold tracking-tight sm:text-6xl lg:text-7xl">{t("Catálogo")}</h1><p className="mt-5 max-w-xl text-lg text-muted-foreground">{t("Produtos disponíveis e lançamentos, com informações diretas para você escolher bem.")}</p></div>
+        <form onSubmit={submit} role="search" className="relative w-full lg:w-80"><label htmlFor="catalog-search" className="sr-only">{t("Buscar no catálogo")}</label><Search aria-hidden className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" /><input id="catalog-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("Buscar por nome ou recurso")} className="h-13 w-full rounded-full border border-border bg-card py-3 pl-12 pr-4 text-sm outline-hidden transition focus:border-primary" /></form>
+      </Reveal>
+      <div className="mt-10 flex items-center justify-between gap-4 border-b border-border pb-5 text-sm text-muted-foreground"><span>{filtered.length} {t(filtered.length === 1 ? "produto" : "produtos")}</span>{q && <Link to="/produtos" search={{ lang: language }} className="text-primary underline underline-offset-4">{t("Limpar busca")}</Link>}</div>
+      {filtered.length ? <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{filtered.map((item, index) => <Reveal key={item.id} delay={(index % 3) * 0.06} className="h-full"><article className="group flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-border bg-card shadow-sm transition duration-500 hover:-translate-y-1 hover:shadow-xl">
+        <div className="relative aspect-[4/3] overflow-hidden bg-secondary/55 p-6"><span className={`absolute left-4 top-4 z-10 rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-wider ${item.available ? "bg-primary text-primary-foreground" : "border border-border bg-card/85 text-primary"}`}>{item.available ? t("Disponível para pedido") : t("Em Breve")}</span><img src={item.image} alt={item.name} width={700} height={700} loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} decoding="async" className="h-full w-full object-contain transition duration-700 group-hover:scale-105" /></div>
+        <div className="flex flex-1 flex-col p-6"><p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">{t(item.tag)}</p><h2 className="mt-2 text-2xl font-semibold">{item.name}</h2><p className="mt-3 text-sm leading-relaxed text-muted-foreground">{t(item.desc)}</p><div className="mt-auto pt-6"><p><span className="mr-2 text-sm text-muted-foreground line-through">{formatBRL(item.oldPriceCents)}</span><span className="text-2xl font-semibold">{formatBRL(item.priceCents)}</span></p><div className="mt-5 flex flex-wrap gap-2">{item.available ? <><button type="button" onClick={() => addItem(item.id)} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:-translate-y-0.5"><ShoppingBag className="size-4" />{t("Adicionar")}</button><Link to="/produtos/cabo-4-em-1" search={{ lang: language }} aria-label={`${t("Ver produto")}: ${item.name}`} className="grid size-11 place-items-center rounded-full border border-border transition hover:border-primary hover:text-primary"><ArrowRight className="size-4" /></Link></> : <Link to="/" hash="em-breve" search={{ lang: language }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-primary px-5 text-sm font-semibold text-primary transition hover:bg-primary/10">{t("Ver reserva")}<ArrowRight className="size-4" /></Link>}</div></div></div>
+      </article></Reveal>)}</div> : <div className="premium-surface mt-8 rounded-[2rem] border border-border px-6 py-20 text-center"><Search aria-hidden className="mx-auto size-8 text-primary" /><h2 className="mt-5 text-2xl font-semibold">{t("Nenhum produto encontrado")}</h2><p className="mt-3 text-muted-foreground">{t("Tente buscar por cabo, fone, carregador ou caixinha de som.")}</p><Link to="/produtos" search={{ lang: language }} className="mt-6 inline-flex rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground">{t("Ver todos os produtos")}</Link></div>}
+    </main>
+  );
+}

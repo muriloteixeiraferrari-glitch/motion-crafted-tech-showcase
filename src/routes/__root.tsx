@@ -14,8 +14,10 @@ import { LanguageProvider } from "@/components/LanguageProvider";
 import { parseLanguage } from "@/lib/translations";
 import { useEffect, type ReactNode } from "react";
 
-import { BagTrigger, ShopProvider, bagQueryOptions } from "@/components/ShopProvider";
+import { ShopProvider, bagQueryOptions } from "@/components/ShopProvider";
 import { BagPanel } from "@/components/BagPanel";
+import { StoreHeader } from "@/components/StoreHeader";
+import { StoreFooter } from "@/components/StoreFooter";
 import { AuthProvider } from "@/hooks/use-auth";
 
 import appCss from "../styles.css?url";
@@ -92,13 +94,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Unnixa — Tecnologia que se move com você" },
-      { name: "description", content: "Produtos de tecnologia Unnixa: áudio, wearables e smart home com design do futuro." },
-      { name: "author", content: "Lovable" },
+      { name: "description", content: "Loja Unnixa: cabos, áudio e acessórios com Pix, cartão e frete calculado pelo Melhor Envio." },
+      { name: "author", content: "Unnixa" },
       { property: "og:title", content: "Unnixa" },
-      { property: "og:description", content: "Produtos de tecnologia Unnixa: áudio, wearables e smart home com design do futuro." },
+      { property: "og:description", content: "Tecnologia útil para o dia a dia, com compra simples e entrega calculada de verdade." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
@@ -139,7 +140,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <LanguageProvider><AuthProvider><ShopProvider><Outlet /><BagTrigger /><BagPanel /></ShopProvider></AuthProvider></LanguageProvider>
+      <LanguageProvider><AuthProvider><ShopProvider><StoreHeader /><div className="page-enter pt-24"><Outlet /></div><StoreFooter /><BagPanel /></ShopProvider></AuthProvider></LanguageProvider>
     </QueryClientProvider>
   );
 }

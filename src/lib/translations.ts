@@ -1,4 +1,7 @@
+import { premiumTranslations } from "./premium-translations";
+
 export const translations: Record<string, { en: string; es: string }> = {
+  ...premiumTranslations,
   "Em Breve": { en: "Coming Soon", es: "Próximamente" },
   "Reservar": { en: "Reserve", es: "Reservar" },
   "Fone esquerdo": { en: "Left earbud", es: "Auricular izquierdo" },

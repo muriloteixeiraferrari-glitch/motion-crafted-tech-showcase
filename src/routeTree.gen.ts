@@ -11,10 +11,13 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as ContatoRouteImport } from './routes/contato'
 import { Route as EntrarRouteImport } from './routes/entrar'
+import { Route as PoliticasRouteImport } from './routes/politicas'
 import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
 import { Route as AuthenticatedContaRouteImport } from './routes/_authenticated/conta'
 import { Route as AuthenticatedLojaRouteImport } from './routes/_authenticated/loja'
+import { Route as ProdutosIndexRouteImport } from './routes/produtos.index'
 import { Route as ProdutosCabo4Em1RouteImport } from './routes/produtos.cabo-4-em-1'
 import { Route as ApiPublicMercadopagoWebhookRouteImport } from './routes/api/public/mercadopago-webhook'
 import { Route as ApiPublicJobsTrackingRouteImport } from './routes/api/public/jobs/tracking'
@@ -29,9 +32,19 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContatoRoute = ContatoRouteImport.update({
+  id: '/contato',
+  path: '/contato',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EntrarRoute = EntrarRouteImport.update({
   id: '/entrar',
   path: '/entrar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PoliticasRoute = PoliticasRouteImport.update({
+  id: '/politicas',
+  path: '/politicas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RedefinirSenhaRoute = RedefinirSenhaRouteImport.update({
@@ -48,6 +61,11 @@ const AuthenticatedLojaRoute = AuthenticatedLojaRouteImport.update({
   id: '/loja',
   path: '/loja',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ProdutosIndexRoute = ProdutosIndexRouteImport.update({
+  id: '/produtos/',
+  path: '/produtos/',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ProdutosCabo4Em1Route = ProdutosCabo4Em1RouteImport.update({
   id: '/produtos/cabo-4-em-1',
@@ -74,22 +92,28 @@ const ApiPublicWhatsappWebhookRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/contato': typeof ContatoRoute
   '/entrar': typeof EntrarRoute
+  '/politicas': typeof PoliticasRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/conta': typeof AuthenticatedContaRoute
   '/loja': typeof AuthenticatedLojaRoute
   '/produtos/cabo-4-em-1': typeof ProdutosCabo4Em1Route
+  '/produtos/': typeof ProdutosIndexRoute
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
   '/api/public/jobs/tracking': typeof ApiPublicJobsTrackingRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/contato': typeof ContatoRoute
   '/entrar': typeof EntrarRoute
+  '/politicas': typeof PoliticasRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/conta': typeof AuthenticatedContaRoute
   '/loja': typeof AuthenticatedLojaRoute
   '/produtos/cabo-4-em-1': typeof ProdutosCabo4Em1Route
+  '/produtos': typeof ProdutosIndexRoute
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
   '/api/public/jobs/tracking': typeof ApiPublicJobsTrackingRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
@@ -98,11 +122,14 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/contato': typeof ContatoRoute
   '/entrar': typeof EntrarRoute
+  '/politicas': typeof PoliticasRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/_authenticated/conta': typeof AuthenticatedContaRoute
   '/_authenticated/loja': typeof AuthenticatedLojaRoute
   '/produtos/cabo-4-em-1': typeof ProdutosCabo4Em1Route
+  '/produtos/': typeof ProdutosIndexRoute
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
   '/api/public/jobs/tracking': typeof ApiPublicJobsTrackingRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
@@ -111,22 +138,28 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/contato'
     | '/entrar'
+    | '/politicas'
     | '/redefinir-senha'
     | '/conta'
     | '/loja'
     | '/produtos/cabo-4-em-1'
+    | '/produtos/'
     | '/api/public/mercadopago-webhook'
     | '/api/public/jobs/tracking'
     | '/api/public/whatsapp/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/contato'
     | '/entrar'
+    | '/politicas'
     | '/redefinir-senha'
     | '/conta'
     | '/loja'
     | '/produtos/cabo-4-em-1'
+    | '/produtos'
     | '/api/public/mercadopago-webhook'
     | '/api/public/jobs/tracking'
     | '/api/public/whatsapp/webhook'
@@ -134,11 +167,14 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/contato'
     | '/entrar'
+    | '/politicas'
     | '/redefinir-senha'
     | '/_authenticated/conta'
     | '/_authenticated/loja'
     | '/produtos/cabo-4-em-1'
+    | '/produtos/'
     | '/api/public/mercadopago-webhook'
     | '/api/public/jobs/tracking'
     | '/api/public/whatsapp/webhook'
@@ -147,9 +183,12 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  ContatoRoute: typeof ContatoRoute
   EntrarRoute: typeof EntrarRoute
+  PoliticasRoute: typeof PoliticasRoute
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
   ProdutosCabo4Em1Route: typeof ProdutosCabo4Em1Route
+  ProdutosIndexRoute: typeof ProdutosIndexRoute
   ApiPublicMercadopagoWebhookRoute: typeof ApiPublicMercadopagoWebhookRoute
   ApiPublicJobsTrackingRoute: typeof ApiPublicJobsTrackingRoute
   ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
@@ -171,11 +210,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contato': {
+      id: '/contato'
+      path: '/contato'
+      fullPath: '/contato'
+      preLoaderRoute: typeof ContatoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/entrar': {
       id: '/entrar'
       path: '/entrar'
       fullPath: '/entrar'
       preLoaderRoute: typeof EntrarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/politicas': {
+      id: '/politicas'
+      path: '/politicas'
+      fullPath: '/politicas'
+      preLoaderRoute: typeof PoliticasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/redefinir-senha': {
@@ -198,6 +251,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/loja'
       preLoaderRoute: typeof AuthenticatedLojaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/produtos/': {
+      id: '/produtos/'
+      path: '/produtos'
+      fullPath: '/produtos/'
+      preLoaderRoute: typeof ProdutosIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/produtos/cabo-4-em-1': {
       id: '/produtos/cabo-4-em-1'
@@ -246,9 +306,12 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  ContatoRoute: ContatoRoute,
   EntrarRoute: EntrarRoute,
+  PoliticasRoute: PoliticasRoute,
   RedefinirSenhaRoute: RedefinirSenhaRoute,
   ProdutosCabo4Em1Route: ProdutosCabo4Em1Route,
+  ProdutosIndexRoute: ProdutosIndexRoute,
   ApiPublicMercadopagoWebhookRoute: ApiPublicMercadopagoWebhookRoute,
   ApiPublicJobsTrackingRoute: ApiPublicJobsTrackingRoute,
   ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,

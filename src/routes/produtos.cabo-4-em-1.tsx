@@ -1,15 +1,18 @@
-import { useLanguage } from "@/components/LanguageProvider";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { ArrowLeft, ArrowRight, CreditCard, ShieldCheck, ShoppingBag, Truck } from "lucide-react";
+import { useLanguage } from "@/components/LanguageProvider";
 import { useShop } from "@/components/ShopProvider";
-import { cableProduct } from "@/lib/cable";
 import { CableDetailGallery } from "@/components/CableDetailGallery";
 import { CableTour } from "@/components/CableTour";
+import { Reveal } from "@/components/Reveal";
+import { cableProduct } from "@/lib/cable";
+import { comingSoonProducts } from "@/lib/coming-soon";
+import { formatBRL } from "@/lib/catalog";
 
 export const Route = createFileRoute("/produtos/cabo-4-em-1")({
   head: () => ({ meta: [
     { title: "Altomex 4 em 1 — Cabo 65W | Unnixa" },
-    { name: "description", content: "Cabo 4 em 1 de 1,8 m com Lightning e USB-A, potência de até 65W e R$ 24,90 na promoção. Pagamento por Pix." },
+    { name: "description", content: "Cabo 4 em 1 de 1,8 m com Lightning e USB-A, potência de até 65W e R$ 24,90 na promoção. Pix ou cartão." },
     { property: "og:title", content: "Altomex 4 em 1 | Unnixa" },
     { property: "og:description", content: "Cabo trançado de 1,8 m com Lightning, USB-A e carregamento de até 65W. Veja os detalhes." },
     { property: "og:type", content: "website" },
@@ -19,45 +22,36 @@ export const Route = createFileRoute("/produtos/cabo-4-em-1")({
 });
 
 function CableDetails() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { addItem } = useShop();
+  const related = comingSoonProducts.slice(0, 2);
   return (
-    <main className="min-h-screen bg-background text-foreground">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-8">
-        <Link to="/" className="text-xl font-semibold">Unnixa</Link>
-        <div className="flex items-center gap-3"><LanguageSwitcher /><Link to="/" hash="produtos" className="text-sm text-muted-foreground transition hover:text-foreground">{t("← Voltar aos produtos")}</Link></div>
-      </header>
-      <div className="mx-auto max-w-6xl px-6 pb-20 pt-8">
-        <div className="grid items-center gap-10 md:grid-cols-2">
+    <main className="bg-background text-foreground">
+      <div className="mx-auto max-w-7xl px-5 pb-24 pt-6 sm:px-6 lg:pt-10">
+        <Link to="/produtos" search={{ lang: language }} className="inline-flex items-center gap-2 text-sm text-muted-foreground transition hover:text-primary"><ArrowLeft className="size-4" />{t("Voltar ao catálogo")}</Link>
+        <div className="mt-8 grid items-start gap-10 lg:grid-cols-[1.05fr_.95fr] lg:gap-16">
           <CableDetailGallery />
-          <div>
-            <span className="text-xs uppercase tracking-[0.2em] text-primary">{t("Conecte. Carregue. Continue.")}</span>
-            <h1 className="mt-4 text-4xl font-semibold tracking-tight md:text-6xl">{cableProduct.name}</h1>
+          <div className="lg:sticky lg:top-28">
+            <div className="flex flex-wrap items-center gap-3"><span className="rounded-full bg-primary px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-primary-foreground">{t("Promoção")}</span><span className="text-xs text-muted-foreground">{t("Disponível para pedido")}</span></div>
+            <h1 className="mt-5 text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">{cableProduct.name}</h1>
+            <p className="mt-3 text-lg text-primary">{t("Um cabo. Todos os aparelhos.")}</p>
             <p className="mt-6 leading-relaxed text-muted-foreground">{t("Um cabo para acompanhar diferentes conexões no dia a dia. O modelo 4 em 1 tem Lightning em uma ponta e USB-A na outra, com cabo trançado preto, 1,8 m de comprimento e potência indicada de até 65W.")}</p>
-            <p className="mt-8 flex items-center gap-4"><span className="text-muted-foreground line-through">{cableProduct.oldPrice}</span><span className="text-4xl font-semibold">{cableProduct.price}</span></p>
-            <button type="button" onClick={() => addItem(cableProduct.id)} className="mt-6 rounded-full bg-primary px-8 py-3 font-medium text-primary-foreground transition hover:scale-[1.03]">{t("Adicionar à sacola")}</button>
-            <p className="mt-3 text-xs text-muted-foreground">{t("Informe seu endereço, escolha o frete e pague com Pix.")}</p>
+            <div className="mt-8 border-y border-border py-6"><p className="flex flex-wrap items-baseline gap-3"><span className="text-sm text-muted-foreground line-through">{cableProduct.oldPrice}</span><span className="text-4xl font-semibold">{cableProduct.price}</span><span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">-50%</span></p><p className="mt-2 text-xs text-muted-foreground">{t("Frete e cupom calculados antes do pagamento.")}</p></div>
+            <button type="button" onClick={() => addItem(cableProduct.id)} className="shine mt-6 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-primary px-8 py-3.5 text-sm font-semibold text-primary-foreground shadow-lg transition hover:-translate-y-0.5"><ShoppingBag className="size-4" />{t("Adicionar à sacola")}</button>
+            <ul className="mt-7 space-y-4 text-sm">
+              <li className="flex gap-3"><CreditCard aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" /><span><strong className="font-medium">{t("Pix, crédito ou débito")}</strong><span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{t("Pagamento pelo Mercado Pago. Crédito em até 12x.")}</span></span></li>
+              <li className="flex gap-3"><Truck aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" /><span><strong className="font-medium">{t("Entrega pelo Melhor Envio")}</strong><span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{t("Informe seu CEP na sacola para ver o preço e o prazo estimado.")}</span></span></li>
+              <li className="flex gap-3"><ShieldCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" /><span><strong className="font-medium">{t("Garantia de 30 dias")}</strong><span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{t("Atendimento direto com a Unnixa em caso de problema.")}</span></span></li>
+            </ul>
           </div>
         </div>
-        <section className="premium-surface mt-12 rounded-3xl border border-border p-5 md:p-10">
-          <div className="mx-auto max-w-2xl">
-            <span className="text-xs uppercase tracking-wider text-primary">{t("Explore o comprimento")}</span>
-            <h2 className="mt-3 text-2xl font-semibold tracking-tight md:text-3xl">{t("Percorra os 180 cm do cabo")}</h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{t("Arraste para os lados para ir de uma ponta à outra. A régua acompanha o percurso; no final, a câmera se afasta para mostrar o cabo inteiro.")}</p>
-            <CableTour />
-          </div>
-        </section>
-        <section className="mt-16 rounded-3xl border border-border p-6 md:p-10">
-          <h2 className="text-2xl font-semibold">{t("Detalhes do cabo")}</h2>
-          <dl className="mt-8 grid gap-6 sm:grid-cols-2 md:grid-cols-3">
-            {[[t("Conexões"), t("4 em 1, com Lightning, USB-A e USB-C")], [t("Potência indicada"), t("Até 65W")], [t("Comprimento"), "1,8 m"], [t("Acabamento"), t("Trançado preto")], [t("Organização"), t("Tira de velcro")], [t("Modelo"), "AL-599-4IN1"]].map(([title, value]) => <div key={title}><dt className="text-xs uppercase tracking-wider text-muted-foreground">{title}</dt><dd className="mt-2 text-lg">{value}</dd></div>)}
-          </dl>
-          <h3 className="mt-10 text-lg font-semibold">{t("Antes de comprar")}</h3>
-          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">{t("A potência de carregamento depende do carregador, da conexão usada e do aparelho. Confira a entrada do seu dispositivo antes de comprar. Os dados acima vêm da embalagem e da foto do produto; a velocidade de transferência não foi informada.")}</p>
-          <a href="mailto:muriloteixeiraferrari@gmail.com" className="mt-5 inline-block text-sm text-primary underline underline-offset-4">{t("Tirar uma dúvida sobre compatibilidade")}</a>
-        </section>
-      </div>
 
+        <Reveal className="mt-16"><section className="premium-surface rounded-[2rem] border border-border p-5 sm:p-8 lg:p-12"><div className="mx-auto max-w-3xl text-center"><span className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">{t("Explore o comprimento")}</span><h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{t("Percorra os 180 cm do cabo")}</h2><p className="mt-4 text-sm leading-relaxed text-muted-foreground">{t("Arraste para os lados para ir de uma ponta à outra. A régua acompanha o percurso; no final, a câmera se afasta para mostrar o cabo inteiro.")}</p><div className="mt-8 text-left"><CableTour /></div></div></section></Reveal>
+
+        <Reveal className="mt-8"><section className="rounded-[2rem] border border-border bg-card p-6 sm:p-10"><h2 className="text-3xl font-semibold">{t("Detalhes do cabo")}</h2><dl className="mt-9 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">{[[t("Conexões"), t("4 em 1, com Lightning, USB-A e USB-C")], [t("Potência indicada"), t("Até 65W")], [t("Comprimento"), "1,8 m"], [t("Acabamento"), t("Trançado preto")], [t("Organização"), t("Tira de velcro")], [t("Modelo"), "AL-599-4IN1"]].map(([title, value]) => <div key={title} className="border-t border-border pt-4"><dt className="text-xs uppercase tracking-wider text-muted-foreground">{title}</dt><dd className="mt-2 text-lg">{value}</dd></div>)}</dl><h3 className="mt-10 text-lg font-semibold">{t("Antes de comprar")}</h3><p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">{t("A potência de carregamento depende do carregador, da conexão usada e do aparelho. Confira a entrada do seu dispositivo antes de comprar. Os dados acima vêm da embalagem e da foto do produto; a velocidade de transferência não foi informada.")}</p><Link to="/contato" search={{ lang: language }} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary">{t("Tirar uma dúvida sobre compatibilidade")}<ArrowRight className="size-4" /></Link></section></Reveal>
+
+        <section className="mt-20"><Reveal className="flex items-end justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">{t("Em Breve")}</p><h2 className="mt-2 text-3xl font-semibold sm:text-4xl">{t("Você também pode gostar")}</h2></div><Link to="/" hash="em-breve" search={{ lang: language }} className="apple-link hidden text-sm sm:inline-flex">{t("Ver todos")}</Link></Reveal><div className="mt-8 grid gap-5 sm:grid-cols-2">{related.map((product) => { const image = product.images[0]; return image ? <Link key={product.id} to="/" hash="em-breve" search={{ lang: language }} className="group grid grid-cols-[120px_minmax(0,1fr)] items-center gap-5 rounded-[1.75rem] border border-border bg-card p-4 transition hover:-translate-y-1 hover:shadow-xl sm:p-5"><div className="aspect-square rounded-2xl bg-secondary/60 p-3"><img src={image} alt={product.name} loading="lazy" width={300} height={300} className="size-full object-contain transition group-hover:scale-105" /></div><div className="min-w-0"><span className="text-[10px] font-semibold uppercase tracking-wider text-primary">{t("Em Breve")}</span><h3 className="mt-2 text-lg font-semibold">{product.name}</h3><p className="mt-2 text-sm text-muted-foreground line-through">{formatBRL(product.oldPriceCents)}</p><p className="text-xl font-semibold">{formatBRL(product.priceCents)}</p></div></Link> : null; })}</div></section>
+      </div>
     </main>
   );
 }

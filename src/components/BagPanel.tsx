@@ -14,6 +14,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { usePostalCode } from "@/hooks/use-postal-code";
 import { prefillAddress } from "@/lib/account";
 import { deliveryAddressSchema, type DeliveryAddress, type CreatedOrder, type ShippingQuote } from "@/lib/checkout";
+import { LockKeyhole } from "lucide-react";
 const emptyAddress: DeliveryAddress = { customerName: "", customerPhone: "", customerDocument: "", customerEmail: "", postalCode: "", street: "", streetNumber: "", complement: "", neighborhood: "", city: "", state: "" };
 const fields: Array<{ key: keyof DeliveryAddress; label: string; max: number; autoComplete: string; optional?: boolean }> = [
   { key: "customerName", label: "Nome completo", max: 100, autoComplete: "name" },
@@ -81,8 +82,10 @@ export function BagPanel() {
   const actionClass = "w-full rounded-full bg-primary px-5 py-3 text-sm font-medium text-primary-foreground disabled:opacity-50";
   return <>
     <Sheet open={shop.isBagOpen} onOpenChange={shop.setBagOpen}>
-      <SheetContent className="flex w-full flex-col gap-5 overflow-y-auto border-border bg-card sm:max-w-md">
-        <SheetHeader><SheetTitle>{step === "bag" ? t("Sua sacola") : t("Endereço e entrega")}</SheetTitle><SheetDescription>{step === "bag" ? t("Confira seus produtos antes de finalizar o pedido.") : t("Digite o CEP: rua, bairro, cidade e estado são preenchidos automaticamente. Depois, informe o número e o complemento, se houver. Se o CEP não informar algum campo, você pode completá-lo.")}</SheetDescription></SheetHeader>
+      <SheetContent className="flex w-full flex-col gap-5 overflow-y-auto border-border bg-card sm:max-w-lg">
+        <SheetHeader><SheetTitle className="text-2xl">{step === "bag" ? t("Sua sacola") : t("Endereço e entrega")}</SheetTitle><SheetDescription>{step === "bag" ? t("Confira seus produtos antes de finalizar o pedido.") : t("Digite o CEP: rua, bairro, cidade e estado são preenchidos automaticamente. Depois, informe o número e o complemento, se houver. Se o CEP não informar algum campo, você pode completá-lo.")}</SheetDescription></SheetHeader>
+        <nav aria-label={t("Etapas da compra")} className="grid grid-cols-3 gap-2 rounded-2xl bg-secondary/65 p-1.5 text-center text-[11px] font-medium text-muted-foreground"><span className={step === "bag" ? "rounded-xl bg-card px-2 py-2 text-primary shadow-sm" : "px-2 py-2"}>1 · {t("Sacola")}</span><span className={step === "address" ? "rounded-xl bg-card px-2 py-2 text-primary shadow-sm" : "px-2 py-2"}>2 · {t("Entrega")}</span><span className="px-2 py-2">3 · {t("Pagamento")}</span></nav>
+        <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground"><LockKeyhole aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />{t("O pagamento é processado pelo Mercado Pago e o frete é calculado pelo Melhor Envio.")}</p>
         {shop.error && <p role="alert" className="text-sm text-destructive">{shop.error}</p>}
         {step === "bag" ? <>
           {!shop.lines.length ? <div className="py-16 text-center"><p className="text-muted-foreground">{t("Sua sacola está vazia.")}</p><button className="mt-5 text-primary underline" onClick={() => shop.setBagOpen(false)}>{t("Continuar comprando")}</button></div> : <>

@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -12,8 +12,8 @@ export const Route = createFileRoute("/entrar")({
   component: EntrarPage,
 });
 
-const input = "mt-1 block w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-foreground";
-const btn = "w-full rounded-full bg-primary px-5 py-3 text-sm font-medium text-primary-foreground disabled:opacity-50";
+const input = "mt-2 block w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-hidden transition focus:border-primary";
+const btn = "min-h-12 w-full rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:-translate-y-0.5 disabled:opacity-50";
 
 function EntrarPage() {
   const { user } = useAuth();
@@ -47,11 +47,12 @@ function EntrarPage() {
   }
 
   const title = mode === "login" ? "Entrar" : mode === "signup" ? "Criar conta" : "Esqueci minha senha";
-  return <main className="flex min-h-screen items-center justify-center bg-background px-4 py-16 text-foreground">
-    <div className="w-full max-w-sm rounded-3xl border border-border bg-card p-7">
-      <Link to="/" className="text-sm text-muted-foreground">← Unnixa</Link>
-      <h1 className="mt-4 text-2xl font-semibold">{title}</h1>
-      <form onSubmit={submit} className="mt-6 space-y-4">
+  return <main className="flex min-h-[75vh] items-center justify-center bg-background px-4 py-14 text-foreground">
+    <div className="premium-surface w-full max-w-md rounded-[2rem] border border-border p-7 sm:p-9">
+      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Conta Unnixa</p>
+      <h1 className="mt-3 text-3xl font-semibold">{title}</h1>
+      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Consulte pedidos e deixe seu endereço pronto para a próxima compra.</p>
+      <form onSubmit={submit} className="mt-7 space-y-4">
         {mode === "signup" && <label className="block text-xs text-muted-foreground">Nome completo<input className={input} value={name} onChange={(e) => setName(e.target.value)} required maxLength={100} autoComplete="name" /></label>}
         <label className="block text-xs text-muted-foreground">E-mail<input className={input} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" /></label>
         {mode !== "forgot" && <label className="block text-xs text-muted-foreground">Senha<input className={input} type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} autoComplete={mode === "login" ? "current-password" : "new-password"} /></label>}

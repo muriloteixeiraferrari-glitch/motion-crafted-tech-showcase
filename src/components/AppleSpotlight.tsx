@@ -1,45 +1,41 @@
 import { Link } from "@tanstack/react-router";
-import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
+import { Reveal } from "@/components/Reveal";
 import { cableProduct } from "@/lib/cable";
 
 const highlights = [
-  { big: "65W", small: "Carga rápida de verdade." },
-  { big: "1,8 m", small: "Alcance do sofá à tomada." },
-  { big: "4 em 1", small: "Um cabo. Todos os aparelhos." },
-  { big: "30 dias", small: "Garantia sem burocracia." },
+  { big: "65W", small: "Potência indicada de até 65W." },
+  { big: "1,8 m", small: "Cabo trançado com tira de velcro." },
+  { big: "4 em 1", small: "Lightning, USB-A e USB-C." },
+  { big: "30 dias", small: "Garantia anunciada pela loja." },
 ];
 
 export function AppleSpotlight({ onBuy }: { onBuy: () => void }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const ref = useRef<HTMLElement>(null);
-  const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const scale = useTransform(scrollYProgress, [0, 0.5], reduce ? [1, 1] : [0.82, 1.05]);
-  const rotate = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [-8, 8]);
-  const glow = useTransform(scrollYProgress, [0.1, 0.5], [0, 1]);
+  const scale = useTransform(scrollYProgress, [0, 0.5], [0.82, 1.04]);
+  const rotate = useTransform(scrollYProgress, [0, 1], [-7, 7]);
+  const glow = useTransform(scrollYProgress, [0.1, 0.5], [0.15, 0.85]);
 
   return (
-    <section ref={ref} className="relative z-10 mx-auto max-w-6xl px-6 py-24 text-center">
-      <motion.p initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8 }} className="text-sm font-semibold text-primary">{t("Novo")}</motion.p>
-      <motion.h2 initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.9, delay: 0.05, ease: [0.22, 1, 0.36, 1] }} className="mt-2 text-5xl font-semibold tracking-tight md:text-7xl">{cableProduct.name}</motion.h2>
-      <motion.p initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.9, delay: 0.12 }} className="mx-auto mt-4 max-w-xl text-xl text-muted-foreground md:text-2xl">{t("Um cabo. Todos os aparelhos.")}</motion.p>
-      <div className="mt-6 flex items-center justify-center gap-6 text-lg">
-        <Link to="/produtos/cabo-4-em-1" className="apple-link">{t("Saiba mais")} <span aria-hidden>›</span></Link>
-        <button type="button" onClick={onBuy} className="apple-link">{t("Comprar")} <span aria-hidden>›</span></button>
-      </div>
-      <div className="relative mx-auto mt-12 aspect-square max-w-lg">
-        <motion.div aria-hidden style={{ opacity: glow }} className="spotlight-glow absolute inset-[10%] rounded-full" />
-        <motion.img src={cableProduct.img} alt={cableProduct.name} loading="lazy" style={{ scale, rotate }} className="relative h-full w-full object-contain" />
-      </div>
-      <div className="mt-16 grid grid-cols-2 gap-4 md:grid-cols-4">
-        {highlights.map((h, i) => (
-          <motion.div key={h.big} initial={{ opacity: 0, y: 40, scale: 0.96 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: true, amount: 0.4 }} transition={{ duration: 0.8, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] }} className="premium-surface rounded-3xl border border-border p-6 text-left transition-transform duration-500 hover:-translate-y-1">
-            <div className="bg-linear-to-r from-glow-orange to-primary bg-clip-text text-4xl font-semibold tracking-tight text-transparent md:text-5xl">{h.big}</div>
-            <p className="mt-2 text-sm text-muted-foreground">{t(h.small)}</p>
-          </motion.div>
-        ))}
+    <section id="destaque" ref={ref} className="relative px-4 py-12 sm:px-6 lg:py-16">
+      <div className="relative mx-auto max-w-[1400px] overflow-hidden rounded-[2rem] bg-ink px-5 py-20 text-center text-ink-foreground sm:rounded-[2.75rem] sm:px-8 lg:py-28">
+        <div aria-hidden className="soft-grid absolute inset-0 opacity-10" />
+        <Reveal><p className="relative text-sm font-semibold text-primary">{t("Novo")}</p><h2 className="relative mt-3 text-5xl font-semibold tracking-tight sm:text-6xl lg:text-8xl">{cableProduct.name}</h2><p className="relative mx-auto mt-5 max-w-xl text-xl text-ink-muted sm:text-2xl">{t("Um cabo. Todos os aparelhos.")}</p></Reveal>
+        <div className="relative mt-7 flex items-center justify-center gap-6 text-lg">
+          <Link to="/produtos/cabo-4-em-1" search={{ lang: language }} className="apple-link">{t("Saiba mais")} <span aria-hidden>›</span></Link>
+          <button type="button" onClick={onBuy} className="apple-link">{t("Comprar")} <span aria-hidden>›</span></button>
+        </div>
+        <div className="relative mx-auto mt-8 aspect-square max-w-xl">
+          <motion.div aria-hidden style={{ opacity: glow }} className="spotlight-glow absolute inset-[5%] rounded-full" />
+          <motion.img src={cableProduct.img} alt={cableProduct.name} loading="lazy" decoding="async" width={1200} height={1200} style={{ scale, rotate }} className="relative h-full w-full object-contain drop-shadow-[0_35px_50px_var(--surface-shadow)] motion-reduce:transform-none!" />
+        </div>
+        <div className="relative mt-10 grid grid-cols-2 gap-3 text-left lg:grid-cols-4 lg:gap-4">
+          {highlights.map((highlight, index) => <Reveal key={highlight.big} delay={index * 0.07} className="h-full"><div className="h-full rounded-[1.5rem] border border-ink-border bg-ink-soft/70 p-5 backdrop-blur transition duration-500 hover:-translate-y-1 hover:border-primary/40 sm:p-6"><div className="text-3xl font-semibold tracking-tight text-primary sm:text-4xl lg:text-5xl">{t(highlight.big)}</div><p className="mt-3 text-xs leading-relaxed text-ink-muted sm:text-sm">{t(highlight.small)}</p></div></Reveal>)}
+        </div>
       </div>
     </section>
   );

@@ -24,8 +24,8 @@ function ResetPage() {
     if (e) setError("O link expirou ou a senha é fraca. Peça um novo link em Entrar → Esqueci minha senha.");
     else navigate({ to: "/conta", replace: true });
   }
-  return <main className="flex min-h-screen items-center justify-center bg-background px-4 text-foreground">
-    <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-3xl border border-border bg-card p-7">
+  return <main className="flex min-h-[75vh] items-center justify-center bg-background px-4 py-14 text-foreground">
+    <form onSubmit={submit} className="premium-surface w-full max-w-md space-y-4 rounded-[2rem] border border-border p-7 sm:p-9">
       <h1 className="text-2xl font-semibold">Criar nova senha</h1>
       <label className="block text-xs text-muted-foreground">Nova senha<input type="password" minLength={6} required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" className="mt-1 block w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-foreground" /></label>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}

@@ -1,11 +1,12 @@
 import { useLanguage } from "@/components/LanguageProvider";
 import { Link } from "@tanstack/react-router";
+import { UserRound } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 
 export function AccountLink() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { user, ready } = useAuth();
-  if (!ready) return null;
-  const cls = "rounded-full border border-border bg-background/40 px-4 py-2 text-sm backdrop-blur-md transition hover:bg-background/70";
-  return user ? <Link to="/conta" className={cls}>{t("Minha conta")}</Link> : <Link to="/entrar" className={cls}>{t("Entrar")}</Link>;
+  if (!ready) return <span className="size-10 shrink-0 rounded-full border border-border bg-secondary/60" aria-hidden />;
+  const label = user ? t("Minha conta") : t("Entrar");
+  return <Link to={user ? "/conta" : "/entrar"} search={{ lang: language }} aria-label={label} title={label} className="product-glass-control flex size-10 shrink-0 items-center justify-center rounded-full"><UserRound className="size-4" aria-hidden /></Link>;
 }

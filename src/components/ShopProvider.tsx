@@ -35,6 +35,5 @@ export function useShop() { const context = useContext(ShopContext); if (!contex
 export function BagTrigger() {
   const { t } = useLanguage();
   const { count, setBagOpen, isBagOpen } = useShop();
-  if (isBagOpen) return null;
-  return <button type="button" aria-label={`Abrir sacola, ${count} ${count === 1 ? "item" : "itens"}`} onClick={() => setBagOpen(true)} className="fixed bottom-5 right-5 z-40 flex h-14 items-center gap-2 rounded-full border border-border bg-foreground px-5 text-sm font-medium text-background shadow-lg"><ShoppingBagIcon className="h-5 w-5" aria-hidden /><span>{t("Sacola")}</span><span className="rounded-full bg-primary px-2 py-1 text-xs text-primary-foreground">{count}</span></button>;
+  return <button type="button" aria-label={`${t("Abrir sacola")}, ${count} ${count === 1 ? t("item") : t("itens")}`} aria-expanded={isBagOpen} onClick={() => setBagOpen(true)} className="product-glass-control relative grid size-10 shrink-0 place-items-center rounded-full"><ShoppingBagIcon className="size-4" aria-hidden /><span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-primary px-1 py-0.5 text-[10px] font-semibold leading-4 text-primary-foreground">{count}</span></button>;
 }

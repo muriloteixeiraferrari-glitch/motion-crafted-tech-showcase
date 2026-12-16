@@ -63,28 +63,26 @@ const containerVariants: Variants = {
 
 function itemVariants(reduced: boolean): Variants {
   return {
-    hidden: reduced ? { opacity: 0 } : { opacity: 0, y: 20, filter: "blur(10px)" },
+    hidden: { opacity: 0, y: 20, filter: "blur(10px)" },
     visible: {
       opacity: 1,
       y: 0,
       filter: "blur(0px)",
       transition: reduced ? { duration: 0 } : { type: "spring", stiffness: 100, damping: 20 },
     },
-    exit: reduced ? { opacity: 0 } : { opacity: 0, y: -10, filter: "blur(5px)" },
+    exit: { opacity: 0, y: -10, filter: "blur(5px)" },
   };
 }
 
 function imageVariants(isLeft: boolean, reduced: boolean): Variants {
   return {
-    initial: reduced
-      ? { opacity: 0 }
-      : {
-          opacity: 0,
-          scale: 1.35,
-          filter: "blur(15px)",
-          rotate: isLeft ? -24 : 24,
-          x: isLeft ? -70 : 70,
-        },
+    initial: {
+      opacity: 0,
+      scale: 1.35,
+      filter: "blur(15px)",
+      rotate: isLeft ? -24 : 24,
+      x: isLeft ? -70 : 70,
+    },
     animate: {
       opacity: 1,
       scale: 1,
@@ -93,9 +91,7 @@ function imageVariants(isLeft: boolean, reduced: boolean): Variants {
       x: 0,
       transition: reduced ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 22 },
     },
-    exit: reduced
-      ? { opacity: 0 }
-      : { opacity: 0, scale: 0.72, filter: "blur(16px)", transition: { duration: 0.22 } },
+    exit: { opacity: 0, scale: 0.72, filter: "blur(16px)", transition: { duration: reduced ? 0 : 0.22 } },
   };
 }
 
@@ -127,22 +123,22 @@ function ProductVisual({ data, isLeft, reduced }: { data: ProductData; isLeft: b
     <motion.div layout="position" className="relative mx-auto shrink-0 pb-10">
       <motion.div
         aria-hidden
-        animate={{ rotate: reduced ? 0 : 360 }}
-        transition={reduced ? { duration: 0 } : { duration: 24, repeat: Infinity, ease: "linear" }}
-        className="absolute -inset-7 rounded-full border border-dashed border-primary/30"
+        animate={{ rotate: 360 }}
+        transition={{ duration: 24, repeat: Infinity, ease: "linear" }}
+        className="absolute -inset-7 rounded-full border border-dashed border-primary/30 motion-reduce:transform-none!"
       />
       <motion.div
         aria-hidden
-        animate={{ scale: reduced ? 1 : [1, 1.06, 1] }}
-        transition={reduced ? { duration: 0 } : { duration: 4, repeat: Infinity, ease: "easeInOut" }}
-        className="spotlight-glow absolute inset-5 rounded-full opacity-50"
+        animate={{ scale: [1, 1.06, 1] }}
+        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+        className="spotlight-glow absolute inset-5 rounded-full opacity-50 motion-reduce:transform-none!"
       />
 
       <div className="relative flex size-72 items-center justify-center overflow-hidden rounded-full border border-border bg-background/40 shadow-2xl backdrop-blur-sm sm:size-80 lg:size-[26rem]">
         <motion.div
-          animate={{ y: reduced ? 0 : [-9, 9, -9] }}
-          transition={reduced ? { duration: 0 } : { repeat: Infinity, duration: 6, ease: "easeInOut" }}
-          className="relative z-10 flex size-full items-center justify-center"
+          animate={{ y: [-9, 9, -9] }}
+          transition={{ repeat: Infinity, duration: 6, ease: "easeInOut" }}
+          className="relative z-10 flex size-full items-center justify-center motion-reduce:transform-none!"
         >
           <AnimatePresence mode="wait">
             <motion.img
@@ -158,7 +154,7 @@ function ProductVisual({ data, isLeft, reduced }: { data: ProductData; isLeft: b
               decoding="async"
               width={512}
               height={512}
-              className="size-full object-contain p-5 drop-shadow-[0_20px_50px_var(--surface-shadow)]"
+              className="size-full object-contain p-5 drop-shadow-[0_20px_50px_var(--surface-shadow)] motion-reduce:transform-none!"
               draggable={false}
             />
           </AnimatePresence>

@@ -65,12 +65,13 @@ function ContaPage() {
     await supabase.auth.signOut();
     navigate({ to: "/entrar", replace: true });
   }
-  return <main className="mx-auto min-h-screen max-w-3xl bg-background px-5 py-12 text-foreground">
+  return <main className="mx-auto min-h-[75vh] max-w-4xl bg-background px-5 py-10 text-foreground sm:px-6">
     <div className="flex items-center justify-between gap-3"><Link to="/" className="text-sm text-muted-foreground">← Voltar à loja</Link><button onClick={signOut} className="rounded-full border border-border px-4 py-2 text-sm">Sair</button></div>
-    <h1 className="mt-6 text-3xl font-semibold">Minha conta</h1>
+    <p className="mt-8 text-xs font-semibold uppercase tracking-[0.2em] text-primary">Área do cliente</p>
+    <h1 className="mt-2 text-4xl font-semibold sm:text-5xl">Minha conta</h1>
     {accessQuery.data && <Link to="/loja" className="mt-4 inline-block rounded-full bg-primary px-5 py-3 text-sm text-primary-foreground">Abrir painel da loja</Link>}
     <p className="mt-1 text-sm text-muted-foreground">{userQuery.data?.email}</p>
-    <section className="mt-8 rounded-3xl border border-border bg-card p-6">
+    <section className="premium-surface mt-8 rounded-[2rem] border border-border p-6 sm:p-8">
       <h2 className="text-lg font-semibold">Meus dados e endereço</h2>
       <p className="text-sm text-muted-foreground">Usamos estes dados para preencher a entrega automaticamente.</p>
       {!form ? <p className="mt-4 text-sm text-muted-foreground">Carregando…</p> : <form onSubmit={submit} className="mt-5 grid grid-cols-2 gap-3">
@@ -79,7 +80,7 @@ function ContaPage() {
         <div className="col-span-2 flex items-center gap-3"><button disabled={save.isPending || postal.loading} className="rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground disabled:opacity-50">{save.isPending ? "Salvando…" : "Salvar dados"}</button>{saved && <span role="status" className="text-sm text-primary">Dados salvos.</span>}{save.isError && <span role="alert" className="text-sm text-destructive">Não consegui salvar.</span>}</div>
       </form>}
     </section>
-    <section className="mt-8 rounded-3xl border border-border bg-card p-6">
+    <section className="premium-surface mt-8 rounded-[2rem] border border-border p-6 sm:p-8">
       <h2 className="text-lg font-semibold">Meus pedidos</h2>
       {ordersQuery.isError ? <p role="alert" className="mt-4 text-sm text-destructive">Não foi possível carregar os pedidos. Tente atualizar a página.</p> : ordersQuery.isPending ? <p className="mt-4 text-sm text-muted-foreground">Carregando…</p> : !ordersQuery.data?.length ? <p className="mt-4 text-sm text-muted-foreground">Você ainda não fez pedidos com esta conta.</p> :
         <ul className="mt-4 space-y-3">{ordersQuery.data.map((o) => <li key={o.id} className="rounded-2xl border border-border p-4"><div className="flex justify-between gap-3"><strong>{o.orderCode}</strong><span>{formatBRL(o.totalCents)}</span></div><p className="text-sm text-muted-foreground">{new Date(o.createdAt).toLocaleDateString("pt-BR")} · {orderStatusLabel[o.status] ?? "Situação em análise"}</p><p className="text-sm">{o.items.map((i) => `${i.quantity}× ${i.name}`).join(", ")}</p>{o.shippingStatus && <p className="mt-2 text-sm text-primary">{shippingStatusLabel[o.shippingStatus] ?? "Envio atualizado pela transportadora"}</p>}{o.trackingCode && <p className="text-sm">Rastreio: <strong>{o.trackingCode}</strong></p>}{o.trackingCheckedAt && <p className="text-xs text-muted-foreground">Atualizado em {new Date(o.trackingCheckedAt).toLocaleString("pt-BR")}</p>}{o.cancellationRequestedAt && <p className="mt-2 text-sm text-muted-foreground">{o.cancelledAt ? "Cancelamento concluído pela loja." : "Cancelamento solicitado; aguardando análise da loja."} {o.refundRecordedAt ? "Conferência de devolução registrada pela loja." : "Eventual devolução do Pix será combinada com a loja."}</p>}{!o.cancellationRequestedAt && !o.cancelledAt && <CancellationRequest orderId={o.id} />}</li>)}</ul>}

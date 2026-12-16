@@ -1,5 +1,14 @@
 # Roadmap
 
+## Redesign premium Unnixa
+- [x] Aplicar identidade clara, grafite e laranja com animações responsivas e movimento reduzido
+- [x] Criar cabeçalho global com pesquisa funcional, conta, sacola e menu móvel
+- [x] Refazer apresentação inicial, vitrines, benefícios reais e seção institucional sem dados inventados
+- [x] Criar catálogo com busca e aprimorar página do produto, sacola e checkout
+- [x] Aprimorar login, conta, contato, políticas e rodapé preservando integrações
+- [x] Testar navegação, compra, responsividade, idiomas, desempenho e build
+- [x] Incluir Instagram e Facebook oficiais no rodapé, usando os perfis da conta conectada
+
 - [x] Manter tamanho do anúncio, mostrar fotos com setinhas; mover passeio e régua para a página do cabo
 - [x] Conferir NATAL10 até 31/12/2026 e BEMVINDO10 sem vencimento
 
