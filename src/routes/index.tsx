@@ -21,7 +21,7 @@ export const Route = createFileRoute("/")({
     { property: "og:description", content: "Tecnologia útil, compra simples e novos produtos com reserva antecipada." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
-  ] }),
+  ], links: [{ rel: "preload", as: "image", href: cableProduct.img, fetchPriority: "high" }] }),
   component: Index,
 });
 

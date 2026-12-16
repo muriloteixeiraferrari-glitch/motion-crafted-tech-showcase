@@ -94,3 +94,8 @@
 - [x] Melhorar recorte do cabo Altomex e retirar embalagens dos carregadores
 - [x] Simular os cabos H’Maston fora das caixas, com autorização de Murilo e aviso de imagem ilustrativa
 - [x] Conferir imagens na vitrine e no celular, preservando compras e preços
+
+## LCP da página inicial
+- [x] Conferir p75 real, primeira pintura e espera da sacola na renderização
+- [x] Retirar sacola e fonte externa do caminho crítico e priorizar foto principal
+- [x] Testar abertura sem sacola, recuperação dos itens e compras no navegador

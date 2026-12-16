@@ -14,7 +14,7 @@ import { LanguageProvider } from "@/components/LanguageProvider";
 import { parseLanguage } from "@/lib/translations";
 import { useEffect, type ReactNode } from "react";
 
-import { ShopProvider, bagQueryOptions } from "@/components/ShopProvider";
+import { ShopProvider } from "@/components/ShopProvider";
 import { BagPanel } from "@/components/BagPanel";
 import { StoreHeader } from "@/components/StoreHeader";
 import { StoreFooter } from "@/components/StoreFooter";
@@ -106,13 +106,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(bagQueryOptions()).then(() => undefined),
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,

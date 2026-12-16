@@ -1,4 +1,7 @@
 export const premiumTranslations: Record<string, { en: string; es: string }> = {
+  "Carregando sacola…": { en: "Loading bag…", es: "Cargando bolsa…" },
+  "Não consegui carregar a sacola. Tente novamente.": { en: "Could not load your bag. Please try again.", es: "No se pudo cargar tu bolsa. Inténtalo de nuevo." },
+  "Tentar novamente": { en: "Try again", es: "Intentar de nuevo" },
   "Imagem ilustrativa · aparência pode variar": { en: "Illustrative image · appearance may vary", es: "Imagen ilustrativa · la apariencia puede variar" },
   "Buscar produtos": { en: "Search products", es: "Buscar productos" },
   "Navegação principal": { en: "Main navigation", es: "Navegación principal" },

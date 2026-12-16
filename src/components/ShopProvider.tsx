@@ -1,7 +1,8 @@
 import { useLanguage } from "./LanguageProvider";
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useRef, useState, type ReactNode } from "react";
+import { useHydrated } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { queryOptions, useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { ShoppingBag as ShoppingBagIcon } from "lucide-react";
 import { productById, type StoreProduct } from "@/lib/catalog";
 import { getBag, updateBag } from "@/lib/bag.functions";
@@ -11,29 +12,33 @@ export type BagLine = BagItem & { product: StoreProduct };
 type ShopContextValue = {
   items: BagItem[]; lines: BagLine[]; count: number; subtotalCents: number; isBagOpen: boolean;
   setBagOpen: (open: boolean) => void; addItem: (id: string) => void; setQuantity: (id: string, quantity: number) => void;
-  removeItem: (id: string) => void; clearBag: () => void; busy: boolean; error: string | null;
+  removeItem: (id: string) => void; clearBag: () => void; busy: boolean; loading: boolean; retryBag: () => void; error: string | null;
 };
 const ShopContext = createContext<ShopContextValue | null>(null);
 export function ShopProvider({ children }: { children: ReactNode }) {
-  const { data: items } = useSuspenseQuery(bagQueryOptions());
+  const hydrated = useHydrated();
+  const bag = useQuery({ ...bagQueryOptions(), enabled: hydrated });
+  const items = bag.data ?? [];
   const [isBagOpen, setBagOpen] = useState(false);
+  const adding = useRef(false);
   const queryClient = useQueryClient();
   const save = useServerFn(updateBag);
   const mutation = useMutation({ mutationFn: save, onSuccess: (result) => { queryClient.setQueryData(["shopping-bag"], result); queryClient.invalidateQueries({ queryKey: ["shopping-bag"] }); } });
   const lines = items.flatMap((item) => { const product = productById(item.productId); return product ? [{ ...item, product }] : []; });
   const value: ShopContextValue = {
     items, lines, count: items.reduce((n, item) => n + item.quantity, 0), subtotalCents: lines.reduce((n, line) => n + line.product.priceCents * line.quantity, 0),
-    isBagOpen, setBagOpen, busy: mutation.isPending, error: mutation.isError ? "Não consegui atualizar a sacola. Tente novamente." : null,
-    addItem: (productId) => { if (!mutation.isPending) { mutation.mutate({ data: { action: "add", productId } }); setBagOpen(true); } },
-    setQuantity: (productId, quantity) => { if (!mutation.isPending) mutation.mutate({ data: { action: "set", productId, quantity } }); },
-    removeItem: (productId) => { if (!mutation.isPending) mutation.mutate({ data: { action: "set", productId, quantity: 0 } }); },
-    clearBag: () => mutation.mutate({ data: { action: "clear" } }),
+    isBagOpen, setBagOpen, loading: bag.isPending, retryBag: () => { void bag.refetch(); },
+    busy: mutation.isPending || bag.isPending, error: bag.isError ? "Não consegui carregar a sacola. Tente novamente." : mutation.isError ? "Não consegui atualizar a sacola. Tente novamente." : null,
+    addItem: (productId) => { if (!mutation.isPending && !adding.current) { adding.current = true; setBagOpen(true); void queryClient.ensureQueryData(bagQueryOptions()).then(() => mutation.mutateAsync({ data: { action: "add", productId } })).catch(() => { /* Query and mutation expose errors with retry controls. */ }).finally(() => { adding.current = false; }); } },
+    setQuantity: (productId, quantity) => { if (!mutation.isPending && bag.data) mutation.mutate({ data: { action: "set", productId, quantity } }); },
+    removeItem: (productId) => { if (!mutation.isPending && bag.data) mutation.mutate({ data: { action: "set", productId, quantity: 0 } }); },
+    clearBag: () => { if (!mutation.isPending && bag.data) mutation.mutate({ data: { action: "clear" } }); },
   };
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;
 }
 export function useShop() { const context = useContext(ShopContext); if (!context) throw new Error("ShopProvider necessário"); return context; }
 export function BagTrigger() {
   const { t } = useLanguage();
-  const { count, setBagOpen, isBagOpen } = useShop();
-  return <button type="button" aria-label={`${t("Abrir sacola")}, ${count} ${count === 1 ? t("item") : t("itens")}`} aria-expanded={isBagOpen} onClick={() => setBagOpen(true)} className="product-glass-control relative grid size-10 shrink-0 place-items-center rounded-full"><ShoppingBagIcon className="size-4" aria-hidden /><span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-primary px-1 py-0.5 text-[10px] font-semibold leading-4 text-primary-foreground">{count}</span></button>;
+  const { count, setBagOpen, isBagOpen, loading } = useShop();
+  return <button type="button" aria-label={`${t("Abrir sacola")}, ${loading ? "…" : count} ${count === 1 ? t("item") : t("itens")}`} aria-expanded={isBagOpen} onClick={() => setBagOpen(true)} className="product-glass-control relative grid size-10 shrink-0 place-items-center rounded-full"><ShoppingBagIcon className="size-4" aria-hidden /><span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-primary px-1 py-0.5 text-[10px] font-semibold leading-4 text-primary-foreground">{loading ? "…" : count}</span></button>;
 }

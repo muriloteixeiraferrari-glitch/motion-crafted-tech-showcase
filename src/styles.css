@@ -119,7 +119,7 @@
   66% { border-radius: 35% 65% 52% 48% / 38% 50% 50% 62%; }
 }
 @keyframes marquee { to { transform: translateX(-50%); } }
-@keyframes hero-rise { from { transform: translateY(24px); opacity: 0.65; } to { transform: none; opacity: 1; } }
+@keyframes hero-rise { from { transform: translateY(24px); } to { transform: none; } }
 @keyframes page-enter { from { transform: translateY(6px); } to { transform: none; } }
 @keyframes promo-glow { 0%,100% { box-shadow: 0 12px 40px color-mix(in oklab, var(--primary) 6%, transparent); } 50% { box-shadow: 0 16px 52px color-mix(in oklab, var(--primary) 18%, transparent); } }
 @keyframes shine-sweep { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(220%) skewX(-20deg); } }
