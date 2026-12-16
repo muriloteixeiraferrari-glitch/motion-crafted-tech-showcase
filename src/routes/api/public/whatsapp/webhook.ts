@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { verifyWebhookRequest } from '@lovable.dev/webhooks-js';
-export const Route=createFileRoute('/api/public/whatsapp/webhook')({server:{handlers:{POST:async({request})=>{
+export const Route=createFileRoute('/api/public/whatsapp/webhook')({
+  staticData: { sitemap: false },server:{handlers:{POST:async({request})=>{
  const key=process.env['WHATSAPP_API_KEY'];if(!key)return new Response('Configuration unavailable',{status:503});
  const delivery=request.headers.get('x-lovable-delivery')?.trim(),event=request.headers.get('x-lovable-event')?.trim();
  if(!delivery||!event||delivery.length>200||event.length>200)return new Response('Missing headers',{status:400});

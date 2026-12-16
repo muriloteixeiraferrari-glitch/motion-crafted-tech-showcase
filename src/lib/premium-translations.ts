@@ -1,4 +1,5 @@
 export const premiumTranslations: Record<string, { en: string; es: string }> = {
+  "Unnixa · Loja de cabos e acessórios de tecnologia": { en: "Unnixa · Cables and technology accessories store", es: "Unnixa · Tienda de cables y accesorios de tecnología" },
   "Carregando sacola…": { en: "Loading bag…", es: "Cargando bolsa…" },
   "Não consegui carregar a sacola. Tente novamente.": { en: "Could not load your bag. Please try again.", es: "No se pudo cargar tu bolsa. Inténtalo de nuevo." },
   "Tentar novamente": { en: "Try again", es: "Intentar de nuevo" },

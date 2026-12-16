@@ -15,6 +15,7 @@ import { Route as ContatoRouteImport } from './routes/contato'
 import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as PoliticasRouteImport } from './routes/politicas'
 import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AuthenticatedContaRouteImport } from './routes/_authenticated/conta'
 import { Route as AuthenticatedLojaRouteImport } from './routes/_authenticated/loja'
 import { Route as ProdutosIndexRouteImport } from './routes/produtos.index'
@@ -50,6 +51,11 @@ const PoliticasRoute = PoliticasRouteImport.update({
 const RedefinirSenhaRoute = RedefinirSenhaRouteImport.update({
   id: '/redefinir-senha',
   path: '/redefinir-senha',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedContaRoute = AuthenticatedContaRouteImport.update({
@@ -96,6 +102,7 @@ export interface FileRoutesByFullPath {
   '/entrar': typeof EntrarRoute
   '/politicas': typeof PoliticasRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/conta': typeof AuthenticatedContaRoute
   '/loja': typeof AuthenticatedLojaRoute
   '/produtos/cabo-4-em-1': typeof ProdutosCabo4Em1Route
@@ -110,6 +117,7 @@ export interface FileRoutesByTo {
   '/entrar': typeof EntrarRoute
   '/politicas': typeof PoliticasRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/conta': typeof AuthenticatedContaRoute
   '/loja': typeof AuthenticatedLojaRoute
   '/produtos/cabo-4-em-1': typeof ProdutosCabo4Em1Route
@@ -126,6 +134,7 @@ export interface FileRoutesById {
   '/entrar': typeof EntrarRoute
   '/politicas': typeof PoliticasRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/conta': typeof AuthenticatedContaRoute
   '/_authenticated/loja': typeof AuthenticatedLojaRoute
   '/produtos/cabo-4-em-1': typeof ProdutosCabo4Em1Route
@@ -142,6 +151,7 @@ export interface FileRouteTypes {
     | '/entrar'
     | '/politicas'
     | '/redefinir-senha'
+    | '/sitemap.xml'
     | '/conta'
     | '/loja'
     | '/produtos/cabo-4-em-1'
@@ -156,6 +166,7 @@ export interface FileRouteTypes {
     | '/entrar'
     | '/politicas'
     | '/redefinir-senha'
+    | '/sitemap.xml'
     | '/conta'
     | '/loja'
     | '/produtos/cabo-4-em-1'
@@ -171,6 +182,7 @@ export interface FileRouteTypes {
     | '/entrar'
     | '/politicas'
     | '/redefinir-senha'
+    | '/sitemap.xml'
     | '/_authenticated/conta'
     | '/_authenticated/loja'
     | '/produtos/cabo-4-em-1'
@@ -187,6 +199,7 @@ export interface RootRouteChildren {
   EntrarRoute: typeof EntrarRoute
   PoliticasRoute: typeof PoliticasRoute
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ProdutosCabo4Em1Route: typeof ProdutosCabo4Em1Route
   ProdutosIndexRoute: typeof ProdutosIndexRoute
   ApiPublicMercadopagoWebhookRoute: typeof ApiPublicMercadopagoWebhookRoute
@@ -236,6 +249,13 @@ declare module '@tanstack/react-router' {
       path: '/redefinir-senha'
       fullPath: '/redefinir-senha'
       preLoaderRoute: typeof RedefinirSenhaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/conta': {
@@ -310,6 +330,7 @@ const rootRouteChildren: RootRouteChildren = {
   EntrarRoute: EntrarRoute,
   PoliticasRoute: PoliticasRoute,
   RedefinirSenhaRoute: RedefinirSenhaRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   ProdutosCabo4Em1Route: ProdutosCabo4Em1Route,
   ProdutosIndexRoute: ProdutosIndexRoute,
   ApiPublicMercadopagoWebhookRoute: ApiPublicMercadopagoWebhookRoute,

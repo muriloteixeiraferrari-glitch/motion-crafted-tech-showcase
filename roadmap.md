@@ -99,3 +99,9 @@
 - [x] Conferir p75 real, primeira pintura e espera da sacola na renderização
 - [x] Retirar sacola e fonte externa do caminho crítico e priorizar foto principal
 - [x] Testar abertura sem sacola, recuperação dos itens e compras no navegador
+
+## Correções de SEO
+- [x] Confirmar apontamentos antigos e corrigir título e prévias
+- [x] Criar sitemap automático das páginas públicas e conferir exclusões
+- [x] Validar páginas, XML e testes
+- [ ] Publicar identificação Google, verificar domínio e enviar sitemap (aguarda publicação)

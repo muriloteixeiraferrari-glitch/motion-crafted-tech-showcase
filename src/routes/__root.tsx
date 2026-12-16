@@ -84,6 +84,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  staticData: { sitemap: false },
   validateSearch: z.object({ lang: z.string().optional() }).passthrough(),
   search: { middlewares: [retainSearchParams(["lang"])] },
   head: () => ({
@@ -96,6 +97,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Unnixa — Tecnologia que se move com você" },
       { name: "description", content: "Loja Unnixa: cabos, áudio e acessórios com Pix, cartão e frete calculado pelo Melhor Envio." },
       { name: "author", content: "Unnixa" },
+      { name: "google-site-verification", content: "5DVfxu2RDoS98yRzF7oHL7m83B_mZ6zX2Gt0WR3Ks-w" },
       { property: "og:title", content: "Unnixa" },
       { property: "og:description", content: "Tecnologia útil para o dia a dia, com compra simples e entrega calculada de verdade." },
       { property: "og:type", content: "website" },

@@ -10,6 +10,7 @@ import { comingSoonProducts } from "@/lib/coming-soon";
 import { formatBRL } from "@/lib/catalog";
 
 export const Route = createFileRoute("/produtos/")({
+  staticData: { sitemap: true },
   validateSearch: z.object({ q: z.string().optional() }),
   head: () => ({ meta: [
     { title: "Catálogo — Unnixa" },
@@ -17,8 +18,9 @@ export const Route = createFileRoute("/produtos/")({
     { property: "og:title", content: "Catálogo — Unnixa" },
     { property: "og:description", content: "Produtos Unnixa e lançamentos com reserva antecipada." },
     { property: "og:type", content: "website" },
+    { property: "og:url", content: "https://unnixa.com.br/produtos" },
     { name: "twitter:card", content: "summary_large_image" },
-  ] }),
+  ], links: [{ rel: "canonical", href: "https://unnixa.com.br/produtos" }] }),
   component: CatalogPage,
 });
 

@@ -12,6 +12,7 @@ import { usePostalCode } from "@/hooks/use-postal-code";
 import { orderStatusLabel, shippingStatusLabel } from "@/lib/operations";
 
 export const Route = createFileRoute("/_authenticated/conta")({
+  staticData: { sitemap: false },
   head: () => ({ meta: [
     { title: "Minha conta — Unnixa" }, { name: "description", content: "Seus dados e pedidos na Unnixa." },
     { property: "og:title", content: "Minha conta — Unnixa" }, { property: "og:description", content: "Seus dados e pedidos na Unnixa." },

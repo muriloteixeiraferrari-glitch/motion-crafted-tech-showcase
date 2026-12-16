@@ -4,14 +4,16 @@ import { useLanguage } from "@/components/LanguageProvider";
 import { Reveal } from "@/components/Reveal";
 
 export const Route = createFileRoute("/contato")({
+  staticData: { sitemap: true },
   head: () => ({ meta: [
     { title: "Contato — Unnixa" },
     { name: "description", content: "Fale com a Unnixa por WhatsApp ou e-mail sobre produtos, pedidos, entregas e reservas." },
     { property: "og:title", content: "Contato — Unnixa" },
     { property: "og:description", content: "Atendimento direto da Unnixa para produtos e pedidos." },
     { property: "og:type", content: "website" },
+    { property: "og:url", content: "https://unnixa.com.br/contato" },
     { name: "twitter:card", content: "summary" },
-  ] }),
+  ], links: [{ rel: "canonical", href: "https://unnixa.com.br/contato" }] }),
   component: ContactPage,
 });
 

@@ -10,14 +10,16 @@ import { comingSoonProducts } from "@/lib/coming-soon";
 import { formatBRL } from "@/lib/catalog";
 
 export const Route = createFileRoute("/produtos/cabo-4-em-1")({
+  staticData: { sitemap: true },
   head: () => ({ meta: [
     { title: "Altomex 4 em 1 — Cabo 65W | Unnixa" },
     { name: "description", content: "Cabo 4 em 1 de 1,8 m com Lightning e USB-A, potência de até 65W e R$ 24,90 na promoção. Pix ou cartão." },
-    { property: "og:title", content: "Altomex 4 em 1 | Unnixa" },
+    { property: "og:title", content: "Cabo Altomex 4 em 1 · 1,8 m · Até 65W | Unnixa" },
     { property: "og:description", content: "Cabo trançado de 1,8 m com Lightning, USB-A e carregamento de até 65W. Veja os detalhes." },
     { property: "og:type", content: "website" },
+    { property: "og:url", content: "https://unnixa.com.br/produtos/cabo-4-em-1" },
     { name: "twitter:card", content: "summary_large_image" },
-  ] }),
+  ], links: [{ rel: "canonical", href: "https://unnixa.com.br/produtos/cabo-4-em-1" }] }),
   component: CableDetails,
 });
 

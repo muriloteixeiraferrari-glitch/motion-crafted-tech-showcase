@@ -14,14 +14,16 @@ import { Reveal } from "@/components/Reveal";
 import { cableProduct } from "@/lib/cable";
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   head: () => ({ meta: [
     { title: "Unnixa — Tecnologia que se move com você" },
     { name: "description", content: "Cabo 4 em 1, áudio e acessórios com Pix, cartão e frete real pelo Melhor Envio. Conheça a Unnixa." },
     { property: "og:title", content: "Unnixa — Tecnologia que se move com você" },
     { property: "og:description", content: "Tecnologia útil, compra simples e novos produtos com reserva antecipada." },
     { property: "og:type", content: "website" },
+    { property: "og:url", content: "https://unnixa.com.br/" },
     { name: "twitter:card", content: "summary_large_image" },
-  ], links: [{ rel: "preload", as: "image", href: cableProduct.img, fetchPriority: "high" }] }),
+  ], links: [{ rel: "canonical", href: "https://unnixa.com.br/" }, { rel: "preload", as: "image", href: cableProduct.img, fetchPriority: "high" }] }),
   component: Index,
 });
 
@@ -57,6 +59,7 @@ function Index() {
               <Sparkles aria-hidden className="size-3.5 text-primary" />{t("Tecnologia para acompanhar o seu ritmo")}
             </div>
             <h1 className="mt-7 text-[clamp(4.2rem,10vw,8.8rem)] leading-[0.82] tracking-tighter">
+              <span className="hero-rise mb-5 block text-sm font-semibold leading-normal tracking-normal sm:text-base">{t("Unnixa · Loja de cabos e acessórios de tecnologia")}</span>
               <span className="hero-rise block" style={{ animationDelay: "0.05s" }}>future</span>
               <span className="hero-rise block" style={{ animationDelay: "0.16s" }}>in your <span className="text-primary">hands</span></span>
             </h1>

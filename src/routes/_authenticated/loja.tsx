@@ -12,6 +12,7 @@ import { orderStatusLabel, shippingStatusLabel, canSubmitShipping } from "@/lib/
 
 const ordersOptions = (archived: boolean) => queryOptions({ queryKey: ["store-orders", archived], queryFn: () => getStoreOrders({ data: { archived } }) });
 export const Route = createFileRoute("/_authenticated/loja")({
+  staticData: { sitemap: false },
   validateSearch: z.object({ archived: z.boolean().optional(), reservas: z.number().optional() }),
   loaderDeps: ({ search }) => ({ archived: search.archived === true, reservas: Math.max(0, Math.floor(search.reservas ?? 0)) }),
   loader: async ({ context, deps }) => { await Promise.all([context.queryClient.ensureQueryData(ordersOptions(deps.archived)), context.queryClient.ensureQueryData(whatsappPanelOptions()), context.queryClient.ensureQueryData(reservationsOptions(deps.reservas))]); },

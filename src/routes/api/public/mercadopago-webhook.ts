@@ -3,6 +3,7 @@ import { notificationPaymentId } from "@/lib/mercadopago";
 
 /** Unsigned notification: only a trigger; the payment is always re-read from Mercado Pago. */
 export const Route = createFileRoute("/api/public/mercadopago-webhook")({
+  staticData: { sitemap: false },
   server: { handlers: { POST: async ({ request }) => {
     const paymentId = notificationPaymentId(new URL(request.url));
     if (!paymentId) return new Response("ok");

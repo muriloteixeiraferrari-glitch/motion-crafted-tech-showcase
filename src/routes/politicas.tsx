@@ -4,14 +4,16 @@ import { useLanguage } from "@/components/LanguageProvider";
 import { Reveal } from "@/components/Reveal";
 
 export const Route = createFileRoute("/politicas")({
+  staticData: { sitemap: true },
   head: () => ({ meta: [
     { title: "Políticas e informações — Unnixa" },
     { name: "description", content: "Informações sobre pagamento, entrega, garantia, cancelamentos, reservas e privacidade na Unnixa." },
     { property: "og:title", content: "Políticas e informações — Unnixa" },
     { property: "og:description", content: "Condições claras para comprar e reservar produtos na Unnixa." },
     { property: "og:type", content: "website" },
+    { property: "og:url", content: "https://unnixa.com.br/politicas" },
     { name: "twitter:card", content: "summary" },
-  ] }),
+  ], links: [{ rel: "canonical", href: "https://unnixa.com.br/politicas" }] }),
   component: PoliciesPage,
 });
 

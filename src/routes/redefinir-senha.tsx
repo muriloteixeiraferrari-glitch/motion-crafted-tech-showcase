@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/redefinir-senha")({
+  staticData: { sitemap: false },
   head: () => ({ meta: [
     { title: "Nova senha — Unnixa" }, { name: "description", content: "Crie uma nova senha para sua conta Unnixa." },
     { property: "og:title", content: "Nova senha — Unnixa" }, { property: "og:description", content: "Crie uma nova senha para sua conta Unnixa." },
