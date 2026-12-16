@@ -5,9 +5,9 @@ export function Reveal({ children, delay = 0, className, amount = 0.2 }: { child
   const reduced = useReducedMotion();
   return (
     <motion.div
-      className={className}
+      className={`motion-reveal ${className ?? ""}`}
       initial={false}
-      whileInView={reduced ? { opacity: 1, y: 0 } : { opacity: [0.001, 1], y: [32, 0] }}
+      whileInView={reduced ? { y: 0, scale: 1 } : { y: [44, 0], scale: [0.985, 1] }}
       viewport={{ once: true, amount }}
       transition={{ duration: reduced ? 0 : 0.75, delay: reduced ? 0 : delay, ease: [0.22, 1, 0.36, 1] }}
     >

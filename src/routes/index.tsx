@@ -80,8 +80,8 @@ function Index() {
           </div>
 
           <motion.div style={{ y: productY, scale: productScale }} className="relative mx-auto w-full max-w-[580px] motion-reduce:transform-none!">
-            <div className="relative aspect-[4/4.7] overflow-hidden rounded-[2rem] bg-ink text-ink-foreground shadow-2xl sm:rounded-[2.75rem]">
-              <div aria-hidden className="spotlight-glow absolute inset-[8%] rounded-full opacity-60" />
+            <div className="product-stage relative aspect-[4/4.7] overflow-hidden rounded-[2rem] bg-ink text-ink-foreground shadow-2xl sm:rounded-[2.75rem]">
+              <div aria-hidden className="ambient-drift spotlight-glow absolute inset-[8%] rounded-full opacity-60" />
               <div aria-hidden className="absolute inset-0 bg-linear-to-br from-ink-soft/60 via-transparent to-primary/10" />
               <div className="absolute inset-x-6 top-6 z-20 flex items-center justify-between text-[10px] font-medium uppercase tracking-[0.22em] text-ink-muted sm:inset-x-8 sm:top-8">
                 <span>AL-599-4IN1</span><span className="text-primary">65W · 4 IN 1</span>
