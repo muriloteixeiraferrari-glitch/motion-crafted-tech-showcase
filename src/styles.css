@@ -133,6 +133,7 @@
 
 @utility blob {
   position: absolute;
+  border-radius: 42% 58% 63% 37% / 45% 40% 60% 55%;
   animation: morph 14s ease-in-out infinite;
   background: conic-gradient(from 200deg, var(--glow-orange), var(--glow-pink), var(--glow-blue), var(--glow-orange));
   filter: blur(2px);

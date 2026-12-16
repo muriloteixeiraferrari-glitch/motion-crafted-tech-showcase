@@ -44,10 +44,23 @@ function Index() {
   const productY = useTransform(hero, [0, 1], [0, 100]);
   const productScale = useTransform(hero, [0, 1], [1, 0.88]);
   const productRotate = useTransform(hero, [0, 1], [-3, 4]);
+  const blobY = useTransform(progress, [0, 1], [0, 900]);
+  const blobRot = useTransform(progress, [0, 1], [0, 150]);
+  const blobScale = useTransform(progress, [0, 0.35, 0.7, 1], [1, 1.3, 0.85, 1.12]);
+  const blob2Y = useTransform(progress, [0, 1], [0, -420]);
+  const blob2X = useTransform(progress, [0, 1], [0, -200]);
 
   return (
     <div className="relative overflow-hidden bg-background text-foreground">
       <motion.div style={{ scaleX: progress }} className="fixed inset-x-0 top-0 z-50 h-0.5 origin-left bg-linear-to-r from-primary via-glow-orange to-glow-pink" />
+
+      <div aria-hidden className="pointer-events-none absolute left-1/2 top-[6vh] z-0 h-[64vw] max-h-[560px] w-[60vw] max-w-[520px] -translate-x-1/2">
+        <motion.div style={{ y: blobY, rotate: blobRot, scale: blobScale }} className="blob inset-0 opacity-50 motion-reduce:transform-none!" />
+      </div>
+      <div aria-hidden className="pointer-events-none absolute -right-20 top-[58vh] z-0 h-64 w-56">
+        <motion.div style={{ y: blob2Y, x: blob2X }} className="blob inset-0 opacity-35 [animation-duration:9s] motion-reduce:transform-none!" />
+      </div>
+
       <StickyBuyBar onBuy={() => addItem(cableProduct.id)} />
 
       <section ref={heroRef} className="store-intro relative mx-auto max-w-7xl px-5 pb-20 pt-8 sm:px-6 lg:pb-24 lg:pt-14">
