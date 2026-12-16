@@ -105,3 +105,5 @@
 - [x] Criar sitemap automático das páginas públicas e conferir exclusões
 - [x] Validar páginas, XML e testes
 - [x] Confirmar identificação já publicada, verificar https://unnixa.com.br/ e enviar sitemap; Google recebeu cinco páginas sem erros em 16/12/2026
+- [x] Investigar indexação da home e preservar inspeção e sinais atuais; conteúdo SSR e canonical conferidos sem bloqueio técnico identificado
+- [ ] Confirmar indexação da home após nova avaliação do Google; teste ao vivo e solicitação de indexação disponíveis na interface do Search Console
