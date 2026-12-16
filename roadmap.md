@@ -104,4 +104,4 @@
 - [x] Confirmar apontamentos antigos e corrigir título e prévias
 - [x] Criar sitemap automático das páginas públicas e conferir exclusões
 - [x] Validar páginas, XML e testes
-- [ ] Publicar identificação Google, verificar domínio e enviar sitemap (aguarda publicação)
+- [x] Confirmar identificação já publicada, verificar https://unnixa.com.br/ e enviar sitemap; Google recebeu cinco páginas sem erros em 16/12/2026
