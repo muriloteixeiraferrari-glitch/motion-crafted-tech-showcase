@@ -117,6 +117,6 @@
 - [x] Conferir a caixinha na vitrine Em Breve no computador e no celular
 
 ## Detalhes reais da caixinha e dos carregadores
-- [ ] Corrigir a parte móvel da alça da caixinha e mostrar os cabos incluídos nos dois carregadores
-- [ ] Informar USB-C/USB-A no Y61-3 e Lightning/USB-A no Y61-2 em todos os idiomas
-- [ ] Conferir as três fotos e descrições na vitrine no computador e no celular
+- [x] Corrigir a parte móvel da alça da caixinha e mostrar os cabos incluídos nos dois carregadores
+- [x] Informar USB-C/USB-A no Y61-3 e Lightning/USB-A no Y61-2 em todos os idiomas
+- [x] Conferir as três fotos e descrições na vitrine no computador e no celular
