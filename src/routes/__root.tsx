@@ -10,8 +10,7 @@ import {
   retainSearchParams,
 } from "@tanstack/react-router";
 import { z } from "zod";
-import { LanguageProvider } from "@/components/LanguageProvider";
-import { parseLanguage } from "@/lib/translations";
+import { LanguageProvider, usePrerenderSafeLanguage } from "@/components/LanguageProvider";
 import { useEffect, type ReactNode } from "react";
 
 import { ShopProvider } from "@/components/ShopProvider";
@@ -118,7 +117,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
-  const language = parseLanguage(Route.useSearch().lang);
+  const language = usePrerenderSafeLanguage();
   return (
     <html lang={language === "pt" ? "pt-BR" : language}>
       <head>

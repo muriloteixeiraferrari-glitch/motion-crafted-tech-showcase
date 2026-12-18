@@ -100,6 +100,12 @@
 - [x] Retirar sacola e fonte externa do caminho crítico e priorizar foto principal
 - [x] Testar abertura sem sacola, recuperação dos itens e compras no navegador
 
+## LCP da página inicial — 17/12/2026
+- [x] Entregar a abertura como HTML estático, sem congelar conta, sacola ou dados por visitante
+- [x] Servir a foto real do cabo em tamanhos responsivos e evitar prioridade alta disputando com o título no celular
+- [x] Conferir abertura, idiomas, animações e compra no computador, celular e HTML estático
+- [ ] Acompanhar o p75 real da página inicial após a publicação e novas visitas
+
 ## Correções de SEO
 - [x] Confirmar apontamentos antigos e corrigir título e prévias
 - [x] Criar sitemap automático das páginas públicas e conferir exclusões

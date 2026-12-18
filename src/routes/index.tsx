@@ -12,6 +12,11 @@ import { StickyBuyBar } from "@/components/StickyBuyBar";
 import { ComingSoon } from "@/components/ComingSoon";
 import { Reveal } from "@/components/Reveal";
 import { cableProduct } from "@/lib/cable";
+import cableHero640 from "@/assets/altomex-clean-640.webp.asset.json";
+import cableHero960 from "@/assets/altomex-clean-960.webp.asset.json";
+
+const cableHeroSrcSet = `${cableHero640.url} 640w, ${cableHero960.url} 960w, ${cableProduct.img} 1200w`;
+const cableHeroSizes = "(min-width: 1024px) 440px, 76vw";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
@@ -23,7 +28,10 @@ export const Route = createFileRoute("/")({
     { property: "og:type", content: "website" },
     { property: "og:url", content: "https://unnixa.com.br/" },
     { name: "twitter:card", content: "summary_large_image" },
-  ], links: [{ rel: "canonical", href: "https://unnixa.com.br/" }, { rel: "preload", as: "image", href: cableProduct.img, fetchPriority: "high" }] }),
+  ], links: [
+    { rel: "canonical", href: "https://unnixa.com.br/" },
+    { rel: "preload", as: "image", href: cableProduct.img, imageSrcSet: cableHeroSrcSet, imageSizes: cableHeroSizes, media: "(min-width: 1024px)", fetchPriority: "high" },
+  ] }),
   component: Index,
 });
 
@@ -111,7 +119,9 @@ function Index() {
                 alt={t("Cabo Altomex 4 em 1 trançado preto com adaptadores")}
                 width={1200}
                 height={1200}
-                fetchPriority="high"
+                srcSet={cableHeroSrcSet}
+                sizes={cableHeroSizes}
+                fetchPriority="auto"
                 decoding="async"
                 style={{ rotate: productRotate }}
                 className="absolute inset-[12%] z-10 h-[76%] w-[76%] object-contain drop-shadow-[0_35px_45px_var(--surface-shadow)] motion-reduce:transform-none!"
