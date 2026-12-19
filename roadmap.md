@@ -1,5 +1,10 @@
 # Roadmap
 
+## E-mails da Unnixa
+- [x] Preparar envio gerenciado com notify.unnixa.com.br, dependências e prévia protegida
+- [ ] Finalizar verificação do domínio (aguarda propagação DNS em Mais → E-mails)
+- [ ] Publicar a configuração e definir os avisos que a loja deve enviar
+
 ## Redesign premium Unnixa
 - [x] Aplicar identidade clara, grafite e laranja com animações responsivas e movimento reduzido
 - [x] Criar cabeçalho global com pesquisa funcional, conta, sacola e menu móvel
