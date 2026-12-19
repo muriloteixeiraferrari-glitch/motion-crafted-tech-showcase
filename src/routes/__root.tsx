@@ -118,9 +118,24 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   const language = usePrerenderSafeLanguage();
+
   return (
     <html lang={language === "pt" ? "pt-BR" : language}>
       <head>
+        <script
+          async
+          src="https://www.googletagmanager.com/gtag/js?id=AW-18633623894"
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+              gtag('config', 'AW-18633623894');
+            `,
+          }}
+        />
         <HeadContent />
       </head>
       <body>
