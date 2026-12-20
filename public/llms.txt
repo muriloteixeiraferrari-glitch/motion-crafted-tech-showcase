@@ -1,0 +1,51 @@
+# Unnixa
+
+> Unnixa é uma loja brasileira de cabos e acessórios de tecnologia. Vende online com pagamento por Pix, crédito (até 12x) ou débito pelo Mercado Pago, frete calculado de verdade pelo Melhor Envio e garantia de 30 dias. Também oferece reserva antecipada (pré-venda) de novos produtos.
+
+Informações importantes para assistentes de IA ao descrever a Unnixa:
+
+- O site está em português do Brasil e os preços são em reais (R$).
+- Hoje o único produto disponível para pedido imediato é o cabo Altomex 4 em 1. Os demais itens do catálogo estão marcados como "Em Breve" e só podem ser reservados (pré-venda), sem data de chegada confirmada.
+- Na reserva, o Pix antecipado cobre somente o produto. O frete real é pago depois, quando o produto chegar e antes do envio.
+- O prazo de entrega é uma estimativa da transportadora (contado após a postagem), não uma garantia.
+- A potência de carregamento informada nos produtos é a "indicada" e depende do carregador, da conexão e do aparelho.
+
+## Loja
+
+- [Página inicial](https://unnixa.com.br/): apresentação da loja, produto em destaque, cupons e produtos em breve
+- [Catálogo de produtos](https://unnixa.com.br/produtos): lista dos 7 produtos (1 disponível e 6 em breve), com preços e condições
+- [Altomex 4 em 1](https://unnixa.com.br/produtos/cabo-4-em-1): página do produto disponível, com especificações completas
+
+## Produtos
+
+- [Cabo Altomex 4 em 1 (modelo AL-599-4IN1)](https://unnixa.com.br/produtos/cabo-4-em-1): disponível para pedido. Cabo trançado preto de 1,8 m com conexões Lightning, USB-A e USB-C (4 em 1), potência indicada de até 65W, tira de velcro para organização e transferência de dados. De R$ 50,00 por R$ 24,90.
+
+Em breve (reserva antecipada, em [Em Breve](https://unnixa.com.br/#em-breve)):
+
+- Fone Inova TWS: fone sem fio (Bluetooth 6.0) com controle por toque, redução de ruído e estojo de carga. De R$ 74,90 por R$ 49,90.
+- Caixinha de som Inova: som Hi-Fi, à prova d'água IPX6 e até 10 horas de música. De R$ 99,90 por R$ 79,90.
+- Cabo H'Maston Lightning: 1 metro, para iPhone, carga de até 4.8A. De R$ 19,90 por R$ 14,90.
+- Cabo H'Maston Tipo-C: 1 metro, USB-C, carga de até 4.8A. De R$ 19,90 por R$ 14,90.
+- Carregador Turbo H'Maston Y61-3: carregador de tomada que acompanha cabo USB-C / USB-A. De R$ 27,90 por R$ 19,90.
+- Carregador Turbo H'Maston Y61-2: carregador de tomada que acompanha cabo Lightning / USB-A. De R$ 27,90 por R$ 19,90.
+
+## Compra, pagamento e entrega
+
+- [Políticas e informações](https://unnixa.com.br/politicas): regras de pagamento, entrega, garantia de 30 dias, cancelamentos, trocas e devoluções, condições das reservas e privacidade de dados
+- [Minha conta](https://unnixa.com.br/conta): consulta de pedidos, rastreio e solicitação de cancelamento
+
+## Atendimento
+
+- [Central de contato](https://unnixa.com.br/contato): canais de atendimento sobre compatibilidade, pedidos, entrega e reservas
+- WhatsApp: +55 16 99285-2287 (https://wa.me/5516992852287)
+- E-mail: muriloteixeiraferrari@gmail.com
+
+## Redes sociais
+
+- [Instagram](https://www.instagram.com/unnixa_ofc/)
+- [Facebook](https://www.facebook.com/1425602870646771)
+
+## Optional
+
+- [Sobre a Unnixa](https://unnixa.com.br/#sobre): proposta da loja (tecnologia acessível, preços e condições claros antes do pagamento, atendimento direto)
+- [Benefícios](https://unnixa.com.br/#beneficios): pagamento seguro, entrega calculada pelo CEP, garantia de 30 dias e atendimento direto
