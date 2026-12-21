@@ -18,6 +18,8 @@ import { BagPanel } from "@/components/BagPanel";
 import { StoreHeader } from "@/components/StoreHeader";
 import { StoreFooter } from "@/components/StoreFooter";
 import { AuthProvider } from "@/hooks/use-auth";
+import { CookieConsent, CookieSettingsLink } from "@/components/CookieConsent";
+import { consentDefaultsScript } from "@/lib/consent-defaults";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -39,6 +41,7 @@ function NotFoundComponent() {
             Go home
           </Link>
         </div>
+        <CookieSettingsLink label="Cookie settings" className="mt-6 text-xs text-muted-foreground underline" />
       </div>
     </div>
   );
@@ -77,6 +80,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             Go home
           </a>
         </div>
+        <CookieSettingsLink label="Cookie settings" className="mt-6 text-xs text-muted-foreground underline" />
       </div>
     </div>
   );
@@ -109,6 +113,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
     ],
+    // Consent Mode defaults must stay the first script; the Google tag loads later from CookieConsent.
+    scripts: [{ children: consentDefaultsScript }],
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -122,24 +128,11 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang={language === "pt" ? "pt-BR" : language}>
       <head>
-        <script
-          async
-          src="https://www.googletagmanager.com/gtag/js?id=AW-18633623894"
-        />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', 'AW-18633623894');
-            `,
-          }}
-        />
         <HeadContent />
       </head>
       <body>
         {children}
+        <CookieConsent />
         <Scripts />
       </body>
     </html>

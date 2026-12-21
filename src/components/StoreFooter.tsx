@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Facebook, Instagram, Mail, MessageCircle } from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
+import { CookieSettingsLink } from "./CookieConsent";
 
 export function StoreFooter() {
   const { t, language } = useLanguage();
@@ -49,7 +50,7 @@ export function StoreFooter() {
       <div className="border-t border-ink-border">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-6 py-6 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between">
           <span>{t("© 2026 Unnixa Tecnologia. Todos os direitos reservados.")}</span>
-          <span>{t("Tecnologia que se move com você.")}</span>
+          <span className="flex flex-wrap gap-x-5 gap-y-2"><Link to="/privacidade" search={{ lang: language }} className="transition hover:text-primary">{t("Política de privacidade")}</Link><CookieSettingsLink label={t("Configurações de cookies")} className="transition hover:text-primary" /></span>
         </div>
       </div>
     </footer>

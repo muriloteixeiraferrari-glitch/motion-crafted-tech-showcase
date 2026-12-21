@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 import { useLanguage } from "./LanguageProvider";
+import { reportConfirmedPurchase } from "@/lib/ads";
 
-export function PickupHandoff({ url, status }: { url: string | null; status: string | null }) {
+export function PickupHandoff({ url, status, orderCode, totalCents }: { url: string | null; status: string | null; orderCode?: string | null; totalCents?: number | null }) {
   const { t } = useLanguage();
   const opened = useRef<string | null>(null);
   useEffect(() => {
@@ -12,8 +13,10 @@ export function PickupHandoff({ url, status }: { url: string | null; status: str
       current.searchParams.delete("pagamento_pedido");
       window.history.replaceState(window.history.state, "", `${current.pathname}${current.search}${current.hash}`);
     }
-    window.location.assign(url);
-  }, [url, status]);
+    // Let the confirmed purchase reach Google Ads (bounded wait) before leaving for WhatsApp.
+    const go = () => window.location.assign(url);
+    if (orderCode && totalCents != null) void reportConfirmedPurchase(orderCode, totalCents).finally(go); else go();
+  }, [url, status, orderCode, totalCents]);
   if (!url || status !== "paid") return null;
   return <div role="status" className="rounded-2xl border border-primary bg-card p-4 text-sm">
     <p>{t("Pagamento confirmado. Combine a retirada pelo WhatsApp Business.")}</p>

@@ -207,7 +207,7 @@ export const getOrderPaymentStatus = createServerFn({ method: "POST" })
     const bag = await currentBag();
     const read = () => bag.db.from("orders").select("status, mp_payment_id, cancelled_at").eq("id", data.orderId).eq("bag_id", bag.id).maybeSingle();
     const { data: order } = await read();
-    if (!order) return { status: null, pickupWhatsAppUrl: null };
+    if (!order) return { status: null, pickupWhatsAppUrl: null, orderCode: null, totalCents: null };
     if (!order.cancelled_at && ["awaiting_payment", "payment_reported"].includes(order.status)) {
       const { checkOrderPayment } = await import("./mercadopago.server");
       await checkOrderPayment(bag.db, data.orderId).catch((error) => console.error("Payment check failed", error));
@@ -224,7 +224,8 @@ export const getPickupPaymentReturn = createServerFn({ method: "POST" })
     const { currentBag } = await import("./bag.server");
     const bag = await currentBag();
     const { data: order, error } = await bag.db.from("orders").select("id, status, cancelled_at, delivery_quotes(shipping_service_id)").eq("order_code", data.orderCode).eq("bag_id", bag.id).maybeSingle();
-    if (error || !order || !isPickupQuote(order.delivery_quotes)) return { status: null, pickupWhatsAppUrl: null };
+    // Shipping orders are checked too, so a card payment confirmed on return is known; only pickup gets a WhatsApp URL.
+    if (error || !order) return { status: null, pickupWhatsAppUrl: null, orderCode: null, totalCents: null };
     if (!order.cancelled_at && ["awaiting_payment", "payment_reported"].includes(order.status)) {
       const { checkOrderPayment } = await import("./mercadopago.server");
       await checkOrderPayment(bag.db, order.id).catch(() => undefined);

@@ -6,6 +6,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "
 import { useShop } from "./ShopProvider";
 import { WhatsAppConsent } from "./WhatsAppConsent";
 import { PickupHandoff } from "./PickupHandoff";
+import { reportBeginCheckout, reportConfirmedPurchase } from "@/lib/ads";
 import { PixCheckout } from "./PixCheckout";
 import { formatBRL } from "@/lib/catalog";
 import { bagFingerprint } from "@/lib/bag";
@@ -61,6 +62,8 @@ export function BagPanel() {
   const checkPickupReturn = useServerFn(getPickupPaymentReturn);
   useEffect(() => { const code = new URLSearchParams(window.location.search).get("pagamento_pedido"); if (code) setCardOrderCode(code); }, []);
   const pickupReturn = useQuery({ queryKey: ["pickup-return", cardOrderCode], queryFn: () => checkPickupReturn({ data: { orderCode: cardOrderCode! } }), enabled: !!cardOrderCode, refetchInterval: query => query.state.data?.status === "paid" || query.state.data?.status === "cancelled" || query.state.data?.status === null ? false : 5000 });
+  const returned = pickupReturn.data;
+  useEffect(() => { if (returned?.status === "paid" && returned.orderCode && returned.totalCents != null) void reportConfirmedPurchase(returned.orderCode, returned.totalCents); }, [returned]);
   const { user } = useAuth();
   useEffect(() => {
     if (step !== "address" || !user) return;
@@ -87,7 +90,7 @@ export function BagPanel() {
   }
   const actionClass = "w-full rounded-full bg-primary px-5 py-3 text-sm font-medium text-primary-foreground disabled:opacity-50";
   return <>
-    {cardOrderCode && pickupReturn.data?.status && <PickupHandoff url={pickupReturn.data.pickupWhatsAppUrl} status={pickupReturn.data.status} />}
+    {cardOrderCode && pickupReturn.data?.status && <PickupHandoff url={pickupReturn.data.pickupWhatsAppUrl} status={pickupReturn.data.status} orderCode={pickupReturn.data.orderCode} totalCents={pickupReturn.data.totalCents} />}
     <Sheet open={shop.isBagOpen} onOpenChange={shop.setBagOpen}>
       <SheetContent className="flex w-full flex-col gap-5 overflow-y-auto border-border bg-card sm:max-w-lg">
         <SheetHeader><SheetTitle className="text-2xl">{step === "bag" ? t("Sua sacola") : t("Endereço e entrega")}</SheetTitle><SheetDescription>{step === "bag" ? t("Confira seus produtos antes de finalizar o pedido.") : t("Digite o CEP: rua, bairro, cidade e estado são preenchidos automaticamente. Depois, informe o número e o complemento, se houver. Se o CEP não informar algum campo, você pode completá-lo.")}</SheetDescription></SheetHeader>
@@ -101,7 +104,7 @@ export function BagPanel() {
               <div className="mt-4 flex items-center justify-between gap-3"><div className="flex items-center gap-3"><button aria-label={`Diminuir quantidade de ${line.product.name}`} disabled={busy} onClick={() => shop.setQuantity(line.productId, line.quantity - 1)} className="h-8 w-8 rounded-full border border-border">−</button><span aria-label={`Quantidade de ${line.product.name}`}>{line.quantity}</span><button aria-label={`Aumentar quantidade de ${line.product.name}`} disabled={busy || line.quantity >= 10} onClick={() => shop.setQuantity(line.productId, line.quantity + 1)} className="h-8 w-8 rounded-full border border-border">+</button></div><button onClick={() => shop.removeItem(line.productId)} disabled={busy} className="text-xs text-muted-foreground underline">Remover {line.product.name}</button></div>
             </div>)}</div>
             <WhatsAppConsent allowed={whatsAppAllowed} onAllowedChange={setWhatsAppAllowed} phone={address.customerPhone} onPhoneChange={(customerPhone)=>setAddress(prev=>({...prev,customerPhone}))} />
-            <div className="mt-auto space-y-4 border-t border-border pt-5"><div className="flex justify-between"><span>{t("Subtotal")}</span><strong>{formatBRL(shop.subtotalCents)}</strong></div><p className="text-xs text-muted-foreground">{t("Frete calculado pelo Melhor Envio no próximo passo.")}</p><button disabled={busy} className={actionClass} onClick={() => { setStep("address"); setError(null); }}>{t("Finalizar pedido")}</button></div>
+            <div className="mt-auto space-y-4 border-t border-border pt-5"><div className="flex justify-between"><span>{t("Subtotal")}</span><strong>{formatBRL(shop.subtotalCents)}</strong></div><p className="text-xs text-muted-foreground">{t("Frete calculado pelo Melhor Envio no próximo passo.")}</p><button disabled={busy} className={actionClass} onClick={() => { reportBeginCheckout(shop.subtotalCents); setStep("address"); setError(null); }}>{t("Finalizar pedido")}</button></div>
           </>}
         </> : <>
           <button onClick={() => setStep("bag")} disabled={busy} className="self-start text-sm text-muted-foreground underline">{t("← Voltar à sacola")}</button>

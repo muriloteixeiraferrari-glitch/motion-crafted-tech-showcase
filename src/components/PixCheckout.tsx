@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { orderWhatsAppUrl, type CreatedOrder } from "@/lib/checkout";
 import { getOrderPaymentStatus, reportOrderPayment } from "@/lib/checkout.functions";
 import { PickupHandoff } from "./PickupHandoff";
+import { reportConfirmedPurchase } from "@/lib/ads";
 import { CancellationRequest } from "@/components/CancellationRequest";
 import {
   Dialog,
@@ -91,6 +92,8 @@ export function PixCheckout({
   });
   const paid = statusQuery.data?.status === "paid";
   React.useEffect(() => { if (paid) queryClient.invalidateQueries({ queryKey: ["my-orders"] }); }, [paid, queryClient]);
+  // The server confirmed the payment; only then is the purchase reported to Google Ads.
+  React.useEffect(() => { if (paid && order) void reportConfirmedPurchase(order.orderCode, order.totalCents); }, [paid, order]);
   const [qr, setQr] = React.useState<string | null>(null);
   const [copied, setCopied] = React.useState(false);
 
@@ -147,7 +150,7 @@ export function PixCheckout({
           </div>
         )}
 
-        {order?.deliveryMethod === "pickup" && <PickupHandoff url={statusQuery.data?.pickupWhatsAppUrl ?? null} status={statusQuery.data?.status ?? null} />}
+        {order?.deliveryMethod === "pickup" && <PickupHandoff url={statusQuery.data?.pickupWhatsAppUrl ?? null} status={statusQuery.data?.status ?? null} orderCode={order.orderCode} totalCents={order.totalCents} />}
         {order && <p className="text-xs text-muted-foreground">{order.deliveryMethod === "pickup" ? t("Endereço do cliente") : t("Entrega")}: {order.formattedAddress}. {order.deliveryMethod === "pickup" ? t("Retirada pessoal sem cobrança de frete.") : "Total inclui produtos e frete."} {mp ? t("O pagamento é confirmado automaticamente pelo Mercado Pago.") : t("A loja confirma o pagamento após conferir o comprovante.")}</p>}
         {paid && <div role="status" className="rounded-2xl border border-primary bg-primary/10 p-4 text-center"><p className="font-semibold text-primary">{t("Pagamento confirmado!")}</p><p className="mt-1 text-sm text-muted-foreground">{order?.deliveryMethod === "pickup" ? t("Pagamento confirmado. Combine a retirada pelo WhatsApp Business.") : <>Recebemos seu Pix. Seu pedido {order?.orderCode} já está sendo preparado para envio; acompanhe em Minha conta.</>}</p></div>}
 

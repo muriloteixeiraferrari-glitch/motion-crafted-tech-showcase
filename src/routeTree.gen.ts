@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as ContatoRouteImport } from './routes/contato'
 import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as PoliticasRouteImport } from './routes/politicas'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AuthenticatedContaRouteImport } from './routes/_authenticated/conta'
@@ -47,6 +48,11 @@ const EntrarRoute = EntrarRouteImport.update({
 const PoliticasRoute = PoliticasRouteImport.update({
   id: '/politicas',
   path: '/politicas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadeRoute = PrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RedefinirSenhaRoute = RedefinirSenhaRouteImport.update({
@@ -108,6 +114,7 @@ export interface FileRoutesByFullPath {
   '/contato': typeof ContatoRoute
   '/entrar': typeof EntrarRoute
   '/politicas': typeof PoliticasRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/conta': typeof AuthenticatedContaRoute
@@ -124,6 +131,7 @@ export interface FileRoutesByTo {
   '/contato': typeof ContatoRoute
   '/entrar': typeof EntrarRoute
   '/politicas': typeof PoliticasRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/conta': typeof AuthenticatedContaRoute
@@ -142,6 +150,7 @@ export interface FileRoutesById {
   '/contato': typeof ContatoRoute
   '/entrar': typeof EntrarRoute
   '/politicas': typeof PoliticasRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/conta': typeof AuthenticatedContaRoute
@@ -160,6 +169,7 @@ export interface FileRouteTypes {
     | '/contato'
     | '/entrar'
     | '/politicas'
+    | '/privacidade'
     | '/redefinir-senha'
     | '/sitemap.xml'
     | '/conta'
@@ -176,6 +186,7 @@ export interface FileRouteTypes {
     | '/contato'
     | '/entrar'
     | '/politicas'
+    | '/privacidade'
     | '/redefinir-senha'
     | '/sitemap.xml'
     | '/conta'
@@ -193,6 +204,7 @@ export interface FileRouteTypes {
     | '/contato'
     | '/entrar'
     | '/politicas'
+    | '/privacidade'
     | '/redefinir-senha'
     | '/sitemap.xml'
     | '/_authenticated/conta'
@@ -211,6 +223,7 @@ export interface RootRouteChildren {
   ContatoRoute: typeof ContatoRoute
   EntrarRoute: typeof EntrarRoute
   PoliticasRoute: typeof PoliticasRoute
+  PrivacidadeRoute: typeof PrivacidadeRoute
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ProdutosCabo4Em1Route: typeof ProdutosCabo4Em1Route
@@ -256,6 +269,13 @@ declare module '@tanstack/react-router' {
       path: '/politicas'
       fullPath: '/politicas'
       preLoaderRoute: typeof PoliticasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidade': {
+      id: '/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof PrivacidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/redefinir-senha': {
@@ -350,6 +370,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContatoRoute: ContatoRoute,
   EntrarRoute: EntrarRoute,
   PoliticasRoute: PoliticasRoute,
+  PrivacidadeRoute: PrivacidadeRoute,
   RedefinirSenhaRoute: RedefinirSenhaRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ProdutosCabo4Em1Route: ProdutosCabo4Em1Route,

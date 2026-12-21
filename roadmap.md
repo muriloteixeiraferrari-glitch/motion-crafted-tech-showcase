@@ -153,3 +153,11 @@
 - [x] Aprovação recebida: exigir confirmação do número antes de alterar consentimento global no WhatsApp
 - [x] Testar bloqueio de envio, confirmação do próprio número e instruções na sacola: 95 testes passaram; navegador conferido em três idiomas, no computador e celular
 - [x] Atualizar os dois apontamentos restantes após os testes
+
+## Google Ads — tag e conversões (21/12/2026)
+- [x] Ligar a conta 963-496-1652 ao projeto e conferir a tag AW-18633623894 e as três conversões existentes
+- [x] Fazer a conversão de compra "Loja Unnixa" registrar o valor real do pedido
+- [x] Registrar na loja: produto na sacola, início da compra e compra com pagamento confirmado
+- [x] Aviso de cookies só nas regiões que exigem permissão, com Configurações de cookies e página de privacidade
+- [x] Conferir no navegador (computador e celular): tag bloqueada na recusa, três conversões enviadas com pagamento simulado, compra sem duplicar; 107 testes passaram
+- [ ] Publicar e confirmar no Google Ads (Metas → Conversões) que as conversões foram recebidas após visitas reais
