@@ -90,6 +90,8 @@ export const createOrder = createServerFn({ method: "POST" })
         ? await supabaseAdmin.from("whatsapp_contacts").select("opted_in_at, opted_out_at").eq("phone", phone).maybeSingle()
         : { data: null, error: null };
       if (consentError) throw consentError;
+      const { data: verifiedConsent, error: verifiedConsentError } = await supabaseAdmin.from("whatsapp_consent_requests").select("id").eq("bag_id", bag.id).eq("phone", phone ?? "").eq("allowed", true).not("confirmed_at", "is", null).maybeSingle();
+      if (verifiedConsentError) throw verifiedConsentError;
       const orderCode = `NEX-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
       const { data: order, error: orderError } = await supabaseAdmin.from("orders").insert({
         ...orderOwnerFor(userId),
@@ -98,7 +100,7 @@ export const createOrder = createServerFn({ method: "POST" })
         quote_id: quote.id,
         customer_name: data.customerName,
         customer_phone: phone ?? data.customerPhone,
-        whatsapp_notifications: marketingAllowed(consent),
+        whatsapp_notifications: !!verifiedConsent && marketingAllowed(consent),
         customer_document: data.customerDocument,
         customer_email: data.customerEmail,
         subtotal_cents: subtotalCents,
@@ -165,18 +167,13 @@ export const reportOrderPayment = createServerFn({ method: "POST" })
     const { data: order, error: readError } = await bag.db.from("orders").select("status, shipping_cart_id, cancellation_requested_at, cancelled_at").eq("id", data.orderId).eq("bag_id", bag.id).maybeSingle();
     if (readError || !order) return { ok: false as const };
     if (order.cancelled_at || order.cancellation_requested_at || !["awaiting_payment", "payment_reported", "paid"].includes(order.status)) return { ok: false as const };
-    const { sendOrderToShippingCart } = await import("./melhor-envio.server");
     const changes = paymentReportFor(order.status, new Date().toISOString());
-    if (!changes) {
-      if (!order.shipping_cart_id) await sendOrderToShippingCart(bag.db, data.orderId);
-      return { ok: true as const };
-    }
+    if (!changes) return { ok: true as const };
     const { error } = await bag.db.from("orders").update(changes).eq("id", data.orderId).eq("bag_id", bag.id).eq("status", "awaiting_payment");
     if (error) {
       console.error("Payment report failed");
       return { ok: false as const };
     }
-    await sendOrderToShippingCart(bag.db, data.orderId);
     return { ok: true as const };
   });
 

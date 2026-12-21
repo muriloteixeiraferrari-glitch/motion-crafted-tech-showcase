@@ -1,15 +1,20 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { normalizeWhatsAppPhone, cartReminderAt } from './whatsapp';
+import { normalizeWhatsAppPhone } from './whatsapp';
 export const saveWhatsAppConsent = createServerFn({method:'POST'})
 .inputValidator((value:unknown)=>z.object({phone:z.string().max(25).refine(v=>!!normalizeWhatsAppPhone(v),'Informe o WhatsApp com DDD.'),allowed:z.boolean()}).parse(value))
 .handler(async({data})=>{
  const {currentBag}=await import('./bag.server');const bag=await currentBag();
- const phone=normalizeWhatsAppPhone(data.phone)!;const now=new Date().toISOString();
- const {error}=await bag.db.from('whatsapp_contacts').upsert({phone,...(data.allowed?{opted_in_at:now}:{opted_out_at:now}),updated_at:now},{onConflict:'phone'});if(error)throw error;
- const {error:bagError}=await bag.db.from('shopping_bags').update({whatsapp_phone:data.allowed?phone:null,whatsapp_reminder_at:data.allowed&&bag.items.length?cartReminderAt(new Date()):null}).eq('id',bag.id);if(bagError)throw bagError;
- return {allowed:data.allowed,phone};
+ const {requestWhatsAppConsent}=await import('./whatsapp-consent.server');
+ return requestWhatsAppConsent(bag.db,bag.id,normalizeWhatsAppPhone(data.phone)!,data.allowed);
+});
+export const getWhatsAppConsentStatus=createServerFn({method:'POST'})
+.inputValidator((value:unknown)=>z.object({requestId:z.string().uuid()}).parse(value))
+.handler(async({data})=>{
+ const {currentBag}=await import('./bag.server');const bag=await currentBag();
+ const {readWhatsAppConsentStatus}=await import('./whatsapp-consent.server');
+ return readWhatsAppConsentStatus(bag.db,bag.id,data.requestId);
 });
 export const getWhatsAppPanel=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
  const {data:allowed,error}=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});if(error||!allowed)throw new Error('Acesso exclusivo do lojista.');

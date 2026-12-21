@@ -5,6 +5,14 @@ export const CART_REMINDER_DELAY_MS = 8 * 60 * 60 * 1000;
 export const INACTIVE_CUSTOMER_DELAY_MS = 30 * 86400000;
 export const CART_COUPON_END = "2027-01-01T03:00:00.000Z";
 
+export function whatsappConsentMessage(requestId: string, allowed: boolean): string {
+  return `UNNIXA ${allowed ? "AUTORIZAR" : "PARAR"} ${requestId}`;
+}
+
+export function isWhatsAppConsentMessage(body: string): boolean {
+  return /^UNNIXA (AUTORIZAR|PARAR) [0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/.test(body.trim().toUpperCase());
+}
+
 /** Meta requires digits only, including the country code. Brazilian local numbers get 55. */
 export function normalizeWhatsAppPhone(value: string): string | null {
   const input = value.trim();

@@ -588,6 +588,45 @@ export type Database = {
         }
         Relationships: []
       }
+      whatsapp_consent_requests: {
+        Row: {
+          allowed: boolean
+          bag_id: string
+          confirmed_at: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          phone: string
+        }
+        ComputedFields: never
+        Insert: {
+          allowed: boolean
+          bag_id: string
+          confirmed_at?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          phone: string
+        }
+        Update: {
+          allowed?: boolean
+          bag_id?: string
+          confirmed_at?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          phone?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_consent_requests_bag_id_fkey"
+            columns: ["bag_id"]
+            isOneToOne: true
+            referencedRelation: "shopping_bags"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       whatsapp_contacts: {
         Row: {
           created_at: string
@@ -778,6 +817,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      confirm_whatsapp_consent: { Args: { p_event: string }; Returns: number }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

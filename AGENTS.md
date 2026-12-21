@@ -49,7 +49,7 @@ use the editor.
 - Orders link to the buyer via `orders.user_id` resolved server-side from the bearer token (`account.server.ts`); guest checkout stays allowed — why: never trust a client-sent user id.
 - Coupons: one code per order (single `couponCode` string), validated and priced only on the server (`coupon.server.ts`), discount on products only, never shipping — why: clients cannot stack or forge discounts.
 - Coupon reuse is checked server-side per buyer by account id or CPF (couponBlockReason); unpaid orders hold a coupon 24 h, cancelled ones release it — why: guests can buy without an account.
-- Payment reports push the order to the Melhor Envio cart (`melhor-envio.server.ts`), sender data read live from `/me`, failures saved on `orders.shipping_cart_error` and never block the buyer — why: owner only pays and prints; label purchase stays manual because Pix is unconfirmed.
+- Only paid orders enter Melhor Envio; buyer reports never submit shipping. The helper and atomic claim require paid status — why: prevent shipping unpaid orders.
 - Store operations live in operations.functions.ts and /loja; every privileged function checks user_roles through the authenticated caller before importing an admin client — why: UI gates alone do not protect customer data.
 - Cancellation requests verify the buyer account or private bag; cancellation and refund recording are explicit merchant actions, never bank or label operations — why: static Pix cannot prove or return funds.
 - Shipping submissions atomically claim the order and retain unknown outcomes without retrying; tracking.server.ts uses bounded provider batches and the managed authenticated hourly route — why: prevent duplicate shipments and fabricated tracking.
@@ -58,7 +58,7 @@ use the editor.
 
 - Address lookups follow src/hooks/AGENTS.md — why: avoid stale results.
 
-- WhatsApp lives in whatsapp.functions.ts/whatsapp.server.ts with a signed durable inbox and atomic SQL status processing; every send is claimed before I/O and ambiguous outcomes never retry. Admin activation requires approved templates and a verified callback; consent, SAIR and current payment state gate all marketing. Why: prevent duplicate or unsolicited messages.
+- WhatsApp consent changes require a matching inbound sender, current bag challenge and unexpired stored choice; only internal callers confirm. Signed inbox, atomic sends, SAIR, approved templates and payment checks remain — why: prevent forged consent and duplicate messages.
 
 - Storefront languages use translations.ts and LanguageProvider, with lang retained in router search for SSR and navigation. Translate display copy only, never catalog IDs, money, buyer data or payment payloads. Why: language changes must not affect purchases.
 - The AI product finder (recommend.server.ts) uses the Gateway responses model with a strict JSON schema and keeps only real catalog IDs — why: never recommend invented products or prices.

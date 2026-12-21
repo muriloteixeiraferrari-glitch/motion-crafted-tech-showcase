@@ -38,13 +38,16 @@ describe("Operação segura sem Mercado Pago", () => {
     expect(parseTracking([{ id: "label" }])).toEqual([]);
   });
   it("não duplica envios em andamento, aceitos ou com resultado incerto", () => {
-    const shipping = { ...order, shipping_cart_id: null, shipping_submission_state: "idle" };
+    const shipping = { ...order, status: "paid", shipping_cart_id: null, shipping_submission_state: "idle" };
     expect(canSubmitShipping(shipping)).toBe(true);
     expect(canSubmitShipping({ ...shipping, shipping_submission_state: "failed" })).toBe(true);
     for (const state of ["sending", "accepted", "unknown"]) expect(canSubmitShipping({ ...shipping, shipping_submission_state: state })).toBe(false);
     expect(canSubmitShipping({ ...shipping, shipping_cart_id: "existing" })).toBe(false);
     expect(canSubmitShipping({ ...shipping, cancellation_requested_at: "now" })).toBe(false);
     expect(canSubmitShipping({ ...shipping, status: "awaiting_payment" })).toBe(false);
+    expect(canSubmitShipping({ ...shipping, status: "payment_reported" })).toBe(false);
+    expect(() => operationChanges(order, "retry_shipping", "now", "owner")).toThrow();
+    expect(operationChanges({ ...order, status: "paid" }, "retry_shipping", "now", "owner")).toBeNull();
   });
 });
 import { operationChanges as oc } from "@/lib/operations";

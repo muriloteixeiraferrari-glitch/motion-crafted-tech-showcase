@@ -137,5 +137,7 @@
 - [x] Vincular notificações de pagamento a credenciais privadas e referências armazenadas
 - [x] Testar as duas proteções: 84 testes da loja, verificações de permissões na migração e descarte de notificação sem credencial
 - [x] Atualizar os dois apontamentos corrigidos na análise de segurança
-- [ ] Aguardar aprovação para impedir envio de pedidos apenas informados como pagos
-- [ ] Aguardar aprovação para exigir confirmação do número antes de alterar consentimento global no WhatsApp
+- [x] Aprovação recebida: impedir envio de pedidos apenas informados como pagos
+- [x] Aprovação recebida: exigir confirmação do número antes de alterar consentimento global no WhatsApp
+- [x] Testar bloqueio de envio, confirmação do próprio número e instruções na sacola: 95 testes passaram; navegador conferido em três idiomas, no computador e celular
+- [x] Atualizar os dois apontamentos restantes após os testes

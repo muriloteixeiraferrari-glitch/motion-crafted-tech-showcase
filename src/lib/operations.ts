@@ -39,7 +39,7 @@ export function operationChanges(order: OrderState, action: z.infer<typeof admin
     if (!order.cancelled_at || order.refund_recorded_at) throw new Error("A devolução só pode ser registrada uma vez, após o cancelamento.");
     return { refund_recorded_at: now };
   }
-  if (order.cancelled_at || order.cancellation_requested_at || !["paid", "payment_reported"].includes(order.status)) throw new Error("O envio está bloqueado para este pedido.");
+  if (order.cancelled_at || order.cancellation_requested_at || order.status !== "paid") throw new Error("Confirme o pagamento antes de preparar o envio.");
   return null;
 }
 export function canRequestCancellation(order: { status: string; cancellation_requested_at: string | null; cancelled_at: string | null }) {
@@ -54,5 +54,5 @@ export function parseTracking(payload: unknown) {
 export const cancellationSchema = z.object({ orderId: z.string().uuid(), reason: z.string().trim().min(5, "Descreva o motivo em pelo menos 5 caracteres.").max(500) });
 
 export function canSubmitShipping(order: { status: string; cancelled_at: string | null; cancellation_requested_at: string | null; shipping_cart_id: string | null; shipping_submission_state: string }) {
-  return !order.cancelled_at && !order.cancellation_requested_at && !order.shipping_cart_id && ["paid", "payment_reported"].includes(order.status) && ["idle", "failed"].includes(order.shipping_submission_state);
+  return !order.cancelled_at && !order.cancellation_requested_at && !order.shipping_cart_id && order.status === "paid" && ["idle", "failed"].includes(order.shipping_submission_state);
 }

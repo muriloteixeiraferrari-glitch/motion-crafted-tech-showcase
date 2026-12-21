@@ -30,7 +30,7 @@ async function call(path: string, init: { method: string; body?: unknown }) {
 }
 
 /**
- * Puts a reported order into the store's Melhor Envio cart with sender data read from the
+ * Puts a confirmed paid order into the store's Melhor Envio cart with sender data read from the
  * linked account, so the owner only pays and prints. Never throws: failures are saved on the order.
  */
 export async function sendOrderToShippingCart(db: SupabaseClient<Database>, orderId: string): Promise<void> {
@@ -42,7 +42,7 @@ export async function sendOrderToShippingCart(db: SupabaseClient<Database>, orde
       .eq("id", orderId).single();
     if (error || !order) throw new Error("Pedido não encontrado");
     if (!canSubmitShipping(order)) return;
-    const { data: claim, error: claimError } = await db.from("orders").update({ shipping_submission_state: "sending" }).eq("id", orderId).is("shipping_cart_id", null).is("cancellation_requested_at", null).is("cancelled_at", null).in("status", ["paid", "payment_reported"]).in("shipping_submission_state", ["idle", "failed"]).select("id");
+    const { data: claim, error: claimError } = await db.from("orders").update({ shipping_submission_state: "sending" }).eq("id", orderId).is("shipping_cart_id", null).is("cancellation_requested_at", null).is("cancelled_at", null).eq("status", "paid").in("shipping_submission_state", ["idle", "failed"]).select("id");
     if (claimError) throw new Error("Não foi possível reservar o envio.");
     if (!claim?.length) return;
     claimed = true;

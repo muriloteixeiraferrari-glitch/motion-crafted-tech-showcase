@@ -129,5 +129,12 @@ export const premiumTranslations: Record<string, { en: string; es: string }> = {
   "Carregador de tomada": { en: "Wall charger", es: "Cargador de pared" },
   "Hi-Fi · À prova d'água IPX6": { en: "Hi-Fi · IPX6 water resistant", es: "Hi-Fi · Resistente al agua IPX6" },
   "1 metro · 4.8A": { en: "1 meter · 4.8A", es: "1 metro · 4.8A" },
-  "Desconto de lançamento": { en: "Launch discount", es: "Descuento de lanzamiento" }
+  "Desconto de lançamento": { en: "Launch discount", es: "Descuento de lanzamiento" },
+  "Opcional. Confirme a escolha enviando a mensagem pelo mesmo número informado. Você pode comprar sem autorizar. Responda SAIR para parar. Os avisos aguardam ativação da loja e aprovação do Meta.": { en: "Optional. Confirm your choice by sending the message from the number you entered. You can buy without opting in. Reply SAIR to stop. Notifications require store activation and Meta approval.", es: "Opcional. Confirma tu elección enviando el mensaje desde el mismo número indicado. Puedes comprar sin autorizar. Responde SAIR para parar. Los avisos requieren activación de la tienda y aprobación de Meta." },
+  "Falta confirmar seu número. Abra o WhatsApp e envie a mensagem pronta em até 30 minutos, sem alterar o texto.": { en: "Your number still needs confirmation. Open WhatsApp and send the prepared message within 30 minutes, without changing its text.", es: "Falta confirmar tu número. Abre WhatsApp y envía el mensaje preparado en 30 minutos, sin cambiar el texto." },
+  "Confirmar pelo WhatsApp": { en: "Confirm through WhatsApp", es: "Confirmar por WhatsApp" },
+  "Conferir confirmação": { en: "Check confirmation", es: "Comprobar confirmación" },
+  "A solicitação expirou. Salve a preferência novamente.": { en: "The request expired. Save your preference again.", es: "La solicitud expiró. Guarda tu preferencia de nuevo." },
+  "Ainda não recebemos a confirmação deste número.": { en: "We have not received confirmation from this number yet.", es: "Todavía no recibimos la confirmación de este número." },
+  "Não foi possível conferir a confirmação. Tente novamente.": { en: "Could not check confirmation. Please try again.", es: "No se pudo comprobar la confirmación. Inténtalo de nuevo." }
 };

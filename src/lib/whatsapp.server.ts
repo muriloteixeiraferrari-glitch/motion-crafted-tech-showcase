@@ -3,7 +3,7 @@ import type { Database, Json } from '@/integrations/supabase/types';
 import { bagItemsSchema } from './bag';
 import { productById, subtotalFor } from './catalog';
 import { shippingStatusLabel } from './operations';
-import { cartCouponAt, isOptOutText, marketingAllowed, normalizeWhatsAppPhone, orderReply, INACTIVE_CUSTOMER_DELAY_MS, canSendCartReminder, canSendInactiveReminder } from './whatsapp';
+import { cartCouponAt, isOptOutText, marketingAllowed, normalizeWhatsAppPhone, orderReply, INACTIVE_CUSTOMER_DELAY_MS, canSendCartReminder, canSendInactiveReminder, isWhatsAppConsentMessage } from './whatsapp';
 type Db = SupabaseClient<Database>;
 type Outbound = Database['public']['Tables']['whatsapp_outbound_messages']['Row'];
 const GATEWAY = 'https://connector-gateway.lovable.dev/whatsapp';
@@ -24,6 +24,8 @@ export async function whatsappProvider(path: string, body?: Json) {
 export async function processWebhookEvent(db: Db,id:string) {
  const result=await db.rpc('process_whatsapp_inbox',{p_event:id});
  if(result.error) {checked(await db.from('whatsapp_webhook_events').update({processing_error:'Falha no processamento; nova tentativa horária.',next_retry_at:new Date(Date.now()+3600000).toISOString()}).eq('id',id));throw result.error;}
+ const confirmation=await db.rpc('confirm_whatsapp_consent',{p_event:id});
+ if(confirmation.error){checked(await db.from('whatsapp_webhook_events').update({processed_at:null,processing_error:'Falha na confirmação; nova tentativa horária.',next_retry_at:new Date(Date.now()+3600000).toISOString()}).eq('id',id));throw confirmation.error;}
  return result.data;
 }
 async function consent(db:Db,phone:string) {
@@ -74,7 +76,10 @@ async function queueReply(db:Db,messageId?:string) {
  const payload=message.payload as {text?:{body?:string}};
  let text:string;
  if(isOptOutText(payload.text?.body??'')) text='Tudo bem. Os avisos e lembretes automáticos da Unnixa foram interrompidos neste número. Para voltar, autorize novamente na loja.';
- else {
+ else if(isWhatsAppConsentMessage(payload.text?.body??'')) {
+ const {data:request,error:requestError}=await db.from('whatsapp_consent_requests').select('allowed,confirmed_at').eq('id',(payload.text?.body??'').trim().split(' ')[2]??'').eq('phone',message.phone).maybeSingle();checked({error:requestError});
+ text=request?.confirmed_at?(request.allowed?'Número confirmado. Sua autorização para avisos e lembretes da Unnixa foi salva. Responda SAIR para parar.':'Número confirmado. Os avisos e lembretes automáticos foram interrompidos.'):'Não foi possível confirmar. Volte à loja e gere uma nova solicitação usando este mesmo número.';
+ } else {
  // Restrict lookup to normalized variants of this verified inbound phone, never a supplied order code.
  const phones=[message.phone, message.phone.startsWith('55')?message.phone.slice(2):message.phone];
  const {data:orders,error:e}=await db.from('orders').select('order_code,status,shipping_status,tracking_code,cancelled_at').in('customer_phone',phones).order('created_at',{ascending:false}).limit(1);checked({error:e});
