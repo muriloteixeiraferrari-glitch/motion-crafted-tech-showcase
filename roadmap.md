@@ -131,3 +131,11 @@
 - [x] Corrigir a parte móvel da alça da caixinha e mostrar os cabos incluídos nos dois carregadores
 - [x] Informar USB-C/USB-A no Y61-3 e Lightning/USB-A no Y61-2 em todos os idiomas
 - [x] Conferir as três fotos e descrições na vitrine no computador e no celular
+
+## Segurança — apontamentos selecionados em 21/12/2026
+- [x] Restringir a consulta de permissões à própria conta
+- [x] Vincular notificações de pagamento a credenciais privadas e referências armazenadas
+- [x] Testar as duas proteções: 84 testes da loja, verificações de permissões na migração e descarte de notificação sem credencial
+- [x] Atualizar os dois apontamentos corrigidos na análise de segurança
+- [ ] Aguardar aprovação para impedir envio de pedidos apenas informados como pagos
+- [ ] Aguardar aprovação para exigir confirmação do número antes de alterar consentimento global no WhatsApp

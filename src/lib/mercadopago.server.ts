@@ -30,10 +30,15 @@ async function mercadopago(path: string, init: { method?: string; body?: unknown
   return JSON.parse(text) as unknown;
 }
 
-function notificationUrl(): string {
+async function notificationUrl(db: Db, reference: string): Promise<string> {
+  // A private capability binds the callback to a reference selected by this server.
+  const { error } = await db.from("payment_notification_keys").upsert({ reference }, { onConflict: "reference", ignoreDuplicates: true });
+  if (error) throw new MercadoPagoError("Não foi possível preparar a confirmação do pagamento.");
+  const { data, error: readError } = await db.from("payment_notification_keys").select("token").eq("reference", reference).single();
+  if (readError || !data) throw new MercadoPagoError("Não foi possível preparar a confirmação do pagamento.");
   const host = getRequestHeader("host") ?? "";
   const preview = host.includes("id-preview--") || host.startsWith("localhost") || host.includes("-dev.lovable.app");
-  return `https://project--${PROJECT}${preview ? "-dev" : ""}.lovable.app/api/public/mercadopago-webhook`;
+  return `https://project--${PROJECT}${preview ? "-dev" : ""}.lovable.app/api/public/mercadopago-webhook?token=${encodeURIComponent(data.token)}`;
 }
 
 const STORE_HOSTS = ["unnixa.com.br", "www.unnixa.com.br", "motion-crafted-tech-showcase.lovable.app"];
@@ -49,13 +54,14 @@ export function returnOrigin(origin: string | undefined): string {
 
 /** Checkout Pro preference for card payments (credit and debit). Charges nothing until the buyer pays. */
 export async function createCardCheckout(order: { id: string; order_code: string; total_cents: number; customer_email: string | null }, origin: string | undefined): Promise<string> {
+  const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
   const back = `${returnOrigin(origin)}/?pagamento_pedido=${encodeURIComponent(order.order_code)}`;
   const preference = (await mercadopago("checkout/preferences", {
     method: "POST",
     body: {
       items: [{ id: order.order_code, title: `Unnixa pedido ${order.order_code}`, quantity: 1, unit_price: order.total_cents / 100, currency_id: "BRL" }],
       external_reference: order.id,
-      notification_url: notificationUrl(),
+      notification_url: await notificationUrl(db, order.id),
       back_urls: { success: back, pending: back, failure: back },
       auto_return: "approved",
       statement_descriptor: "UNNIXA",
@@ -82,7 +88,7 @@ export async function createPixForOrder(db: Db, order: { id: string; order_code:
         payment_method_id: "pix",
         description: `Unnixa pedido ${order.order_code}`,
         external_reference: order.id,
-        notification_url: notificationUrl(),
+        notification_url: await notificationUrl(db, order.id),
         date_of_expiration: expires.toISOString().replace("Z", "-00:00").replace(/\.\d+-/, ".000-"),
         payer: { email: order.customer_email, first_name: first ?? "", last_name: rest.join(" "), ...(order.customer_document ? { identification: { type: "CPF", number: order.customer_document } } : {}) },
       },
@@ -161,7 +167,7 @@ export async function createPixForReservation(db: Db, r: { id: string; total_cen
     const [first, ...rest] = r.customer_name.trim().split(/\s+/);
     const payment = (await mercadopago("v1/payments", { method: "POST", idempotencyKey: `res-pix-${r.id}-1`, body: {
       transaction_amount: r.total_cents / 100, payment_method_id: "pix", description: `Unnixa reserva ${r.product_name}`,
-      external_reference: `res-${r.id}`, notification_url: notificationUrl(),
+      external_reference: `res-${r.id}`, notification_url: await notificationUrl(db, `res-${r.id}`),
       date_of_expiration: expires.toISOString().replace("Z", "-00:00").replace(/\.\d+-/, ".000-"),
       payer: { email: r.customer_email, first_name: first ?? "", last_name: rest.join(" "), identification: { type: "CPF", number: r.customer_document } },
     } })) as MpPayment & { point_of_interaction?: { transaction_data?: { qr_code?: string; qr_code_base64?: string } } };

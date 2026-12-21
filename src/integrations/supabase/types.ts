@@ -340,6 +340,25 @@ export type Database = {
           },
         ]
       }
+      payment_notification_keys: {
+        Row: {
+          created_at: string
+          reference: string
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          reference: string
+          token?: string
+        }
+        Update: {
+          created_at?: string
+          reference?: string
+          token?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           city: string

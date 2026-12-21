@@ -113,6 +113,20 @@
       "when": 1797326783129,
       "tag": "0015_reservation_arrival_consent",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797815101539,
+      "tag": "0016_protect_roles_and_payment_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797815184073,
+      "tag": "0017_verify_role_privacy_without_privilege_bypass",
+      "breakpoints": true
     }
   ]
 }
