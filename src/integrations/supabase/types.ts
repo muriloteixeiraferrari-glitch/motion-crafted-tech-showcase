@@ -126,6 +126,40 @@ export type Database = {
           },
         ]
       }
+      excel_sales_sync: {
+        Row: {
+          applied_totals: NonNullable<Json>
+          id: boolean
+          last_error: string | null
+          last_synced_at: string | null
+          lock_token: string | null
+          locked_until: string | null
+          pending: Json | null
+          started_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          applied_totals?: NonNullable<Json>
+          id?: boolean
+          last_error?: string | null
+          last_synced_at?: string | null
+          lock_token?: string | null
+          locked_until?: string | null
+          pending?: Json | null
+          started_at?: string
+        }
+        Update: {
+          applied_totals?: NonNullable<Json>
+          id?: boolean
+          last_error?: string | null
+          last_synced_at?: string | null
+          lock_token?: string | null
+          locked_until?: string | null
+          pending?: Json | null
+          started_at?: string
+        }
+        Relationships: []
+      }
       order_events: {
         Row: {
           created_at: string
@@ -817,7 +851,27 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_excel_sales_sync: {
+        Args: { p_token: string }
+        Returns: {
+          applied_totals: NonNullable<Json>
+          id: boolean
+          last_error: string | null
+          last_synced_at: string | null
+          lock_token: string | null
+          locked_until: string | null
+          pending: Json | null
+          started_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "excel_sales_sync"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       confirm_whatsapp_consent: { Args: { p_event: string }; Returns: number }
+      excel_sales_totals: { Args: Record<PropertyKey, never>; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

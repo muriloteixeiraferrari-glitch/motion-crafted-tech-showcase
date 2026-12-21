@@ -141,6 +141,13 @@
       "when": 1797818173727,
       "tag": "0019_queue_paid_order_whatsapp_thanks",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797819692788,
+      "tag": "0020_excel_sales_sync_state",
+      "breakpoints": true
     }
   ]
 }

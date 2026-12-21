@@ -168,3 +168,10 @@
 - [x] Guardar aviso único ao confirmar pagamento, com prazo da cotação ou retirada combinada
 - [x] Testar confirmação, prazo, consentimento, cancelamento e não duplicação (126 testes passaram; envio simulado, robô pausado e aprovação conferidos)
 - [ ] Publicar, aguardar aprovação, ativar o robô pelo painel e confirmar entrega real
+
+## Sincronização da PLANILHA COMPRAS
+- [x] Localizar arquivo original e conferir ESTOQUE, LUCRO, COMPRAS e VENDAS
+- [x] Ligar Excel à loja; Murilo confirmou que as vendas anteriores já estão anotadas
+- [x] Preparar atualização das quantidades futuras pagas em VENDAS; preservar histórico, estilo, fórmulas e vendas manuais
+- [x] Testar recuperação de resposta perdida sem duplicação e bloquear alterações conflitantes
+- [ ] Publicar para ativar a atualização horária do Excel e conferir uma próxima compra real
