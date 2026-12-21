@@ -5,8 +5,11 @@ export type ShippingPackage = z.infer<typeof shippingPackageSchema>;
 export const shippingPackages: Record<string, ShippingPackage | undefined> = {
   "altomex-4-em-1": { weight: 0.121, height: 2.5, length: 22, width: 18 },
   "fone-inova-tws": { weight: 0.075, height: 5, length: 18, width: 15 },
+  "caixa-som-inova": { weight: 0.248, height: 5, length: 16, width: 10.5 },
   "cabo-hmaston-lightning": { weight: 0.033, height: 3, length: 18, width: 15 },
   "cabo-hmaston-tipo-c": { weight: 0.033, height: 3, length: 18, width: 15 },
+  "carregador-hmaston-y61-3": { weight: 0.1, height: 3, length: 18, width: 15 },
+  "carregador-hmaston-y61-2": { weight: 0.1, height: 3, length: 18, width: 15 },
 };
 export const ORIGIN_POSTAL_CODE = "14403118";
 const serviceSchema = z.object({

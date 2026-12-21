@@ -4,8 +4,8 @@
 - [x] Retirar os seis produtos de Em Breve e oferecer Adicionar à sacola, sem novas reservas
 - [x] Manter preços, fotos, IDs, animações e reservas antigas preservadas
 - [x] Atualizar catálogo, navegação, textos públicos e traduções
-- [x] Cadastrar os pacotes do fone Inova (75 g; 18 × 15 × 5 cm) e dos cabos H'Maston (33 g; 18 × 15 × 3 cm)
-- [ ] Cadastrar os pacotes da caixa de som Inova e dos carregadores Y61-3/Y61-2 (aguarda medidas de Murilo)
+- [x] Cadastrar os pacotes do fone Inova (75 g; 18 × 15 × 5 cm), cabos H'Maston (33 g; 18 × 15 × 3 cm) e caixa de som Inova (248 g; 16 × 10,5 × 5 cm)
+- [x] Cadastrar os pacotes dos carregadores Y61-3/Y61-2 (100 g; 18 × 15 × 3 cm cada), confirmados pela mesma resposta para os dois tipos
 - [x] Testar compra dos novos produtos no computador e celular, sem gerar pagamentos reais
 
 ## Retirada pessoal

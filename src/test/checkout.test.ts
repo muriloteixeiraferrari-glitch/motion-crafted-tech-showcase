@@ -35,10 +35,15 @@ describe("Sacola e frete real", () => {
     expect(shippingPackages["cabo-hmaston-lightning"]).toEqual({ weight: 0.033, height: 3, length: 18, width: 15 });
     expect(shippingPackages["cabo-hmaston-tipo-c"]).toEqual({ weight: 0.033, height: 3, length: 18, width: 15 });
   });
-  it("keeps delivery blocked for products whose packages were not measured", () => {
-    expect(shippingPackages["caixa-som-inova"]).toBeUndefined();
-    expect(shippingPackages["carregador-hmaston-y61-3"]).toBeUndefined();
-    expect(shippingPackages["carregador-hmaston-y61-2"]).toBeUndefined();
+  it("uses the packed measurements confirmed for the Inova speaker", () => {
+    expect(shippingPackages["caixa-som-inova"]).toEqual({ weight: 0.248, height: 5, length: 16, width: 10.5 });
+  });
+  it("uses the confirmed packed measurements for both H'Maston chargers", () => {
+    expect(shippingPackages["carregador-hmaston-y61-3"]).toEqual({ weight: 0.1, height: 3, length: 18, width: 15 });
+    expect(shippingPackages["carregador-hmaston-y61-2"]).toEqual({ weight: 0.1, height: 3, length: 18, width: 15 });
+  });
+  it("provides confirmed packed measurements for every directly purchased product", () => {
+    for (const product of availableProducts) expect(shippingPackages[product.id]).toBeDefined();
   });
   it("uses carrier price and range and excludes unavailable services", () => {
     const options = carrierOptions([{ id: 1, name: "PAC", error: "Transportadora não atende este trecho." }, { id: 2, name: "SEDEX", price: "12.00", custom_price: "9.94", delivery_range: { min: 2, max: 5 }, custom_delivery_range: { min: 1, max: 4 }, company: { name: "Correios" } }]);
