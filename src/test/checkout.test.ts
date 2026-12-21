@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { bagFingerprint, changeBag } from "@/lib/bag";
+import { bagFingerprint, changeBag, type BagItem } from "@/lib/bag";
 import { subtotalFor } from "@/lib/catalog";
+import { availableProducts } from "@/lib/products";
 import { carrierOptions, ORIGIN_POSTAL_CODE, shippingPackages } from "@/lib/shipping";
 import { orderWhatsAppUrl, paymentReportFor, type CreatedOrder } from "@/lib/checkout";
 const id = "altomex-4-em-1";
@@ -13,6 +14,11 @@ describe("Sacola e frete real", () => {
     const first = changeBag([], { action: "add", productId: id });
     expect(changeBag(first, { action: "add", productId: id })).toEqual([{ productId: id, quantity: 2 }]);
     expect(subtotalFor([{ productId: id, quantity: 2 }])).toBe(4980);
+  });
+  it("adds all six arrived products to the regular bag at their catalog prices", () => {
+    const items = availableProducts.reduce<BagItem[]>((bag, product) => changeBag(bag, { action: "add", productId: product.id }), []);
+    expect(items).toHaveLength(6);
+    expect(subtotalFor(items)).toBe(availableProducts.reduce((total, product) => total + product.priceCents, 0));
   });
   it("removes an item when its quantity reaches zero", () => {
     expect(changeBag([{ productId: id, quantity: 1 }], { action: "set", productId: id, quantity: 0 })).toEqual([]);

@@ -35,7 +35,6 @@ export function StoreHeader() {
 
   const links = [
     { to: "/produtos" as const, label: t("Produtos") },
-    { to: "/" as const, hash: "em-breve", label: t("Em Breve") },
     { to: "/" as const, hash: "beneficios", label: t("Benefícios") },
     { to: "/" as const, hash: "sobre", label: t("Sobre") },
     { to: "/contato" as const, label: t("Contato") },

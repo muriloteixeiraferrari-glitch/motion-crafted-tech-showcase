@@ -23,7 +23,6 @@ export function StoreFooter() {
           <h2 className="text-sm font-semibold">{t("Loja")}</h2>
           <ul className="mt-5 space-y-3 text-sm text-ink-muted">
             <li><Link to="/produtos" search={{ lang: language }} className="transition hover:text-primary">{t("Catálogo")}</Link></li>
-            <li><Link to="/" hash="em-breve" search={{ lang: language }} className="transition hover:text-primary">{t("Em Breve")}</Link></li>
             <li><Link to="/conta" search={{ lang: language }} className="transition hover:text-primary">{t("Minha conta")}</Link></li>
             <li><Link to="/" hash="sobre" search={{ lang: language }} className="transition hover:text-primary">{t("Sobre a Unnixa")}</Link></li>
           </ul>

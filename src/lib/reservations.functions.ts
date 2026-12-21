@@ -1,33 +1,7 @@
 import { z } from "zod";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { comingSoonById, reservationActionSchema, reservationSchema, reservationPaid } from "./coming-soon";
-
-export const createReservation = createServerFn({ method: "POST" }).inputValidator((input: unknown) => reservationSchema.parse(input)).handler(async ({ data }) => {
-  const product = comingSoonById(data.productId);
-  if (!product) throw new Error("Produto inválido.");
-  const { currentBag } = await import("./bag.server");
-  const bag = await currentBag();
-  const db = bag.db;
-  // A retry of the same form resumes the same private reservation and charge.
-  const { data: existing, error: readError } = await db.from("reservations").select("*").eq("id", data.requestId).maybeSingle();
-  if (readError) throw new Error("Não foi possível consultar sua reserva.");
-  if (existing && existing.bag_id !== bag.id) throw new Error("Reserva indisponível para este acesso.");
-  let row = existing;
-  if (!row) {
-    const { data: saved, error } = await db.from("reservations").insert({
-      id: data.requestId, bag_id: bag.id, product_id: product.id, product_name: product.name, unit_price_cents: product.priceCents, quantity: data.quantity,
-      customer_name: data.customerName, customer_phone: data.customerPhone.replace(/\D/g, ""), customer_email: data.customerEmail, customer_document: data.customerDocument,
-      postal_code: data.postalCode, street: data.street, street_number: data.streetNumber, complement: data.complement || null, neighborhood: data.neighborhood, city: data.city, state: data.state, whatsapp_consent: data.whatsappConsent,
-    }).select("*").single();
-    if (error || !saved) { console.error("Reservation insert failed", error?.message); return { ok: false as const, error: "Não foi possível reservar agora. Tente novamente." }; }
-    row = saved;
-  }
-  const { createPixForReservation } = await import("./mercadopago.server");
-  const pix = row.mp_qr_code && row.mp_qr_base64 ? { qrCode: row.mp_qr_code, qrBase64: row.mp_qr_base64, expiresAt: new Date(Date.parse(row.created_at) + 24 * 3600000).toISOString() } : await createPixForReservation(db, { id: row.id, total_cents: row.unit_price_cents * row.quantity, product_name: row.product_name, customer_email: row.customer_email!, customer_name: row.customer_name, customer_document: row.customer_document! });
-  if (!pix) return { ok: false as const, error: "Não consegui gerar o Pix agora. Tente novamente em instantes." };
-  return { ok: true as const, reservationId: row.id, totalCents: row.unit_price_cents * row.quantity, ...pix };
-});
+import { reservationActionSchema, reservationPaid } from "./coming-soon";
 
 export const getReservationStatus = createServerFn({ method: "POST" }).inputValidator((input: unknown) => z.object({ reservationId: z.string().uuid() }).parse(input)).handler(async ({ data }) => {
   const { currentBag } = await import("./bag.server");

@@ -9,7 +9,7 @@ import { AppleSpotlight } from "@/components/AppleSpotlight";
 import { ProductFinder } from "@/components/ProductFinder";
 import { PromoCountdown } from "@/components/PromoCountdown";
 import { StickyBuyBar } from "@/components/StickyBuyBar";
-import { ComingSoon } from "@/components/ComingSoon";
+import { AvailableProducts } from "@/components/AvailableProducts";
 import { Reveal } from "@/components/Reveal";
 import { cableProduct } from "@/lib/cable";
 import cableHero640 from "@/assets/altomex-clean-640.webp.asset.json";
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/")({
     { title: "Unnixa — Tecnologia que se move com você" },
     { name: "description", content: "Cabo 4 em 1, áudio e acessórios com Pix, cartão e frete real pelo Melhor Envio. Conheça a Unnixa." },
     { property: "og:title", content: "Unnixa — Tecnologia que se move com você" },
-    { property: "og:description", content: "Tecnologia útil, compra simples e novos produtos com reserva antecipada." },
+    { property: "og:description", content: "Tecnologia útil, compra simples e produtos disponíveis com Pix ou cartão." },
     { property: "og:type", content: "website" },
     { property: "og:url", content: "https://unnixa.com.br/" },
     { name: "twitter:card", content: "summary_large_image" },
@@ -166,7 +166,7 @@ function Index() {
         <Reveal className="mt-16"><ProductFinder /></Reveal>
       </section>
 
-      <ComingSoon />
+      <AvailableProducts />
 
       <section id="beneficios" className="relative border-y border-border bg-secondary/35">
         <div className="mx-auto max-w-7xl px-5 py-24 sm:px-6 lg:py-32">
@@ -183,7 +183,7 @@ function Index() {
       </section>
 
       <section id="contato" className="mx-auto max-w-7xl px-5 pb-24 sm:px-6 lg:pb-32">
-        <Reveal><div className="relative overflow-hidden rounded-[2rem] bg-ink px-6 py-16 text-center text-ink-foreground sm:px-10 lg:py-24"><div aria-hidden className="spotlight-glow absolute -bottom-40 left-1/2 size-96 -translate-x-1/2 opacity-50" /><p className="relative text-xs font-semibold uppercase tracking-[0.22em] text-primary">{t("Fale com a Unnixa")}</p><h2 className="relative mx-auto mt-4 max-w-3xl text-4xl font-semibold sm:text-5xl lg:text-6xl">{t("A tecnologia certa começa com uma boa conversa.")}</h2><p className="relative mx-auto mt-5 max-w-xl text-ink-muted">{t("Dúvidas sobre compatibilidade, pedidos, entrega ou reservas? Estamos a uma mensagem de distância.")}</p><div className="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row"><Link to="/contato" search={{ lang: language }} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-semibold text-primary-foreground transition hover:-translate-y-0.5">{t("Ir para o contato")}<ArrowRight className="size-4" /></Link><a href="mailto:muriloteixeiraferrari@gmail.com" className="inline-flex min-h-12 items-center justify-center rounded-full border border-ink-border px-7 py-3 text-sm font-medium transition hover:border-primary hover:text-primary">{t("Enviar e-mail")}</a></div></div></Reveal>
+        <Reveal><div className="relative overflow-hidden rounded-[2rem] bg-ink px-6 py-16 text-center text-ink-foreground sm:px-10 lg:py-24"><div aria-hidden className="spotlight-glow absolute -bottom-40 left-1/2 size-96 -translate-x-1/2 opacity-50" /><p className="relative text-xs font-semibold uppercase tracking-[0.22em] text-primary">{t("Fale com a Unnixa")}</p><h2 className="relative mx-auto mt-4 max-w-3xl text-4xl font-semibold sm:text-5xl lg:text-6xl">{t("A tecnologia certa começa com uma boa conversa.")}</h2><p className="relative mx-auto mt-5 max-w-xl text-ink-muted">{t("Dúvidas sobre compatibilidade, pedidos ou entrega? Estamos a uma mensagem de distância.")}</p><div className="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row"><Link to="/contato" search={{ lang: language }} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-semibold text-primary-foreground transition hover:-translate-y-0.5">{t("Ir para o contato")}<ArrowRight className="size-4" /></Link><a href="mailto:muriloteixeiraferrari@gmail.com" className="inline-flex min-h-12 items-center justify-center rounded-full border border-ink-border px-7 py-3 text-sm font-medium transition hover:border-primary hover:text-primary">{t("Enviar e-mail")}</a></div></div></Reveal>
       </section>
     </div>
   );

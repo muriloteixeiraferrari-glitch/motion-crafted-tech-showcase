@@ -33,7 +33,7 @@ use the editor.
 - Storefront glass and card finishes use shared styles in src/styles.css with semantic color tokens — why: keep the subtle Apple-inspired treatment consistent without copying another brand.
 - CableAd keeps scroll-linked approach motion clipped inside its rectangle and disables transforms for reduced motion; never render a page-wide floating cable.
 - CableTour lives only on the product detail page, with lateral drag, horizontal wheel and keyboard/range navigation; its tested frame helper maps travel to catalog length then zooms out, and the straight cable is explicitly illustrative — why: keep the storefront simple without implying a screen-sized physical measurement.
-- The cable product data lives in src/lib/cable.ts and is shared by its ad, detail route and Pix checkout to keep purchase details consistent.
+- Product data lives in cable.ts and products.ts, merged by catalog.ts for storefront, bag and checkout; reservation helpers only serve historical reservations — why: one catalog without reopening pre-sales.
 - The cable ad uses a stretched Link with purchase and manual photo-selector buttons layered above it; show cutouts from the owner's real photos, not invented connectors, while the detail route keeps sourced specs.
 - Cable photos are shared in cable-photos.ts by the storefront and detail gallery; storefront selectors show ordinary photos only, never the tour — why: preserve a fixed ad footprint across selections.
 - CablePhotoTransition shares manual sliding/fading photo transitions between galleries with reduced-motion support; glass controls use shared semantic CSS — why: keep both product views consistent without autoplay or layout shifts.

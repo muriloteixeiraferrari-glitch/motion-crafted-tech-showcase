@@ -6,7 +6,7 @@ import { CableDetailGallery } from "@/components/CableDetailGallery";
 import { CableTour } from "@/components/CableTour";
 import { Reveal } from "@/components/Reveal";
 import { cableProduct } from "@/lib/cable";
-import { comingSoonProducts } from "@/lib/coming-soon";
+import { availableProducts } from "@/lib/products";
 import { formatBRL } from "@/lib/catalog";
 
 export const Route = createFileRoute("/produtos/cabo-4-em-1")({
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/produtos/cabo-4-em-1")({
 function CableDetails() {
   const { t, language } = useLanguage();
   const { addItem } = useShop();
-  const related = comingSoonProducts.slice(0, 2);
+  const related = availableProducts.slice(0, 2);
   return (
     <main className="bg-background text-foreground">
       <div className="mx-auto max-w-7xl px-5 pb-24 pt-6 sm:px-6 lg:pt-10">
@@ -52,7 +52,7 @@ function CableDetails() {
 
         <Reveal className="mt-8"><section className="rounded-[2rem] border border-border bg-card p-6 sm:p-10"><h2 className="text-3xl font-semibold">{t("Detalhes do cabo")}</h2><dl className="mt-9 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">{[[t("Conexões"), t("4 em 1, com Lightning, USB-A e USB-C")], [t("Potência indicada"), t("Até 65W")], [t("Comprimento"), "1,8 m"], [t("Acabamento"), t("Trançado preto")], [t("Organização"), t("Tira de velcro")], [t("Modelo"), "AL-599-4IN1"]].map(([title, value]) => <div key={title} className="border-t border-border pt-4"><dt className="text-xs uppercase tracking-wider text-muted-foreground">{title}</dt><dd className="mt-2 text-lg">{value}</dd></div>)}</dl><h3 className="mt-10 text-lg font-semibold">{t("Antes de comprar")}</h3><p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">{t("A potência de carregamento depende do carregador, da conexão usada e do aparelho. Confira a entrada do seu dispositivo antes de comprar. Os dados acima vêm da embalagem e da foto do produto; a velocidade de transferência não foi informada.")}</p><Link to="/contato" search={{ lang: language }} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary">{t("Tirar uma dúvida sobre compatibilidade")}<ArrowRight className="size-4" /></Link></section></Reveal>
 
-        <section className="mt-20"><Reveal className="flex items-end justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">{t("Em Breve")}</p><h2 className="mt-2 text-3xl font-semibold sm:text-4xl">{t("Você também pode gostar")}</h2></div><Link to="/" hash="em-breve" search={{ lang: language }} className="apple-link hidden text-sm sm:inline-flex">{t("Ver todos")}</Link></Reveal><div className="mt-8 grid gap-5 sm:grid-cols-2">{related.map((product) => { const image = product.images[0]; return image ? <Link key={product.id} to="/" hash="em-breve" search={{ lang: language }} className="group grid grid-cols-[120px_minmax(0,1fr)] items-center gap-5 rounded-[1.75rem] border border-border bg-card p-4 transition hover:-translate-y-1 hover:shadow-xl sm:p-5"><div className="aspect-square rounded-2xl bg-secondary/60 p-3"><img src={image} alt={product.name} loading="lazy" width={300} height={300} className="size-full object-contain transition group-hover:scale-105" /></div><div className="min-w-0"><span className="text-[10px] font-semibold uppercase tracking-wider text-primary">{t("Em Breve")}</span><h3 className="mt-2 text-lg font-semibold">{product.name}</h3><p className="mt-2 text-sm text-muted-foreground line-through">{formatBRL(product.oldPriceCents)}</p><p className="text-xl font-semibold">{formatBRL(product.priceCents)}</p></div></Link> : null; })}</div></section>
+        <section className="mt-20"><Reveal className="flex items-end justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">{t("Disponível para pedido")}</p><h2 className="mt-2 text-3xl font-semibold sm:text-4xl">{t("Você também pode gostar")}</h2></div><Link to="/produtos" search={{ lang: language }} className="apple-link hidden text-sm sm:inline-flex">{t("Ver todos")}</Link></Reveal><div className="mt-8 grid gap-5 sm:grid-cols-2">{related.map((product) => <Link key={product.id} to="/produtos" search={{ lang: language, q: product.name }} className="group grid grid-cols-[120px_minmax(0,1fr)] items-center gap-5 rounded-[1.75rem] border border-border bg-card p-4 transition hover:-translate-y-1 hover:shadow-xl sm:p-5"><div className="aspect-square rounded-2xl bg-secondary/60 p-3"><img src={product.images[0]} alt={product.name} loading="lazy" width={300} height={300} className="size-full object-contain transition group-hover:scale-105" /></div><div className="min-w-0"><span className="text-[10px] font-semibold uppercase tracking-wider text-primary">{t("Disponível para pedido")}</span><h3 className="mt-2 text-lg font-semibold">{product.name}</h3><p className="mt-2 text-sm text-muted-foreground line-through">{formatBRL(product.oldPriceCents)}</p><p className="text-xl font-semibold">{formatBRL(product.priceCents)}</p></div></Link>)}</div></section>
       </div>
     </main>
   );

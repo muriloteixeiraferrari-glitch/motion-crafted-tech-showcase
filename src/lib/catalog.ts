@@ -18,7 +18,19 @@ export function formatBRL(cents: number): string {
   return `R$ ${value.replace(/\B(?=(\d{3})+(?!\d))/g, ".")}`;
 }
 
-export const allProducts: StoreProduct[] = [cableProduct];
+const additionalStoreProducts: StoreProduct[] = availableProducts.map((product) => ({
+  id: product.id,
+  name: product.name,
+  tag: product.tag,
+  price: formatBRL(product.priceCents),
+  priceCents: product.priceCents,
+  oldPrice: formatBRL(product.oldPriceCents),
+  oldPriceCents: product.oldPriceCents,
+  desc: product.desc,
+  img: product.images[0],
+}));
+
+export const allProducts: StoreProduct[] = [cableProduct, ...additionalStoreProducts];
 
 export function productById(id: string): StoreProduct | undefined {
   return allProducts.find((product) => product.id === id);

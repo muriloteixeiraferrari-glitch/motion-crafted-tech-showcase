@@ -1,11 +1,11 @@
 # Roadmap
 
 ## Produtos chegaram — compra direta
-- [ ] Retirar os seis produtos de Em Breve e oferecer Adicionar à sacola, sem novas reservas
-- [ ] Manter preços, fotos, IDs, animações e reservas antigas preservadas
-- [ ] Atualizar catálogo, navegação, textos públicos e traduções
+- [x] Retirar os seis produtos de Em Breve e oferecer Adicionar à sacola, sem novas reservas
+- [x] Manter preços, fotos, IDs, animações e reservas antigas preservadas
+- [x] Atualizar catálogo, navegação, textos públicos e traduções
 - [ ] Cadastrar medidas reais dos seis pacotes para liberar entrega pelo Melhor Envio (aguarda Murilo)
-- [ ] Testar compra dos novos produtos no computador e celular, sem gerar pagamentos reais
+- [x] Testar compra dos novos produtos no computador e celular, sem gerar pagamentos reais
 
 ## Retirada pessoal
 - [x] Adicionar retirada sem frete na sacola e preservar a escolha na cotação privada do pedido
@@ -106,13 +106,10 @@
 - [x] Botão redondo no topo: português, inglês e espanhol; textos da vitrine, produto e compra sem mudar preços nem regras
 - [x] Testar troca de idioma no celular, computador e após recarregar
 
-## Produtos Em Breve e reservas
-- [ ] Anúncios dos seis produtos reais, preços confirmados e animações no estilo Unnixa
-- [ ] Reservas com Pix antecipado, confirmação real e acesso privado
-- [ ] Listar reservas no painel, preparar aviso de chegada e envio Melhor Envio
-- [ ] Testes das regras, vitrine e formulário no celular e computador
-- [ ] Receber pesos/medidas dos novos pacotes (Murilo ainda não tem; etiqueta bloqueada)
-- [ ] Avisos automáticos de chegada pelo WhatsApp (aguarda modelo aprovado)
+## Reservas antigas
+- [x] Encerrar novas pré-vendas e migrar os seis produtos para compra direta
+- [x] Preservar as reservas existentes no painel, com aviso de chegada e envio após pagamento confirmado
+- [ ] Avisos automáticos de chegada das reservas existentes pelo WhatsApp (aguarda modelo aprovado)
 
 ## Recortes dos produtos
 - [x] Melhorar recorte do cabo Altomex e retirar embalagens dos carregadores

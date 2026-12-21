@@ -1,2 +1,2 @@
-- SpatialProductShowcase uses real product photos and confirmed catalog copy; keep its side switcher inside Em Breve and disable continuous motion for reduced motion — why: polished marketing without fabricated live metrics or page-wide overlays.
+- SpatialProductShowcase uses real product photos and confirmed catalog copy; its side switcher stays inside AvailableProducts and continuous motion is disabled for reduced motion — why: polished direct-purchase marketing without fabricated live metrics or page-wide overlays.
 - StoreHeader and StoreFooter are shared from the root layout; catalog search lives at /produtos?q= and links retain the selected language — why: one functional navigation system without duplicating storefront chrome or changing catalog IDs.

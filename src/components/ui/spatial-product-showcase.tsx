@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { formatBRL } from "@/lib/catalog";
-import type { ComingSoonProduct } from "@/lib/coming-soon";
+import type { AvailableProduct } from "@/lib/products";
 import earbudLeft from "@/assets/earbud-left-showcase.webp.asset.json";
 import earbudRight from "@/assets/earbud-right-showcase.webp.asset.json";
 
@@ -164,7 +164,7 @@ function ProductVisual({ data, isLeft, reduced }: { data: ProductData; isLeft: b
       <motion.div layout="position" className="absolute bottom-0 left-1/2 -translate-x-1/2 whitespace-nowrap">
         <div className="flex items-center gap-2 rounded-full border border-border bg-background/80 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground backdrop-blur-xl">
           <span aria-hidden className="size-1.5 rounded-full bg-primary" />
-          {t("Em Breve")}
+          {t("Disponível para pedido")}
         </div>
       </motion.div>
     </motion.div>
@@ -176,13 +176,13 @@ function ProductDetails({
   product,
   isLeft,
   reduced,
-  onReserve,
+  onAdd,
 }: {
   data: ProductData;
-  product: ComingSoonProduct;
+  product: AvailableProduct;
   isLeft: boolean;
   reduced: boolean;
-  onReserve: () => void;
+  onAdd: () => void;
 }) {
   const { t } = useLanguage();
   const item = itemVariants(reduced);
@@ -232,14 +232,14 @@ function ProductDetails({
       <motion.div variants={item} className="mt-6">
         <button
           type="button"
-          onClick={onReserve}
+          onClick={onAdd}
           className="shine inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-semibold text-primary-foreground transition hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
         >
-          {t("Reservar")}
+          {t("Adicionar à sacola")}
           <ChevronRight aria-hidden size={17} />
         </button>
         <p className="mt-3 max-w-sm text-xs leading-relaxed text-muted-foreground">
-          {t("Pix só do produto. Frete combinado quando chegar.")}
+          {t("Frete e cupom calculados antes do pagamento.")}
         </p>
       </motion.div>
     </motion.div>
@@ -283,7 +283,7 @@ function Switcher({ activeId, onToggle }: { activeId: ProductId; onToggle: (id: 
   );
 }
 
-export default function SpatialProductShowcase({ product, onReserve }: { product: ComingSoonProduct; onReserve: () => void }) {
+export default function SpatialProductShowcase({ product, onAdd }: { product: AvailableProduct; onAdd: () => void }) {
   const [activeSide, setActiveSide] = useState<ProductId>("left");
   const reduced = useReducedMotion() ?? false;
   const currentData = PRODUCT_DATA[activeSide];
@@ -311,7 +311,7 @@ export default function SpatialProductShowcase({ product, onReserve }: { product
                 product={product}
                 isLeft={isLeft}
                 reduced={reduced}
-                onReserve={onReserve}
+                onAdd={onAdd}
               />
             </AnimatePresence>
           </motion.div>
