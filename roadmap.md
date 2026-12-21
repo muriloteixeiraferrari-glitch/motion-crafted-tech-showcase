@@ -183,3 +183,8 @@
 - [x] Conferir avisos, pagamento, SAIR, destino fixo e duplicação com envios simulados; 154 testes passaram
 - [ ] Finalizar verificação de notify.unnixa.com.br em Mais → E-mails
 - [ ] Publicar com aprovação de Murilo, ativar robô após aprovação dos modelos e conferir recebimento real
+
+## Segurança — dois apontamentos selecionados (21/12/2026, 03:03 UTC)
+- [x] Conferir recomendação pública com IA paga e consulta de histórico de cupons por CPF informado
+- [ ] Aguardar autorização de Murilo para exigir conta na IA e nos cupons; compras sem cupom permanecem abertas
+- [ ] Após autorização, proteger recomendações e conferir cupons pela própria conta sem consultar histórico por CPF digitado; testar e atualizar somente os dois apontamentos selecionados
