@@ -2,8 +2,8 @@
 
 ## Planilha de controle da loja no Excel
 - [x] Conectar o Excel de Murilo e conferir acesso ao OneDrive
-- [ ] Montar abas de produtos, estoque, pedidos, pagamentos, entregas e reservas com dados reais
-- [ ] Conferir fórmulas e salvar a planilha na conta conectada, sem compartilhamento público
+- [x] Montar nove abas com sete produtos, dois pedidos e duas reservas reais; estoque não informado fica em branco
+- [x] Conferir 27 fórmulas sem erros, revisar as nove abas e salvar no OneDrive conectado, sem compartilhamento público ou sincronização automática
 
 ## E-mails da Unnixa
 - [x] Preparar envio gerenciado com notify.unnixa.com.br, dependências e prévia protegida
