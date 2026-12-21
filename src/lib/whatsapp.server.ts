@@ -3,6 +3,7 @@ import type { Database, Json } from '@/integrations/supabase/types';
 import { bagItemsSchema } from './bag';
 import { productById, subtotalFor } from './catalog';
 import { shippingStatusLabel } from './operations';
+import { MERCHANT_PHONE, MERCHANT_SALE_TEMPLATE, merchantSaleEligible, merchantWhatsAppParameters, type MerchantSale } from './merchant-sales';
 import { cartCouponAt, isOptOutText, marketingAllowed, normalizeWhatsAppPhone, orderReply, INACTIVE_CUSTOMER_DELAY_MS, canSendCartReminder, canSendInactiveReminder, isWhatsAppConsentMessage } from './whatsapp';
 type Db = SupabaseClient<Database>;
 type Outbound = Database['public']['Tables']['whatsapp_outbound_messages']['Row'];
@@ -89,6 +90,22 @@ async function queueReply(db:Db,messageId?:string) {
  checked(await db.from('whatsapp_inbound_messages').update({next_retry_at:new Date(Date.now()+3600000).toISOString()}).eq('id',message.id));
 }
 async function eligible(db:Db,row:Outbound) {
+ if(row.kind==='merchant_sale') {
+   if(row.phone!==MERCHANT_PHONE)return false;
+   const {data:contact,error:contactError}=await db.from('whatsapp_contacts').select('opted_in_at,opted_out_at').eq('phone',row.phone).maybeSingle();checked({error:contactError});
+   // Owner explicitly requested these notices; SAIR still stops them.
+   if(contact?.opted_out_at && (!contact.opted_in_at || contact.opted_out_at>=contact.opted_in_at))return false;
+   const [,kind,id]=row.dedupe_key.split(':');
+   if(kind==='order') {
+     const {data,error}=await db.from('orders').select('status,paid_at,cancelled_at,refund_recorded_at,archived_at').eq('id',id??'').maybeSingle();checked({error});
+     return !!data&&merchantSaleEligible(data,'order');
+   }
+   if(kind==='reservation') {
+     const {data,error}=await db.from('reservations').select('status,paid_at,mp_payment_status').eq('id',id??'').maybeSingle();checked({error});
+     return !!data&&merchantSaleEligible(data,'reservation');
+   }
+   return false;
+ }
  if(row.kind==='reply') {
  const {data,error}=await db.from('whatsapp_inbound_messages').select('received_at').eq('id',row.dedupe_key.slice(6)).single();checked({error});return !!data&&Date.parse(data.received_at)>Date.now()-23*3600000;
  }
@@ -153,5 +170,13 @@ export async function replyToInbound(db:Db,messageId:string) {
 export async function sendPurchaseThanks(db:Db,orderId:string) {
  if(!await botEnabled(db))return;
  const {data,error}=await db.from('whatsapp_outbound_messages').select('*').eq('dedupe_key',`thanks:${orderId}`).eq('status','pending').maybeSingle();checked({error});
+ if(data)await dispatch(db,data);
+}
+/** Shares the signed inbox, atomic send claim and hourly recovery; never switches the bot on. */
+export async function sendMerchantSaleWhatsApp(db:Db,sale:MerchantSale) {
+ const key=`merchant:${sale.kind}:${sale.id}`;
+ await queue(db,key,MERCHANT_PHONE,'merchant_sale',MERCHANT_SALE_TEMPLATE,merchantWhatsAppParameters(sale));
+ if(!await botEnabled(db))return;
+ const {data,error}=await db.from('whatsapp_outbound_messages').select('*').eq('dedupe_key',key).eq('status','pending').maybeSingle();checked({error});
  if(data)await dispatch(db,data);
 }

@@ -175,3 +175,11 @@
 - [x] Preparar atualização das quantidades futuras pagas em VENDAS; preservar histórico, estilo, fórmulas e vendas manuais
 - [x] Testar recuperação de resposta perdida sem duplicação e bloquear alterações conflitantes
 - [ ] Publicar para ativar a atualização horária do Excel e conferir uma próxima compra real
+
+## Avisos de novas vendas para Murilo
+- [x] Confirmar ambos os canais: Gmail e WhatsApp pessoal; preservar vendas presenciais na planilha
+- [x] Preparar avisos somente depois de novo pagamento confirmado, com cliente, itens, total e entrega ou retirada
+- [x] Solicitar modelo unnixa_nova_venda_lojista à Meta (aguarda aprovação)
+- [x] Conferir avisos, pagamento, SAIR, destino fixo e duplicação com envios simulados; 154 testes passaram
+- [ ] Finalizar verificação de notify.unnixa.com.br em Mais → E-mails
+- [ ] Publicar com aprovação de Murilo, ativar robô após aprovação dos modelos e conferir recebimento real

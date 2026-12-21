@@ -55,6 +55,8 @@ export const actOnOrder = createServerFn({ method: "POST" }).middleware([require
   }
   if (data.action === "confirm_payment" || data.action === "retry_shipping") {
     if (data.action === "confirm_payment") {
+      const { notifyMerchantSale } = await import('./merchant-sales.server');
+      await notifyMerchantSale(supabaseAdmin, order.id).catch(error => console.error('Aviso de venda não concluído', error));
       const { sendPurchaseThanks } = await import('./whatsapp.server');
       await sendPurchaseThanks(supabaseAdmin, order.id).catch(error => console.error('Agradecimento pendente para recuperação', error));
     }

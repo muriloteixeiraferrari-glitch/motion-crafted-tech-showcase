@@ -129,6 +129,8 @@ async function applyPayment(db: Db, payment: MpPayment): Promise<"paid" | "ignor
     .eq("id", order.id).in("status", ["awaiting_payment", "payment_reported"]).is("cancelled_at", null).select("id");
   if (writeError) throw writeError;
   if (changed?.length) {
+    const { notifyMerchantSale } = await import('./merchant-sales.server');
+    await notifyMerchantSale(db, order.id).catch(error => console.error('Aviso de venda não concluído', error));
     const { sendPurchaseThanks } = await import('./whatsapp.server');
     await sendPurchaseThanks(db, order.id).catch(error => console.error('Agradecimento pendente para recuperação', error));
     if (order.bag_id) {
@@ -193,7 +195,12 @@ async function applyReservationPayment(db: Db, payment: MpPayment): Promise<"pai
     return "reversed";
   }
   if (!paymentSettlesOrder(payment, { id: `res-${r.id}`, total_cents: r.unit_price_cents * r.quantity })) return "ignored";
-  await db.from("reservations").update({ status: "reserved", paid_at: new Date().toISOString(), mp_payment_id: String(payment.id), mp_payment_status: "approved" }).eq("id", id).eq("status", "awaiting_payment");
+  const { data: changed, error: writeError } = await db.from("reservations").update({ status: "reserved", paid_at: new Date().toISOString(), mp_payment_id: String(payment.id), mp_payment_status: "approved" }).eq("id", id).eq("status", "awaiting_payment").select('id');
+  if (writeError) throw writeError;
+  if (changed?.length) {
+    const { notifyMerchantSale } = await import('./merchant-sales.server');
+    await notifyMerchantSale(db, id, 'reservation').catch(error => console.error('Aviso de reserva não concluído', error));
+  }
   return "paid";
 }
 
