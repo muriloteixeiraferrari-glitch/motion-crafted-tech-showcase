@@ -1,10 +1,11 @@
 # Roadmap
 
 ## Retirada pessoal
-- [ ] Adicionar retirada sem frete na sacola e preservar a escolha no pedido
-- [ ] Impedir envio ao Melhor Envio e abrir WhatsApp Business somente após pagamento confirmado, incluindo cartão
-- [ ] Confirmar local de retirada com Murilo e conferir regras e telas no computador e celular
+- [x] Adicionar retirada sem frete na sacola e preservar a escolha na cotação privada do pedido
+- [x] Impedir envio ao Melhor Envio e abrir WhatsApp Business somente após pagamento confirmado, incluindo retorno do cartão
+- [x] Conferir retirada real sem cobrança no computador e celular; Pix e retorno do cartão simulados abriram WhatsApp somente após confirmação; 104 testes passaram
 - [x] Murilo escolheu combinar local e horário pelo WhatsApp, sem endereço fixo de retirada
+- [x] Cancelar no Mercado Pago e arquivar o pedido NEX-87F131DB, Pix não pago aberto por engano no primeiro teste; demais pagamentos foram simulados
 
 ## Planilha de controle da loja no Excel
 - [x] Conectar o Excel de Murilo e conferir acesso ao OneDrive
