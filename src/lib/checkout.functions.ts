@@ -55,7 +55,7 @@ export const estimateDelivery = createServerFn({ method: "POST" })
       if (error) throw error;
       return { ok: true, quotes: quotes.map((quote) => ({ quoteId: quote.id, service: quote.shipping_service ?? "", carrier: quote.shipping_carrier ?? "", minBusinessDays: quote.min_business_days, maxBusinessDays: quote.max_business_days, priceCents: quote.price_cents, note: "Cotação do Melhor Envio. Prazo estimado a partir da postagem; etiqueta adquirida pela loja separadamente.", formattedAddress: `${data.street}, ${data.streetNumber}, ${data.neighborhood}, ${data.city}-${data.state}, CEP ${data.postalCode}` })) };
     } catch (error) {
-      if (error instanceof Error && error.message === "MISSING_PACKAGE") return { ok: false, error: "As medidas de envio de um produto ainda não foram cadastradas. O frete real está disponível para o cabo Altomex." };
+      if (error instanceof Error && error.message === "MISSING_PACKAGE") return { ok: false, error: "As medidas de envio de um produto da sacola ainda não foram cadastradas. Escolha retirada pessoal ou fale com a loja." };
       console.error("Shipping quote failed");
       return { ok: false, error: "Não consegui calcular o frete. Confira o endereço e tente novamente." };
     }

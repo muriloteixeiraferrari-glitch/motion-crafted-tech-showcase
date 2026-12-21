@@ -30,6 +30,16 @@ describe("Sacola e frete real", () => {
     expect(ORIGIN_POSTAL_CODE).toBe("14403118");
     expect(shippingPackages[id]).toEqual({ weight: 0.121, height: 2.5, length: 22, width: 18 });
   });
+  it("uses the packed measurements confirmed for the earphones and both H'Maston cables", () => {
+    expect(shippingPackages["fone-inova-tws"]).toEqual({ weight: 0.075, height: 5, length: 18, width: 15 });
+    expect(shippingPackages["cabo-hmaston-lightning"]).toEqual({ weight: 0.033, height: 3, length: 18, width: 15 });
+    expect(shippingPackages["cabo-hmaston-tipo-c"]).toEqual({ weight: 0.033, height: 3, length: 18, width: 15 });
+  });
+  it("keeps delivery blocked for products whose packages were not measured", () => {
+    expect(shippingPackages["caixa-som-inova"]).toBeUndefined();
+    expect(shippingPackages["carregador-hmaston-y61-3"]).toBeUndefined();
+    expect(shippingPackages["carregador-hmaston-y61-2"]).toBeUndefined();
+  });
   it("uses carrier price and range and excludes unavailable services", () => {
     const options = carrierOptions([{ id: 1, name: "PAC", error: "Transportadora não atende este trecho." }, { id: 2, name: "SEDEX", price: "12.00", custom_price: "9.94", delivery_range: { min: 2, max: 5 }, custom_delivery_range: { min: 1, max: 4 }, company: { name: "Correios" } }]);
     expect(options).toEqual([{ serviceId: "2", service: "SEDEX", carrier: "Correios", priceCents: 994, minBusinessDays: 1, maxBusinessDays: 4 }]);

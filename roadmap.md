@@ -4,7 +4,8 @@
 - [x] Retirar os seis produtos de Em Breve e oferecer Adicionar à sacola, sem novas reservas
 - [x] Manter preços, fotos, IDs, animações e reservas antigas preservadas
 - [x] Atualizar catálogo, navegação, textos públicos e traduções
-- [ ] Cadastrar medidas reais dos seis pacotes para liberar entrega pelo Melhor Envio (aguarda Murilo)
+- [x] Cadastrar os pacotes do fone Inova (75 g; 18 × 15 × 5 cm) e dos cabos H'Maston (33 g; 18 × 15 × 3 cm)
+- [ ] Cadastrar os pacotes da caixa de som Inova e dos carregadores Y61-3/Y61-2 (aguarda medidas de Murilo)
 - [x] Testar compra dos novos produtos no computador e celular, sem gerar pagamentos reais
 
 ## Retirada pessoal
