@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { bagFingerprint, changeBag, type BagItem } from "@/lib/bag";
-import { subtotalFor } from "@/lib/catalog";
+import { assertPurchasable, subtotalFor } from "@/lib/catalog";
+import { sanitizeRecommendations } from "@/lib/recommend";
 import { availableProducts } from "@/lib/products";
 import { carrierOptions, ORIGIN_POSTAL_CODE, shippingPackages } from "@/lib/shipping";
 import { orderWhatsAppUrl, paymentReportFor, type CreatedOrder } from "@/lib/checkout";
@@ -15,10 +16,24 @@ describe("Sacola e frete real", () => {
     expect(changeBag(first, { action: "add", productId: id })).toEqual([{ productId: id, quantity: 2 }]);
     expect(subtotalFor([{ productId: id, quantity: 2 }])).toBe(7980);
   });
-  it("adds all six arrived products to the regular bag at their catalog prices", () => {
-    const items = availableProducts.reduce<BagItem[]>((bag, product) => changeBag(bag, { action: "add", productId: product.id }), []);
-    expect(items).toHaveLength(6);
-    expect(subtotalFor(items)).toBe(availableProducts.reduce((total, product) => total + product.priceCents, 0));
+  it("adds only the five available products at their catalog prices", () => {
+    const products = availableProducts.filter((product) => !product.soldOut);
+    const items = products.reduce<BagItem[]>((bag, product) => changeBag(bag, { action: "add", productId: product.id }), []);
+    expect(items).toHaveLength(5);
+    expect(subtotalFor(items)).toBe(17550);
+  });
+  it("blocks adding or setting the sold-out speaker but allows its removal", () => {
+    const productId = "caixa-som-inova";
+    expect(() => changeBag([], { action: "add", productId })).toThrow("esgotado");
+    expect(() => changeBag([{ productId, quantity: 1 }], { action: "set", productId, quantity: 2 })).toThrow("esgotado");
+    expect(changeBag([{ productId, quantity: 1 }], { action: "set", productId, quantity: 0 })).toEqual([]);
+  });
+  it("rejects old speaker bags before quoting or creating a new order", () => {
+    expect(() => assertPurchasable([{ productId: "caixa-som-inova" }])).toThrow("esgotado");
+    expect(() => assertPurchasable([{ productId: id }])).not.toThrow();
+  });
+  it("does not recommend the sold-out speaker", () => {
+    expect(sanitizeRecommendations([{ productId: "caixa-som-inova", reason: "Som" }])).toEqual([]);
   });
   it("uses the six product prices confirmed by Murilo on 21/12/2026", () => {
     expect(availableProducts.map((product) => ({ id: product.id, priceCents: product.priceCents }))).toEqual([

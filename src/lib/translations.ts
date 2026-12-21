@@ -2,6 +2,8 @@ import { premiumTranslations } from "./premium-translations";
 
 export const translations: Record<string, { en: string; es: string }> = {
   ...premiumTranslations,
+  "Esgotado": { en: "Sold out", es: "Agotado" },
+  "Remova o produto esgotado da sacola para continuar.": { en: "Remove the sold-out product from your bag to continue.", es: "Retira el producto agotado de la bolsa para continuar." },
   "Fone esquerdo": { en: "Left earbud", es: "Auricular izquierdo" },
   "Fone direito": { en: "Right earbud", es: "Auricular derecho" },
   "Esquerdo": { en: "Left", es: "Izquierdo" },

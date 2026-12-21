@@ -38,7 +38,7 @@ function AvailableAd({ product, index, onAdd }: { product: AvailableProduct; ind
   return <motion.article ref={ref} data-testid="available-ad" initial={false} whileInView={reduced ? { opacity: 1, y: 0 } : { opacity: [0.001, 1], y: [60, 0] }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: reduced ? 0 : 0.9, delay: reduced ? 0 : (index % 2) * 0.12, ease: [0.22, 1, 0.36, 1] }} className="premium-surface relative flex flex-col overflow-hidden rounded-3xl border border-border p-8">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <span className="text-xs uppercase tracking-[0.2em] text-primary">{t(product.tag)}</span>
-      <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">{t("Disponível para pedido")}{hasDiscount ? ` · -${off}%` : ""}</span>
+      <span className={`rounded-full px-3 py-1 text-xs font-semibold ${product.soldOut ? "bg-secondary text-muted-foreground" : "bg-primary text-primary-foreground"}`}>{t(product.soldOut ? "Esgotado" : "Disponível para pedido")}{hasDiscount && !product.soldOut ? ` · -${off}%` : ""}</span>
     </div>
     <div className="relative my-6 flex h-64 items-center justify-center">
       <div aria-hidden className="spotlight-glow absolute inset-[15%] rounded-full opacity-70" />
@@ -53,7 +53,7 @@ function AvailableAd({ product, index, onAdd }: { product: AvailableProduct; ind
     <div className="mt-auto pt-6">
       {hasDiscount && <p className="text-xs font-semibold uppercase tracking-widest text-primary">{t(product.promo)}</p>}
       <p className="mb-4 mt-1">{hasDiscount && <span className="mr-3 text-sm text-muted-foreground line-through">{formatBRL(product.oldPriceCents ?? product.priceCents)}</span>}<span className="text-3xl font-semibold">{formatBRL(product.priceCents)}</span></p>
-      <button type="button" onClick={onAdd} className="shine inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-medium text-primary-foreground transition hover:scale-[1.03]"><ShoppingBag aria-hidden className="size-4" />{t("Adicionar à sacola")}</button>
+      <button type="button" disabled={product.soldOut} onClick={onAdd} className="shine inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-medium text-primary-foreground transition hover:scale-[1.03] disabled:cursor-not-allowed disabled:bg-secondary disabled:text-muted-foreground disabled:hover:scale-100"><ShoppingBag aria-hidden className="size-4" />{t(product.soldOut ? "Esgotado" : "Adicionar à sacola")}</button>
     </div>
   </motion.article>;
 }

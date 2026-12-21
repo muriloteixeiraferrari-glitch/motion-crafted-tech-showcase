@@ -15,7 +15,7 @@ export function sanitizeRecommendations(raw: unknown): Recommendation[] {
     .array(z.object({ productId: z.string(), reason: z.string() }))
     .safeParse(raw);
   if (!parsed.success) return [];
-  const ids = new Set(allProducts.map((p) => p.id));
+  const ids = new Set(allProducts.filter((p) => !p.soldOut).map((p) => p.id));
   const seen = new Set<string>();
   return parsed.data
     .filter((r) => ids.has(r.productId) && !seen.has(r.productId) && seen.add(r.productId))

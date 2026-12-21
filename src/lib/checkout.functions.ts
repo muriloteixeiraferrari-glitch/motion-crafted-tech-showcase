@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { productById, subtotalFor } from "@/lib/catalog";
+import { assertPurchasable, productById, subtotalFor } from "@/lib/catalog";
 import { bagFingerprint, bagItemsSchema } from "@/lib/bag";
 import { carrierOptions, ORIGIN_POSTAL_CODE, shippingPackages } from "@/lib/shipping";
 import { couponCodeSchema } from "@/lib/coupon";
@@ -16,6 +16,7 @@ export const estimateDelivery = createServerFn({ method: "POST" })
       const { currentBag } = await import("./bag.server");
       const bag = await currentBag();
       if (!bag.items.length) return { ok: false, error: "Adicione um produto à sacola antes de calcular o frete." };
+      try { assertPurchasable(bag.items); } catch (error) { return { ok: false, error: error instanceof Error ? error.message : "Produto indisponível." }; }
       if (data.deliveryMethod === "pickup") {
         const { data: quote, error } = await bag.db.from("delivery_quotes").insert({
           bag_id: bag.id, quoted_items: bag.items, postal_code: data.postalCode, street: data.street, street_number: data.streetNumber,
@@ -69,6 +70,7 @@ export const createOrder = createServerFn({ method: "POST" })
         return { ok: false, error: "Um produto da sacola não está mais disponível." };
       }
       const subtotalCents = subtotalFor(data.items);
+      try { assertPurchasable(data.items); } catch (error) { return { ok: false, error: error instanceof Error ? error.message : "Produto indisponível." }; }
       const { currentBag } = await import("./bag.server");
       const bag = await currentBag();
       const supabaseAdmin = bag.db;

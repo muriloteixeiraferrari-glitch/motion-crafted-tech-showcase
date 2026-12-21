@@ -7,6 +7,7 @@ export type StoreProduct = {
   tag: string;
   price: string;
   priceCents: number;
+  soldOut?: boolean;
   oldPrice?: string | undefined;
   oldPriceCents?: number | undefined;
   desc: string;
@@ -24,6 +25,7 @@ const additionalStoreProducts: StoreProduct[] = availableProducts.map((product) 
   tag: product.tag,
   price: formatBRL(product.priceCents),
   priceCents: product.priceCents,
+  soldOut: product.soldOut === true,
   oldPrice: product.oldPriceCents === undefined ? undefined : formatBRL(product.oldPriceCents),
   oldPriceCents: product.oldPriceCents,
   desc: product.desc,
@@ -42,4 +44,12 @@ export function subtotalFor(items: Array<{ productId: string; quantity: number }
     if (!product) throw new Error("Produto não encontrado");
     return total + product.priceCents * item.quantity;
   }, 0);
+}
+
+export function assertPurchasable(items: Array<{ productId: string }>): void {
+  for (const item of items) {
+    const product = productById(item.productId);
+    if (!product) throw new Error("Produto não encontrado");
+    if (product.soldOut) throw new Error(`${product.name}: esgotado. Remova o produto da sacola para continuar.`);
+  }
 }
