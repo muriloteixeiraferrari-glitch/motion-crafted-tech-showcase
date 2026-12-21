@@ -33,11 +33,12 @@ function AvailableAd({ product, index, onAdd }: { product: AvailableProduct; ind
   const [photo, setPhoto] = useState(0);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "center center"] });
   const scale = useTransform(scrollYProgress, [0, 1], [0.75, 1]);
-  const off = Math.round((1 - product.priceCents / product.oldPriceCents) * 100);
+  const off = product.oldPriceCents === undefined ? 0 : Math.round((1 - product.priceCents / product.oldPriceCents) * 100);
+  const hasDiscount = off > 0;
   return <motion.article ref={ref} data-testid="available-ad" initial={false} whileInView={reduced ? { opacity: 1, y: 0 } : { opacity: [0.001, 1], y: [60, 0] }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: reduced ? 0 : 0.9, delay: reduced ? 0 : (index % 2) * 0.12, ease: [0.22, 1, 0.36, 1] }} className="premium-surface relative flex flex-col overflow-hidden rounded-3xl border border-border p-8">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <span className="text-xs uppercase tracking-[0.2em] text-primary">{t(product.tag)}</span>
-      <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">{t("Disponível para pedido")} · -{off}%</span>
+      <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">{t("Disponível para pedido")}{hasDiscount ? ` · -${off}%` : ""}</span>
     </div>
     <div className="relative my-6 flex h-64 items-center justify-center">
       <div aria-hidden className="spotlight-glow absolute inset-[15%] rounded-full opacity-70" />
@@ -50,8 +51,8 @@ function AvailableAd({ product, index, onAdd }: { product: AvailableProduct; ind
     <h3 className="text-2xl font-semibold tracking-tight">{product.name}</h3>
     <p className="mt-2 text-sm text-muted-foreground">{t(product.desc)}</p>
     <div className="mt-auto pt-6">
-      <p className="text-xs font-semibold uppercase tracking-widest text-primary">{t(product.promo)}</p>
-      <p className="mb-4 mt-1"><span className="mr-3 text-sm text-muted-foreground line-through">{formatBRL(product.oldPriceCents)}</span><span className="text-3xl font-semibold">{formatBRL(product.priceCents)}</span></p>
+      {hasDiscount && <p className="text-xs font-semibold uppercase tracking-widest text-primary">{t(product.promo)}</p>}
+      <p className="mb-4 mt-1">{hasDiscount && <span className="mr-3 text-sm text-muted-foreground line-through">{formatBRL(product.oldPriceCents ?? product.priceCents)}</span>}<span className="text-3xl font-semibold">{formatBRL(product.priceCents)}</span></p>
       <button type="button" onClick={onAdd} className="shine inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-medium text-primary-foreground transition hover:scale-[1.03]"><ShoppingBag aria-hidden className="size-4" />{t("Adicionar à sacola")}</button>
     </div>
   </motion.article>;

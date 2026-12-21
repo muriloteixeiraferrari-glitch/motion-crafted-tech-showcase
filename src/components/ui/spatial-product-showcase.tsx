@@ -186,6 +186,7 @@ function ProductDetails({
 }) {
   const { t } = useLanguage();
   const item = itemVariants(reduced);
+  const hasDiscount = product.oldPriceCents !== undefined && product.oldPriceCents > product.priceCents;
   const alignment = isLeft ? "lg:items-start lg:text-left" : "lg:items-end lg:text-right";
 
   return (
@@ -219,9 +220,9 @@ function ProductDetails({
       </motion.div>
 
       <motion.div variants={item} className="mt-7">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">{t(product.promo)}</p>
+        {hasDiscount && <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">{t(product.promo)}</p>}
         <p className="mt-2 flex flex-wrap items-baseline gap-3">
-          <span className="text-sm text-muted-foreground line-through">{formatBRL(product.oldPriceCents)}</span>
+          {hasDiscount && <span className="text-sm text-muted-foreground line-through">{formatBRL(product.oldPriceCents ?? product.priceCents)}</span>}
           <span className="text-4xl font-semibold tracking-tight text-foreground">{formatBRL(product.priceCents)}</span>
         </p>
       </motion.div>

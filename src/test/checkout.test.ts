@@ -13,12 +13,23 @@ describe("Sacola e frete real", () => {
   it("adds a cable and combines repeated additions into quantities", () => {
     const first = changeBag([], { action: "add", productId: id });
     expect(changeBag(first, { action: "add", productId: id })).toEqual([{ productId: id, quantity: 2 }]);
-    expect(subtotalFor([{ productId: id, quantity: 2 }])).toBe(4980);
+    expect(subtotalFor([{ productId: id, quantity: 2 }])).toBe(7980);
   });
   it("adds all six arrived products to the regular bag at their catalog prices", () => {
     const items = availableProducts.reduce<BagItem[]>((bag, product) => changeBag(bag, { action: "add", productId: product.id }), []);
     expect(items).toHaveLength(6);
     expect(subtotalFor(items)).toBe(availableProducts.reduce((total, product) => total + product.priceCents, 0));
+  });
+  it("uses the six product prices confirmed by Murilo on 21/12/2026", () => {
+    expect(availableProducts.map((product) => ({ id: product.id, priceCents: product.priceCents }))).toEqual([
+      { id: "fone-inova-tws", priceCents: 6990 },
+      { id: "caixa-som-inova", priceCents: 8990 },
+      { id: "cabo-hmaston-lightning", priceCents: 2290 },
+      { id: "cabo-hmaston-tipo-c", priceCents: 2290 },
+      { id: "carregador-hmaston-y61-3", priceCents: 2990 },
+      { id: "carregador-hmaston-y61-2", priceCents: 2990 },
+    ]);
+    expect(subtotalFor(availableProducts.map((product) => ({ productId: product.id, quantity: 1 })))).toBe(26540);
   });
   it("removes an item when its quantity reaches zero", () => {
     expect(changeBag([{ productId: id, quantity: 1 }], { action: "set", productId: id, quantity: 0 })).toEqual([]);

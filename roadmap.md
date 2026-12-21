@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Produtos chegaram — compra direta
+- [x] Atualizar os preços do cabo 4 em 1, fone, caixinha de som, dois cabos H'Maston e dois carregadores, inclusive na sacola e sem descontos antigos inválidos
 - [x] Retirar os seis produtos de Em Breve e oferecer Adicionar à sacola, sem novas reservas
 - [x] Manter preços, fotos, IDs, animações e reservas antigas preservadas
 - [x] Atualizar catálogo, navegação, textos públicos e traduções

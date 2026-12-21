@@ -24,7 +24,7 @@ const additionalStoreProducts: StoreProduct[] = availableProducts.map((product) 
   tag: product.tag,
   price: formatBRL(product.priceCents),
   priceCents: product.priceCents,
-  oldPrice: formatBRL(product.oldPriceCents),
+  oldPrice: product.oldPriceCents === undefined ? undefined : formatBRL(product.oldPriceCents),
   oldPriceCents: product.oldPriceCents,
   desc: product.desc,
   img: product.images[0],
