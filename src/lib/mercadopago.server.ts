@@ -129,6 +129,8 @@ async function applyPayment(db: Db, payment: MpPayment): Promise<"paid" | "ignor
     .eq("id", order.id).in("status", ["awaiting_payment", "payment_reported"]).is("cancelled_at", null).select("id");
   if (writeError) throw writeError;
   if (changed?.length) {
+    const { sendPurchaseThanks } = await import('./whatsapp.server');
+    await sendPurchaseThanks(db, order.id).catch(error => console.error('Agradecimento pendente para recuperação', error));
     if (order.bag_id) {
       const { error: reminderError } = await db.from("shopping_bags").update({ whatsapp_reminder_at: null }).eq("id", order.bag_id);
       if (reminderError) throw reminderError;

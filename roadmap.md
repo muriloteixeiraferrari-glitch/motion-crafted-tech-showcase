@@ -161,3 +161,10 @@
 - [x] Aviso de cookies só nas regiões que exigem permissão, com Configurações de cookies e página de privacidade
 - [x] Conferir no navegador (computador e celular): tag bloqueada na recusa, três conversões enviadas com pagamento simulado, compra sem duplicar; 107 testes passaram
 - [ ] Publicar e confirmar no Google Ads (Metas → Conversões) que as conversões foram recebidas após visitas reais
+
+## Agradecimento após compra — WhatsApp
+- [x] Conferir conexão, recebimento verificado e modelos; robô permanece desligado
+- [x] Solicitar aprovação do modelo unnixa_pedido_confirmado à Meta (pendente)
+- [x] Guardar aviso único ao confirmar pagamento, com prazo da cotação ou retirada combinada
+- [x] Testar confirmação, prazo, consentimento, cancelamento e não duplicação (126 testes passaram; envio simulado, robô pausado e aprovação conferidos)
+- [ ] Publicar, aguardar aprovação, ativar o robô pelo painel e confirmar entrega real

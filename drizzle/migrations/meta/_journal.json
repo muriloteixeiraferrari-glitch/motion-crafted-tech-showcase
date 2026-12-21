@@ -134,6 +134,13 @@
       "when": 1797815347107,
       "tag": "0018_verify_whatsapp_consent_by_inbound_message",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797818173727,
+      "tag": "0019_queue_paid_order_whatsapp_thanks",
+      "breakpoints": true
     }
   ]
 }

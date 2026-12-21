@@ -100,7 +100,8 @@ async function eligible(db:Db,row:Outbound) {
  return !!bag&&canSendCartReminder({reminderAt:bag.whatsapp_reminder_at,remindedAt:bag.whatsapp_reminded_at,quantity:bagItemsSchema.parse(bag.items).length,hasPaidOrder:!!orders?.length},new Date())&&!!cartCouponAt(new Date());
  }
  const id=row.dedupe_key.split(':')[1]??'';
- const {data:o,error}=await db.from('orders').select('status,cancelled_at,whatsapp_notifications,shipping_status').eq('id',id).maybeSingle();checked({error});
+ const {data:o,error}=await db.from('orders').select('status,paid_at,cancelled_at,refund_recorded_at,archived_at,whatsapp_notifications,shipping_status').eq('id',id).maybeSingle();checked({error});
+ if(row.kind==='purchase_thanks' && (!o?.paid_at || o.refund_recorded_at || o.archived_at))return false;
  if(row.kind==='inactive') {
  const {data:latest,error:latestError}=await db.from('orders').select('id,paid_at').eq('status','paid').in('customer_phone',[row.phone,row.phone.startsWith('55')?row.phone.slice(2):row.phone]).is('cancelled_at',null).order('paid_at',{ascending:false}).limit(1);checked({error:latestError});
  if(!canSendInactiveReminder({latestOrderId:latest?.[0]?.id??null,queuedOrderId:id,paidAt:latest?.[0]?.paid_at??null},new Date()))return false;
@@ -147,4 +148,10 @@ export async function replyToInbound(db:Db,messageId:string) {
  if(!await botEnabled(db))return;
  await queueReply(db,messageId);
  const {data,error}=await db.from('whatsapp_outbound_messages').select('*').eq('dedupe_key',`reply:${messageId}`).eq('status','pending').maybeSingle();checked({error});if(data)await dispatch(db,data);
+}
+/** The order trigger persists this work atomically; failures remain recoverable by the hourly job. */
+export async function sendPurchaseThanks(db:Db,orderId:string) {
+ if(!await botEnabled(db))return;
+ const {data,error}=await db.from('whatsapp_outbound_messages').select('*').eq('dedupe_key',`thanks:${orderId}`).eq('status','pending').maybeSingle();checked({error});
+ if(data)await dispatch(db,data);
 }

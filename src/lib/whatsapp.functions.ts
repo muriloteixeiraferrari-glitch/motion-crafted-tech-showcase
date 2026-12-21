@@ -34,7 +34,7 @@ export const setWhatsAppBot=createServerFn({method:'POST'}).middleware([requireS
  if(normalizeWhatsAppPhone(number.display_phone_number??'')!=='573219409706')throw new Error('Confira o número Business conectado antes de ativar.');
  if(!inbox.count)throw new Error('Publique e envie uma mensagem de teste ao número Business. Ainda não recebemos uma mensagem verificada nesta loja.');
  if(settings.data?.account_blocked)throw new Error('O WhatsApp interrompeu a conexão. Confira o Business antes de ativar.');
- if(!['unnixa_rastreio','unnixa_sacola','unnixa_volte'].every(name=>templates.data?.some(t=>t.name===name&&t.status==='APPROVED'&&t.language==='pt_BR')))throw new Error('Os três modelos precisam estar aprovados pelo Meta antes de ativar.');
+ if(!['unnixa_rastreio','unnixa_sacola','unnixa_volte','unnixa_pedido_confirmado'].every(name=>templates.data?.some(t=>t.name===name&&t.status==='APPROVED'&&t.language==='pt_BR')))throw new Error('Os quatro modelos, incluindo o agradecimento do pedido, precisam estar aprovados pelo Meta antes de ativar.');
  }
  const {error:writeError}=await db.from('whatsapp_bot_settings').update({enabled:data.enabled,updated_at:new Date().toISOString()}).eq('id',true);if(writeError)throw writeError;
  return {enabled:data.enabled};

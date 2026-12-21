@@ -58,7 +58,7 @@ use the editor.
 
 - Address lookups follow src/hooks/AGENTS.md — why: avoid stale results.
 
-- WhatsApp consent changes require a matching inbound sender, current bag challenge and unexpired stored choice; only internal callers confirm. Signed inbox, atomic sends, SAIR, approved templates and payment checks remain — why: prevent forged consent and duplicate messages.
+- WhatsApp keeps verified bag-bound consent, signed inbox, SAIR, approved templates and atomic sends; a paid-order trigger queues one thank-you with the saved quote — why: prevent forged consent, duplicate messages and lost payment notices.
 
 - Storefront languages use translations.ts and LanguageProvider, with lang retained in router search for SSR and navigation. Translate display copy only, never catalog IDs, money, buyer data or payment payloads. Why: language changes must not affect purchases.
 - The AI product finder (recommend.server.ts) uses the Gateway responses model with a strict JSON schema and keeps only real catalog IDs — why: never recommend invented products or prices.

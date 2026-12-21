@@ -54,6 +54,10 @@ export const actOnOrder = createServerFn({ method: "POST" }).middleware([require
     if (writeError || !changed?.length) throw new Error("O pedido mudou. Atualize antes de tentar novamente.");
   }
   if (data.action === "confirm_payment" || data.action === "retry_shipping") {
+    if (data.action === "confirm_payment") {
+      const { sendPurchaseThanks } = await import('./whatsapp.server');
+      await sendPurchaseThanks(supabaseAdmin, order.id).catch(error => console.error('Agradecimento pendente para recuperação', error));
+    }
     const { sendOrderToShippingCart } = await import("./melhor-envio.server");
     await sendOrderToShippingCart(supabaseAdmin, order.id);
   }
