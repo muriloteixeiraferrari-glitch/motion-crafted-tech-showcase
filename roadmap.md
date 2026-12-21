@@ -1,5 +1,12 @@
 # Roadmap
 
+## Produtos chegaram — compra direta
+- [ ] Retirar os seis produtos de Em Breve e oferecer Adicionar à sacola, sem novas reservas
+- [ ] Manter preços, fotos, IDs, animações e reservas antigas preservadas
+- [ ] Atualizar catálogo, navegação, textos públicos e traduções
+- [ ] Cadastrar medidas reais dos seis pacotes para liberar entrega pelo Melhor Envio (aguarda Murilo)
+- [ ] Testar compra dos novos produtos no computador e celular, sem gerar pagamentos reais
+
 ## Retirada pessoal
 - [x] Adicionar retirada sem frete na sacola e preservar a escolha na cotação privada do pedido
 - [x] Impedir envio ao Melhor Envio e abrir WhatsApp Business somente após pagamento confirmado, incluindo retorno do cartão

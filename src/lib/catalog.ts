@@ -1,4 +1,5 @@
 import { cableProduct } from "@/lib/cable";
+import { availableProducts } from "@/lib/products";
 
 export type StoreProduct = {
   id: string;
