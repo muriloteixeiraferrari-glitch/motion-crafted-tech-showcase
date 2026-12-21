@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { queryOptions, useSuspenseQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { getReservations, actOnReservation } from "@/lib/reservations.functions";
+import { X } from "lucide-react";
+import { getReservations, actOnReservation, deleteReservation } from "@/lib/reservations.functions";
 import { arrivalMessage, reservationPaid, canShipReservation } from "@/lib/coming-soon";
 import { formatBRL } from "@/lib/catalog";
 import { shippingPackages } from "@/lib/shipping";
@@ -13,6 +14,12 @@ export function ReservationsPanel({ page, onPage }: { page: number; onPage: (pag
   const act = useServerFn(actOnReservation);
   const mutation = useMutation({ mutationFn: act, onSuccess: () => qc.invalidateQueries({ queryKey: ["store-reservations"] }) });
   const [ack, setAck] = useState<string | null>(null);
+  const [deleteAck, setDeleteAck] = useState<string | null>(null);
+  const remove = useServerFn(deleteReservation);
+  const deletion = useMutation({ mutationFn: remove, onSuccess: async () => {
+    setDeleteAck(null);
+    await qc.invalidateQueries({ queryKey: ["store-reservations"] });
+  } });
   const labels: Record<string, string> = { awaiting_payment: "Aguardando Pix", reserved: "Pix confirmado · aguardando chegada", ready: "Produto chegou", notified: "Aviso registrado pelo lojista", label_sending: "Preparando envio", label_created: "No carrinho do Melhor Envio", label_failed: "Envio recusado", label_unknown: "Envio incerto · conferir no Melhor Envio", cancelled: "Cancelada" };
   return <section className="mt-6 space-y-4 rounded-3xl border border-border bg-card p-5">
     <h2 className="text-xl font-semibold">Reservas · Em Breve</h2>
@@ -24,7 +31,8 @@ export function ReservationsPanel({ page, onPage }: { page: number; onPage: (pag
       const pack = shippingPackages[r.product_id];
       const phone = r.customer_phone.startsWith("55") ? r.customer_phone : `55${r.customer_phone}`;
       return <article key={r.id} className="rounded-2xl border border-border p-4" data-testid="store-reservation">
-        <div className="flex flex-wrap justify-between gap-2"><h3 className="font-semibold">{r.quantity}× {r.product_name}</h3><strong>{formatBRL(r.unit_price_cents * r.quantity)}</strong></div>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2"><div className="min-w-0"><h3 className="font-semibold">{r.quantity}× {r.product_name}</h3><strong>{formatBRL(r.unit_price_cents * r.quantity)}</strong></div><button type="button" aria-label={`Excluir reserva de ${r.product_name} · ${r.customer_name}`} title="Excluir reserva" disabled={mutation.isPending || deletion.isPending} onClick={() => { deletion.reset(); setDeleteAck(r.id); }} className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground transition hover:border-destructive hover:text-destructive disabled:opacity-40"><X className="size-4" aria-hidden="true" /></button></div>
+        {deleteAck === r.id && <div className="mt-3 rounded-xl border border-destructive p-3"><p className="text-sm">Excluir a reserva de {r.product_name} para {r.customer_name}? O registro será apagado para sempre. Isso não devolve pagamentos, não cancela etiquetas e não remove o produto da loja.</p><div className="mt-3 flex flex-wrap gap-3"><button type="button" disabled={mutation.isPending || deletion.isPending} onClick={() => deletion.mutate({ data: { reservationId: r.id, acknowledged: true } })} className="min-h-11 text-sm text-destructive disabled:opacity-40">{deletion.isPending ? "Excluindo reserva…" : "Excluir reserva definitivamente"}</button><button type="button" disabled={deletion.isPending} onClick={() => setDeleteAck(null)} className="min-h-11 text-sm text-muted-foreground">Manter reserva</button></div></div>}
         <p className="mt-1 text-sm text-primary">{r.mp_payment_status === "refunded" || r.mp_payment_status === "charged_back" ? "Pagamento devolvido ou contestado · não enviar" : labels[r.status] ?? "Em análise"}</p>
         <p className="mt-2 text-sm">{r.customer_name} · {r.customer_phone}</p>
         <p className="text-sm text-muted-foreground">{r.street}, {r.street_number} {r.complement} · {r.neighborhood}, {r.city}-{r.state} · CEP {r.postal_code}</p>
@@ -43,6 +51,7 @@ export function ReservationsPanel({ page, onPage }: { page: number; onPage: (pag
       </article>;
     })}
     {mutation.isError && <p role="alert" className="text-sm text-destructive">{mutation.error.message}</p>}
+    {deletion.isError && <p role="alert" className="text-sm text-destructive">{deletion.error.message}</p>}
     <div className="flex items-center gap-4"><button disabled={page === 0} onClick={() => onPage(Math.max(0, page - 1))} className="text-sm text-primary disabled:opacity-40">Anterior</button><span className="text-xs text-muted-foreground">Página {page + 1}</span><button disabled={!data.hasMore} onClick={() => onPage(page + 1)} className="text-sm text-primary disabled:opacity-40">Próxima</button></div>
   </section>;
 }

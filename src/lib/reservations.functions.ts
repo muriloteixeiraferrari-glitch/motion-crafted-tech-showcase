@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { reservationActionSchema, reservationPaid } from "./coming-soon";
+import { deleteReservationSchema, reservationActionSchema, reservationPaid } from "./coming-soon";
 
 export const getReservationStatus = createServerFn({ method: "POST" }).inputValidator((input: unknown) => z.object({ reservationId: z.string().uuid() }).parse(input)).handler(async ({ data }) => {
   const { currentBag } = await import("./bag.server");
@@ -27,6 +27,15 @@ export const getReservations = createServerFn({ method: "GET" }).middleware([req
     rows.push(...data);
   }
   return { rows: rows.slice(0, 25), hasMore: rows.length > 25 };
+});
+
+export const deleteReservation = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: unknown) => deleteReservationSchema.parse(input)).handler(async ({ context, data }) => {
+  const { data: allowed, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+  if (roleError || !allowed) throw new Error("Acesso exclusivo do lojista.");
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: gone, error } = await supabaseAdmin.from("reservations").delete().eq("id", data.reservationId).select("id");
+  if (error || !gone?.length) throw new Error("Não foi possível excluir a reserva. Atualize e tente novamente.");
+  return { ok: true };
 });
 
 export const actOnReservation = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: unknown) => reservationActionSchema.parse(input)).handler(async ({ context, data }) => {

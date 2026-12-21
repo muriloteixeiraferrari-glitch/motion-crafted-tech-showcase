@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const reservationActionSchema = z.object({ reservationId: z.string().uuid(), action: z.enum(["mark_arrived", "mark_notified", "create_label", "cancel"]) });
+export const deleteReservationSchema = z.object({ reservationId: z.string().uuid(), acknowledged: z.literal(true) });
 
 /** Arrival message the owner sends on WhatsApp for an existing reservation. */
 export function arrivalMessage(name: string, product: string) {
