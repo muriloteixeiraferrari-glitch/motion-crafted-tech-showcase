@@ -6,6 +6,7 @@ import { useShop } from "@/components/ShopProvider";
 import SpatialProductShowcase from "@/components/ui/spatial-product-showcase";
 import { availableProducts, earbudImages, type AvailableProduct } from "@/lib/products";
 import { formatBRL } from "@/lib/catalog";
+import { SpeakerArrivalCountdown } from "@/components/SpeakerArrivalCountdown";
 
 export function AvailableProducts() {
   const { t } = useLanguage();
@@ -54,6 +55,7 @@ function AvailableAd({ product, index, onAdd }: { product: AvailableProduct; ind
       {hasDiscount && <p className="text-xs font-semibold uppercase tracking-widest text-primary">{t(product.promo)}</p>}
       <p className="mb-4 mt-1">{hasDiscount && <span className="mr-3 text-sm text-muted-foreground line-through">{formatBRL(product.oldPriceCents ?? product.priceCents)}</span>}<span className="text-3xl font-semibold">{formatBRL(product.priceCents)}</span></p>
       <button type="button" disabled={product.soldOut} onClick={onAdd} className="shine inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-medium text-primary-foreground transition hover:scale-[1.03] disabled:cursor-not-allowed disabled:bg-secondary disabled:text-muted-foreground disabled:hover:scale-100"><ShoppingBag aria-hidden className="size-4" />{t(product.soldOut ? "Esgotado" : "Adicionar à sacola")}</button>
+      {product.id === "caixa-som-inova" && <SpeakerArrivalCountdown />}
     </div>
   </motion.article>;
 }
