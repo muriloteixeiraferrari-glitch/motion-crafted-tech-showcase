@@ -197,10 +197,7 @@ function ProductDetails({
       exit="exit"
       className={`flex flex-col items-start text-left ${alignment}`}
     >
-      <motion.p variants={item} className="text-xs font-semibold uppercase tracking-[0.24em] text-primary">
-        {t(data.label)}
-      </motion.p>
-      <motion.h3 variants={item} className="mt-3 text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
+      <motion.h3 variants={item} className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
         {product.name}
       </motion.h3>
       <motion.p variants={item} className="mt-3 text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
