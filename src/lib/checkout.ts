@@ -36,6 +36,17 @@ export const deliveryAddressSchema = z.object({
 
 export type DeliveryAddress = z.infer<typeof deliveryAddressSchema>;
 
+export const PICKUP_SERVICE_ID = "unnixa-pickup";
+export const PICKUP_WHATSAPP = "573219409706";
+export const deliveryQuoteSchema = deliveryAddressSchema.extend({ deliveryMethod: z.enum(["shipping", "pickup"]).default("shipping") });
+export function isPickupQuote(quote: { shipping_service_id?: string | null; shipping_service?: string | null } | null | undefined) {
+  return quote?.shipping_service_id === PICKUP_SERVICE_ID || quote?.shipping_service === "Retirada pessoal";
+}
+export function pickupWhatsAppUrl(order: { orderCode: string; customerName: string; customerPhone: string; formattedAddress: string; totalCents: number; items: Array<{ name: string; quantity: number }> }, confirmed = true) {
+  const text = [`Olá, Unnixa! Quero combinar a retirada pessoal do pedido ${order.orderCode}.`, confirmed ? "Pagamento confirmado pela loja." : "Por favor, confira o pagamento antes de combinar a retirada.", `Nome: ${order.customerName}`, `Telefone: ${order.customerPhone}`, `Endereço do cliente: ${order.formattedAddress}`, "Itens:", ...order.items.map(item => `• ${item.quantity}x ${item.name}`), "Retirada pessoal — sem frete.", `Total: ${formatBRL(order.totalCents)}`, "Por favor, confirme o local e o horário de retirada."].join("\n");
+  return `https://wa.me/${PICKUP_WHATSAPP}?text=${encodeURIComponent(text)}`;
+}
+
 export type ShippingQuote = {
   quoteId: string;
   service: string;
@@ -45,6 +56,7 @@ export type ShippingQuote = {
   priceCents: number;
   note: string;
   formattedAddress: string;
+  deliveryMethod?: "shipping" | "pickup";
 };
 
 export type ShippingQuoteResult =
@@ -81,6 +93,7 @@ export type CreatedOrder = {
   items: Array<{ productId: string; name: string; quantity: number; unitPriceCents: number }>;
   /** Mercado Pago Pix; null means the static Pix with manual confirmation is shown instead. */
   mercadoPago: { qrCode: string; qrBase64: string; expiresAt: string } | null;
+  deliveryMethod?: "shipping" | "pickup";
 };
 
 export type CreateOrderResult =
@@ -105,6 +118,7 @@ export function formatAddress(address: {
 }
 
 export function orderWhatsAppUrl(order: CreatedOrder): string {
+  if (order.deliveryMethod === "pickup") return pickupWhatsAppUrl(order, false);
   const items = order.items.map((item) =>
     `• ${item.quantity}x ${item.name} — ${formatBRL(item.unitPriceCents * item.quantity)}`,
   ).join("\n");

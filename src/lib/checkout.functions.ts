@@ -6,15 +6,24 @@ import { carrierOptions, ORIGIN_POSTAL_CODE, shippingPackages } from "@/lib/ship
 import { couponCodeSchema } from "@/lib/coupon";
 import { normalizeWhatsAppPhone, marketingAllowed } from "./whatsapp";
 import { orderOwnerFor } from "@/lib/account";
-import { cpfSchema, createOrderSchema, deliveryAddressSchema, formatAddress, paymentReportFor, type CreateOrderResult, type ShippingQuoteResult } from "@/lib/checkout";
+import { cpfSchema, createOrderSchema, deliveryQuoteSchema, formatAddress, isPickupQuote, PICKUP_SERVICE_ID, paymentReportFor, type CreateOrderResult, type ShippingQuoteResult } from "@/lib/checkout";
 
 export const estimateDelivery = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => deliveryAddressSchema.parse(input))
+  .inputValidator((input: unknown) => deliveryQuoteSchema.parse(input))
   .handler(async ({ data }): Promise<ShippingQuoteResult> => {
     try {
       const { currentBag } = await import("./bag.server");
       const bag = await currentBag();
       if (!bag.items.length) return { ok: false, error: "Adicione um produto à sacola antes de calcular o frete." };
+      if (data.deliveryMethod === "pickup") {
+        const { data: quote, error } = await bag.db.from("delivery_quotes").insert({
+          bag_id: bag.id, quoted_items: bag.items, postal_code: data.postalCode, street: data.street, street_number: data.streetNumber,
+          complement: data.complement || null, neighborhood: data.neighborhood, city: data.city, state: data.state,
+          min_business_days: 0, max_business_days: 0, price_cents: 0, shipping_service: "Retirada pessoal", shipping_service_id: PICKUP_SERVICE_ID, shipping_carrier: "Unnixa",
+        }).select("id").single();
+        if (error || !quote) throw error ?? new Error("Retirada não registrada");
+        return { ok: true, quotes: [{ quoteId: quote.id, service: "Retirada pessoal", carrier: "Unnixa", minBusinessDays: 0, maxBusinessDays: 0, priceCents: 0, deliveryMethod: "pickup", note: "Combine a retirada pelo WhatsApp após o pagamento confirmado.", formattedAddress: formatAddress({ street: data.street, street_number: data.streetNumber, complement: data.complement || null, neighborhood: data.neighborhood, city: data.city, state: data.state, postal_code: data.postalCode }) }] };
+      }
       const products = bag.items.map((item) => {
         const product = productById(item.productId);
         const measurements = shippingPackages[item.productId];
@@ -65,7 +74,7 @@ export const createOrder = createServerFn({ method: "POST" })
       if (bagFingerprint(bag.items) !== bagFingerprint(data.items)) return { ok: false, error: "A sacola mudou. Calcule o frete novamente." };
       const { data: quote, error: quoteError } = await supabaseAdmin
         .from("delivery_quotes")
-        .select("id, postal_code, street, street_number, complement, neighborhood, city, state, distance_km, min_business_days, max_business_days, price_cents, quoted_items, shipping_service, shipping_carrier")
+        .select("id, postal_code, street, street_number, complement, neighborhood, city, state, distance_km, min_business_days, max_business_days, price_cents, quoted_items, shipping_service, shipping_service_id, shipping_carrier")
         .eq("id", data.quoteId)
         .eq("bag_id", bag.id)
         .gt("expires_at", new Date().toISOString())
@@ -73,7 +82,8 @@ export const createOrder = createServerFn({ method: "POST" })
       if (quoteError || !quote) return { ok: false, error: "A estimativa de entrega expirou. Calcule novamente." };
 
       if (bagFingerprint(bagItemsSchema.parse(quote.quoted_items)) !== bagFingerprint(data.items)) return { ok: false, error: "Os produtos mudaram. Calcule o frete novamente." };
-      const shippingCents = quote.price_cents;
+      const pickup = isPickupQuote(quote);
+      const shippingCents = pickup ? 0 : quote.price_cents;
       const { buyerUserId } = await import("./account.server");
       const userId = await buyerUserId(supabaseAdmin);
       let coupon: { code: string; discountCents: number } | null = null;
@@ -144,6 +154,7 @@ export const createOrder = createServerFn({ method: "POST" })
           discountCents,
           totalCents,
           shippingService: `${quote.shipping_carrier} ${quote.shipping_service}`,
+          deliveryMethod: pickup ? "pickup" : "shipping",
           minBusinessDays: quote.min_business_days,
           maxBusinessDays: quote.max_business_days,
           mercadoPago,
@@ -191,19 +202,35 @@ export const checkCoupon = createServerFn({ method: "POST" })
 /** Polled by the Pix screen: asks Mercado Pago about this visitor's order and returns its state. */
 export const getOrderPaymentStatus = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({ orderId: z.string().uuid() }).parse(input))
-  .handler(async ({ data }): Promise<{ status: string | null }> => {
+  .handler(async ({ data }) => {
     const { currentBag } = await import("./bag.server");
     const bag = await currentBag();
     const read = () => bag.db.from("orders").select("status, mp_payment_id, cancelled_at").eq("id", data.orderId).eq("bag_id", bag.id).maybeSingle();
     const { data: order } = await read();
-    if (!order) return { status: null };
+    if (!order) return { status: null, pickupWhatsAppUrl: null };
     if (!order.cancelled_at && ["awaiting_payment", "payment_reported"].includes(order.status)) {
       const { checkOrderPayment } = await import("./mercadopago.server");
       await checkOrderPayment(bag.db, data.orderId).catch((error) => console.error("Payment check failed", error));
-      const { data: fresh } = await read();
-      return { status: fresh?.status ?? order.status };
+      const { readPickupPayment } = await import("./pickup.server");
+      return readPickupPayment(bag.db, bag.id, data.orderId);
     }
-    return { status: order.status };
+    const { readPickupPayment } = await import("./pickup.server");
+    return readPickupPayment(bag.db, bag.id, data.orderId);
+  });
+
+export const getPickupPaymentReturn = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => z.object({ orderCode: z.string().min(1).max(80) }).parse(input))
+  .handler(async ({ data }) => {
+    const { currentBag } = await import("./bag.server");
+    const bag = await currentBag();
+    const { data: order, error } = await bag.db.from("orders").select("id, status, cancelled_at, delivery_quotes(shipping_service_id)").eq("order_code", data.orderCode).eq("bag_id", bag.id).maybeSingle();
+    if (error || !order || !isPickupQuote(order.delivery_quotes)) return { status: null, pickupWhatsAppUrl: null };
+    if (!order.cancelled_at && ["awaiting_payment", "payment_reported"].includes(order.status)) {
+      const { checkOrderPayment } = await import("./mercadopago.server");
+      await checkOrderPayment(bag.db, order.id).catch(() => undefined);
+    }
+    const { readPickupPayment } = await import("./pickup.server");
+    return readPickupPayment(bag.db, bag.id, order.id);
   });
 
 /** Opens Mercado Pago's own page for credit or debit card payment of this visitor's order. */

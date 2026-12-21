@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { orderWhatsAppUrl, type CreatedOrder } from "@/lib/checkout";
 import { getOrderPaymentStatus, reportOrderPayment } from "@/lib/checkout.functions";
+import { PickupHandoff } from "./PickupHandoff";
 import { CancellationRequest } from "@/components/CancellationRequest";
 import {
   Dialog,
@@ -85,7 +86,7 @@ export function PixCheckout({
   const statusQuery = useQuery({
     queryKey: ["order-payment", order?.orderId],
     queryFn: () => checkStatus({ data: { orderId: order!.orderId } }),
-    enabled: open && !!order && !!mp,
+    enabled: open && !!order,
     refetchInterval: (query) => (query.state.data?.status === "paid" ? false : 5000),
   });
   const paid = statusQuery.data?.status === "paid";
@@ -146,8 +147,9 @@ export function PixCheckout({
           </div>
         )}
 
-        {order && <p className="text-xs text-muted-foreground">Entrega: {order.formattedAddress}. Total inclui produtos e frete. {mp ? t("O pagamento é confirmado automaticamente pelo Mercado Pago.") : t("A loja confirma o pagamento após conferir o comprovante.")}</p>}
-        {paid && <div role="status" className="rounded-2xl border border-primary bg-primary/10 p-4 text-center"><p className="font-semibold text-primary">{t("Pagamento confirmado!")}</p><p className="mt-1 text-sm text-muted-foreground">Recebemos seu Pix. Seu pedido {order?.orderCode} já está sendo preparado para envio; acompanhe em Minha conta.</p></div>}
+        {order?.deliveryMethod === "pickup" && <PickupHandoff url={statusQuery.data?.pickupWhatsAppUrl ?? null} status={statusQuery.data?.status ?? null} />}
+        {order && <p className="text-xs text-muted-foreground">{order.deliveryMethod === "pickup" ? t("Endereço do cliente") : t("Entrega")}: {order.formattedAddress}. {order.deliveryMethod === "pickup" ? t("Retirada pessoal sem cobrança de frete.") : "Total inclui produtos e frete."} {mp ? t("O pagamento é confirmado automaticamente pelo Mercado Pago.") : t("A loja confirma o pagamento após conferir o comprovante.")}</p>}
+        {paid && <div role="status" className="rounded-2xl border border-primary bg-primary/10 p-4 text-center"><p className="font-semibold text-primary">{t("Pagamento confirmado!")}</p><p className="mt-1 text-sm text-muted-foreground">{order?.deliveryMethod === "pickup" ? t("Pagamento confirmado. Combine a retirada pelo WhatsApp Business.") : <>Recebemos seu Pix. Seu pedido {order?.orderCode} já está sendo preparado para envio; acompanhe em Minha conta.</>}</p></div>}
 
         <div className="flex justify-center rounded-2xl border border-border bg-white p-4">
           {qr ? (

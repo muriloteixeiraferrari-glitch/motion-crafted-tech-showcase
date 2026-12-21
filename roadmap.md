@@ -1,5 +1,11 @@
 # Roadmap
 
+## Retirada pessoal
+- [ ] Adicionar retirada sem frete na sacola e preservar a escolha no pedido
+- [ ] Impedir envio ao Melhor Envio e abrir WhatsApp Business somente após pagamento confirmado, incluindo cartão
+- [ ] Confirmar local de retirada com Murilo e conferir regras e telas no computador e celular
+- [x] Murilo escolheu combinar local e horário pelo WhatsApp, sem endereço fixo de retirada
+
 ## Planilha de controle da loja no Excel
 - [x] Conectar o Excel de Murilo e conferir acesso ao OneDrive
 - [x] Montar nove abas com sete produtos, dois pedidos e duas reservas reais; estoque não informado fica em branco

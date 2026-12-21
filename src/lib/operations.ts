@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isPickupQuote } from "./checkout";
 
 export const orderStatusLabel: Record<string, string> = {
   awaiting_payment: "Aguardando Pix", payment_reported: "Pix informado — conferir no banco",
@@ -53,6 +54,6 @@ export function parseTracking(payload: unknown) {
 }
 export const cancellationSchema = z.object({ orderId: z.string().uuid(), reason: z.string().trim().min(5, "Descreva o motivo em pelo menos 5 caracteres.").max(500) });
 
-export function canSubmitShipping(order: { status: string; cancelled_at: string | null; cancellation_requested_at: string | null; shipping_cart_id: string | null; shipping_submission_state: string }) {
-  return !order.cancelled_at && !order.cancellation_requested_at && !order.shipping_cart_id && order.status === "paid" && ["idle", "failed"].includes(order.shipping_submission_state);
+export function canSubmitShipping(order: { status: string; cancelled_at: string | null; cancellation_requested_at: string | null; shipping_cart_id: string | null; shipping_submission_state: string; delivery_quotes?: { shipping_service_id?: string | null; shipping_service?: string | null } | null }) {
+  return !isPickupQuote(order.delivery_quotes) && !order.cancelled_at && !order.cancellation_requested_at && !order.shipping_cart_id && order.status === "paid" && ["idle", "failed"].includes(order.shipping_submission_state);
 }

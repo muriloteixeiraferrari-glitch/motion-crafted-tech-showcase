@@ -2,6 +2,7 @@ import { z } from "zod";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { adminActionSchema, cancellationSchema, canRequestCancellation, operationChanges } from "./operations";
+import { isPickupQuote } from "./checkout";
 
 export const getStoreAccess = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { data, error } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
@@ -23,8 +24,9 @@ export const actOnOrder = createServerFn({ method: "POST" }).middleware([require
   const { data: allowed, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
   if (roleError || !allowed) throw new Error("Acesso exclusivo do lojista.");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data: order, error } = await supabaseAdmin.from("orders").select("*").eq("id", data.orderId).single();
+  const { data: order, error } = await supabaseAdmin.from("orders").select("*, delivery_quotes(shipping_service_id)").eq("id", data.orderId).single();
   if (error || !order) throw new Error("Pedido não encontrado.");
+  if (data.action === "retry_shipping" && isPickupQuote(order.delivery_quotes)) throw new Error("Este pedido é de retirada pessoal, sem transportadora.");
   if (data.action === "retry_shipping" && !["idle", "failed"].includes(order.shipping_submission_state)) throw new Error("A tentativa anterior está em andamento ou teve resultado incerto. Confira o carrinho do Melhor Envio; o reenvio está bloqueado para evitar duplicação.");
   const mpRefund = data.action === "record_refund" && !!order.mp_payment_id && order.mp_payment_status === "approved";
   const changes = operationChanges(order, data.action, new Date().toISOString(), context.userId);
