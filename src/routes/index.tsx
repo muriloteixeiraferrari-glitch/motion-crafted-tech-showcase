@@ -1,23 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, useScroll, useSpring, useTransform } from "framer-motion";
-import { useRef } from "react";
-import { ArrowRight, BadgePercent, Cable, CreditCard, MessageCircle, ShieldCheck, Sparkles, Truck } from "lucide-react";
+import { ArrowRight, BadgePercent, CreditCard, MessageCircle, ShieldCheck, Sparkles, Truck } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useShop } from "@/components/ShopProvider";
 import { CableAd } from "@/components/CableAd";
-import { AppleSpotlight } from "@/components/AppleSpotlight";
 import { ProductFinder } from "@/components/ProductFinder";
 import { PromoCountdown } from "@/components/PromoCountdown";
-import { StickyBuyBar } from "@/components/StickyBuyBar";
 import { AvailableProducts } from "@/components/AvailableProducts";
 import { Reveal } from "@/components/Reveal";
 import { cableProduct } from "@/lib/cable";
-import cableHero640 from "@/assets/altomex-clean-640.webp.asset.json";
-import cableHero960 from "@/assets/altomex-clean-960.webp.asset.json";
-
-const cableHeroSrcSet = `${cableHero640.url} 640w, ${cableHero960.url} 960w, ${cableProduct.img} 1200w`;
-const cableHeroSizes = "(min-width: 1024px) 440px, 76vw";
-
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
   head: () => ({ meta: [
@@ -30,7 +21,6 @@ export const Route = createFileRoute("/")({
     { name: "twitter:card", content: "summary_large_image" },
   ], links: [
     { rel: "canonical", href: "https://unnixa.com.br/" },
-    { rel: "preload", as: "image", href: cableProduct.img, imageSrcSet: cableHeroSrcSet, imageSizes: cableHeroSizes, media: "(min-width: 1024px)", fetchPriority: "high" },
   ] }),
   component: Index,
 });
@@ -45,14 +35,9 @@ const benefits = [
 function Index() {
   const { t, language } = useLanguage();
   const { addItem } = useShop();
-  const heroRef = useRef<HTMLElement>(null);
   const { scrollYProgress, scrollY } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 90, damping: 24 });
   const titleScroll = useSpring(scrollY, { stiffness: 100, damping: 26 });
-  const { scrollYProgress: hero } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
-  const productY = useTransform(hero, [0, 1], [0, 100]);
-  const productScale = useTransform(hero, [0, 1], [1, 0.88]);
-  const productRotate = useTransform(hero, [0, 1], [-3, 4]);
   const titleLeft = useTransform(titleScroll, [0, 400], ["0%", "-10%"]);
   const titleRight = useTransform(titleScroll, [0, 400], ["0%", "10%"]);
   const blobY = useTransform(progress, [0, 1], [0, 900]);
@@ -72,13 +57,11 @@ function Index() {
         <motion.div style={{ y: blob2Y, x: blob2X }} className="blob inset-0 opacity-35 [animation-duration:9s] motion-reduce:transform-none!" />
       </div>
 
-      <StickyBuyBar onBuy={() => addItem(cableProduct.id)} />
-
-      <section ref={heroRef} className="store-intro relative mx-auto max-w-7xl px-5 pb-20 pt-8 sm:px-6 lg:pb-24 lg:pt-14">
+      <section className="store-intro relative mx-auto max-w-7xl px-5 pb-20 pt-8 sm:px-6 lg:pb-24 lg:pt-14">
         <div aria-hidden className="soft-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-[80%] opacity-45" />
         <div aria-hidden className="pointer-events-none absolute -left-40 top-20 -z-10 size-96 rounded-full bg-primary/10 blur-3xl" />
-        <div className="grid min-h-[calc(100svh-9rem)] items-center gap-12 lg:min-h-[min(68rem,calc(100svh-9rem))] lg:grid-cols-[1.02fr_.98fr] lg:gap-16">
-          <div className="relative z-10 py-8 text-center lg:text-left">
+        <div className="grid min-h-[calc(100svh-9rem)] items-center gap-12 lg:min-h-[min(68rem,calc(100svh-9rem))] lg:gap-16">
+          <div className="relative z-10 mx-auto max-w-4xl py-8 text-center">
             <div className="hero-rise inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-4 py-2 text-xs font-medium text-muted-foreground shadow-sm backdrop-blur">
               <Sparkles aria-hidden className="size-3.5 text-primary" />{t("Tecnologia para acompanhar o seu ritmo")}
             </div>
@@ -91,58 +74,25 @@ function Index() {
                 <span className="hero-rise block" style={{ animationDelay: "0.16s" }}>in your <span className="text-primary">hands</span></span>
               </motion.span>
             </h1>
-            <p className="hero-rise mx-auto mt-8 max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl lg:mx-0" style={{ animationDelay: "0.25s" }}>
+            <p className="hero-rise mx-auto mt-8 max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl" style={{ animationDelay: "0.25s" }}>
               {t("Tecnologia útil, design que chama atenção e uma experiência de compra simples do começo à entrega.")}
             </p>
-            <div className="hero-rise mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start" style={{ animationDelay: "0.34s" }}>
-              <button type="button" onClick={() => addItem(cableProduct.id)} className="shine inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-primary-foreground shadow-lg transition hover:-translate-y-0.5 sm:w-auto">
+            <div className="hero-rise mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center" style={{ animationDelay: "0.34s" }}>
+              <a href="#produtos" className="shine inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-primary-foreground shadow-lg transition hover:-translate-y-0.5 sm:w-auto">
                 {t("comprar agora")}<ArrowRight aria-hidden className="size-4" />
-              </button>
+              </a>
               <Link to="/produtos" search={{ lang: language }} className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-border bg-card/60 px-7 py-3.5 text-sm font-medium backdrop-blur transition hover:border-primary hover:text-primary sm:w-auto">{t("Explorar produtos")}</Link>
             </div>
-            <ul className="mt-9 flex flex-wrap justify-center gap-x-5 gap-y-3 text-xs text-muted-foreground lg:justify-start">
+            <ul className="mt-9 flex flex-wrap justify-center gap-x-5 gap-y-3 text-xs text-muted-foreground ">
               <li className="inline-flex items-center gap-2"><CreditCard aria-hidden className="size-4 text-primary" />{t("Pix e cartão")}</li>
               <li className="inline-flex items-center gap-2"><Truck aria-hidden className="size-4 text-primary" />{t("Frete real pelo Melhor Envio")}</li>
               <li className="inline-flex items-center gap-2"><ShieldCheck aria-hidden className="size-4 text-primary" />{t("Garantia de 30 dias")}</li>
             </ul>
           </div>
 
-          <motion.div style={{ y: productY, scale: productScale }} className="relative mx-auto w-full max-w-[580px] motion-reduce:transform-none!">
-            <div className="product-stage relative aspect-[4/4.7] overflow-hidden rounded-[2rem] bg-ink text-ink-foreground shadow-2xl sm:rounded-[2.75rem]">
-              <div aria-hidden className="ambient-drift spotlight-glow absolute inset-[8%] rounded-full opacity-60" />
-              <div aria-hidden className="absolute inset-0 bg-linear-to-br from-ink-soft/60 via-transparent to-primary/10" />
-              <div className="absolute inset-x-6 top-6 z-20 flex items-center justify-between text-[10px] font-medium uppercase tracking-[0.22em] text-ink-muted sm:inset-x-8 sm:top-8">
-                <span>AL-599-4IN1</span><span className="text-primary">65W · 4 IN 1</span>
-              </div>
-              <motion.img
-                src={cableProduct.img}
-                alt={t("Cabo Altomex 4 em 1 trançado preto com adaptadores")}
-                width={1200}
-                height={1200}
-                srcSet={cableHeroSrcSet}
-                sizes={cableHeroSizes}
-                fetchPriority="auto"
-                decoding="async"
-                style={{ rotate: productRotate }}
-                className="absolute inset-[12%] z-10 h-[76%] w-[76%] object-contain drop-shadow-[0_35px_45px_var(--surface-shadow)] motion-reduce:transform-none!"
-              />
-              <motion.div animate={{ y: [0, -10, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }} className="absolute left-5 top-[24%] z-20 rounded-2xl border border-ink-border bg-ink-soft/75 px-4 py-3 backdrop-blur-xl motion-reduce:transform-none! sm:left-8">
-                <Cable aria-hidden className="mb-1 size-4 text-primary" /><span className="block text-lg font-semibold">{t("4 em 1")}</span><span className="text-[10px] text-ink-muted">{t("Conexões no mesmo cabo")}</span>
-              </motion.div>
-              <motion.div animate={{ y: [0, 9, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }} className="absolute right-5 top-[42%] z-20 rounded-2xl border border-ink-border bg-ink-soft/75 px-4 py-3 text-right backdrop-blur-xl motion-reduce:transform-none! sm:right-8">
-                <span className="block text-lg font-semibold">1,8 m</span><span className="text-[10px] text-ink-muted">{t("Mais liberdade")}</span>
-              </motion.div>
-              <div className="absolute inset-x-6 bottom-6 z-20 flex items-end justify-between gap-4 sm:inset-x-8 sm:bottom-8">
-                <div><p className="text-xs text-ink-muted">{t(cableProduct.tag)}</p><p className="mt-1 text-lg font-semibold sm:text-xl">{cableProduct.name}</p></div>
-                <div className="text-right"><p className="text-xs text-ink-muted line-through">{cableProduct.oldPrice}</p><p className="text-2xl font-semibold text-primary">{cableProduct.price}</p></div>
-              </div>
-            </div>
-          </motion.div>
         </div>
-        <a href="#destaque" className="mx-auto mt-10 hidden w-fit items-center gap-2 text-xs uppercase tracking-[0.2em] text-muted-foreground transition hover:text-primary lg:flex">{t("Descubra")}<span aria-hidden>↓</span></a>
+        <a href="#produtos" className="mx-auto mt-10 hidden w-fit items-center gap-2 text-xs uppercase tracking-[0.2em] text-muted-foreground transition hover:text-primary lg:flex">{t("Descubra")}<span aria-hidden>↓</span></a>
       </section>
-
-      <AppleSpotlight onBuy={() => addItem(cableProduct.id)} />
 
       <section id="produtos" className="relative mx-auto max-w-7xl px-5 py-24 sm:px-6 lg:py-32">
         <Reveal className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
