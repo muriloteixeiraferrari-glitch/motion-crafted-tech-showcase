@@ -186,5 +186,5 @@
 
 ## Segurança — dois apontamentos selecionados (21/12/2026, 03:03 UTC)
 - [x] Conferir recomendação pública com IA paga e consulta de histórico de cupons por CPF informado
-- [ ] Aguardar autorização de Murilo para exigir conta na IA e nos cupons; compras sem cupom permanecem abertas
-- [ ] Após autorização, proteger recomendações e conferir cupons pela própria conta sem consultar histórico por CPF digitado; testar e atualizar somente os dois apontamentos selecionados
+- [x] Receber autorização de Murilo para exigir conta na IA e nos cupons; compras sem cupom permanecem abertas
+- [x] Proteger recomendações e conferir cupons pela própria conta sem histórico por CPF digitado; 161 testes e prévia em computador/celular passaram; somente os dois apontamentos selecionados marcados como corrigidos

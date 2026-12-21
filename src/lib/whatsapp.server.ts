@@ -50,9 +50,9 @@ export async function processCartReminders(db:Db) {
  const {data:paid,error:paidError}=await db.from('orders').select('id').eq('bag_id',bag.id).eq('status','paid').is('cancelled_at',null).limit(1);checked({error:paidError});
  if(!phone||!coupon||!items.length||paid?.length||!await consent(db,phone)) {checked(await db.from('shopping_bags').update({whatsapp_reminder_at:null}).eq('id',bag.id));continue;}
  const {resolveCoupon}=await import('./coupon.server');
- const {data:buyer,error:buyerError}=await db.from('orders').select('user_id,customer_document').eq('bag_id',bag.id).order('created_at',{ascending:false}).limit(1).maybeSingle();checked({error:buyerError});
+ const {data:buyer,error:buyerError}=await db.from('orders').select('user_id').eq('bag_id',bag.id).order('created_at',{ascending:false}).limit(1).maybeSingle();checked({error:buyerError});
  // Skip coupon marketing when known purchase evidence says the buyer cannot use it.
- const offer=await resolveCoupon(db,coupon,subtotalFor(items),{userId:buyer?.user_id??null,cpf:buyer?.customer_document??null});
+ const offer=await resolveCoupon(db,coupon,subtotalFor(items),{userId:buyer?.user_id??null});
  if(!offer.ok) {checked(await db.from('shopping_bags').update({whatsapp_reminder_at:null}).eq('id',bag.id));continue;}
  await queue(db,`cart:${bag.id}:1`,phone,'cart_reminder','unnixa_sacola',[items.map(i=>`${i.quantity}x ${productById(i.productId)?.name??'produto'}`).join(', '),coupon]);
  }

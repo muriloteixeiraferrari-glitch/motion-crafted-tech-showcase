@@ -1,12 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { productById, subtotalFor } from "@/lib/catalog";
 import { bagFingerprint, bagItemsSchema } from "@/lib/bag";
 import { carrierOptions, ORIGIN_POSTAL_CODE, shippingPackages } from "@/lib/shipping";
 import { couponCodeSchema } from "@/lib/coupon";
 import { normalizeWhatsAppPhone, marketingAllowed } from "./whatsapp";
 import { orderOwnerFor } from "@/lib/account";
-import { cpfSchema, createOrderSchema, deliveryQuoteSchema, formatAddress, isPickupQuote, PICKUP_SERVICE_ID, paymentReportFor, type CreateOrderResult, type ShippingQuoteResult } from "@/lib/checkout";
+import { createOrderSchema, deliveryQuoteSchema, formatAddress, isPickupQuote, PICKUP_SERVICE_ID, paymentReportFor, type CreateOrderResult, type ShippingQuoteResult } from "@/lib/checkout";
 
 export const estimateDelivery = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => deliveryQuoteSchema.parse(input))
@@ -89,7 +90,7 @@ export const createOrder = createServerFn({ method: "POST" })
       let coupon: { code: string; discountCents: number } | null = null;
       if (data.couponCode) {
         const { resolveCoupon } = await import("./coupon.server");
-        const result = await resolveCoupon(supabaseAdmin, data.couponCode, subtotalCents, { userId, cpf: data.customerDocument });
+        const result = await resolveCoupon(supabaseAdmin, data.couponCode, subtotalCents, { userId });
         if (!result.ok) return { ok: false, error: result.error };
         coupon = { code: result.code, discountCents: result.discountCents };
       }
@@ -189,14 +190,13 @@ export const reportOrderPayment = createServerFn({ method: "POST" })
   });
 
 export const checkCoupon = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ code: couponCodeSchema, customerDocument: z.string().max(20).optional() }).parse(input))
-  .handler(async ({ data }): Promise<{ ok: true; code: string; discountCents: number } | { ok: false; error: string }> => {
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ code: couponCodeSchema }).parse(input))
+  .handler(async ({ data, context }): Promise<{ ok: true; code: string; discountCents: number } | { ok: false; error: string }> => {
     const { currentBag } = await import("./bag.server");
     const bag = await currentBag();
     const { resolveCoupon } = await import("./coupon.server");
-    const { buyerUserId } = await import("./account.server");
-    const cpf = cpfSchema.safeParse(data.customerDocument ?? "");
-    return resolveCoupon(bag.db, data.code, subtotalFor(bag.items), { userId: await buyerUserId(bag.db), cpf: cpf.success ? cpf.data : null });
+    return resolveCoupon(bag.db, data.code, subtotalFor(bag.items), { userId: context.userId });
   });
 
 /** Polled by the Pix screen: asks Mercado Pago about this visitor's order and returns its state. */

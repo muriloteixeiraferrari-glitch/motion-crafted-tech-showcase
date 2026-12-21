@@ -1,7 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { recommendInput } from "@/lib/recommend";
-import { recommendProducts } from "@/lib/recommend.server";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export const getRecommendations = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => recommendInput.parse(d))
-  .handler(async ({ data }) => recommendProducts(data.need, data.lang));
+  .handler(async ({ data }) => {
+    const { recommendProducts } = await import("./recommend.server");
+    return recommendProducts(data.need, data.lang);
+  });

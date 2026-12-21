@@ -48,7 +48,7 @@ use the editor.
 - Customer accounts use Cloud email/password with required email confirmation; profile/address live in `profiles` (owner-only RLS, created by signup trigger) — why: checkout prefill and order history.
 - Orders link to the buyer via `orders.user_id` resolved server-side from the bearer token (`account.server.ts`); guest checkout stays allowed — why: never trust a client-sent user id.
 - Coupons: one code per order (single `couponCode` string), validated and priced only on the server (`coupon.server.ts`), discount on products only, never shipping — why: clients cannot stack or forge discounts.
-- Coupon reuse is checked server-side per buyer by account id or CPF (couponBlockReason); unpaid orders hold a coupon 24 h, cancelled ones release it — why: guests can buy without an account.
+- AI recommendations and coupons require verified accounts; coupon history uses only account id, never submitted CPF; unpaid orders hold coupons 24 h and cancellation releases them — why: protect credits and buyer privacy; guest checkout without coupons stays allowed.
 - Only paid orders enter Melhor Envio; buyer reports never submit shipping. The helper and atomic claim require paid status — why: prevent shipping unpaid orders.
 - Store operations live in operations.functions.ts and /loja; every privileged function checks user_roles through the authenticated caller before importing an admin client — why: UI gates alone do not protect customer data.
 - Cancellation requests verify the buyer account or private bag; cancellation and refund recording are explicit merchant actions, never bank or label operations — why: static Pix cannot prove or return funds.

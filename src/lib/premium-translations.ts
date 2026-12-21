@@ -1,4 +1,6 @@
 export const premiumTranslations: Record<string, { en: string; es: string }> = {
+  "Entre na sua conta para usar a IA.": { en: "Sign in to use AI.", es: "Inicia sesión para usar la IA." },
+  "Entre na sua conta para usar um cupom.": { en: "Sign in to use a coupon.", es: "Inicia sesión para usar un cupón." },
   "Sua privacidade": { en: "Your privacy", es: "Tu privacidad" },
   "Configurações de cookies": { en: "Cookie settings", es: "Configuración de cookies" },
   "Contamos as visitas sem identificar você. Se aceitar, também medimos cliques e usamos cookies para medir os resultados dos nossos anúncios. Isso nos ajuda a melhorar o site e a medir nossa publicidade.": { en: "We count visits without identifying you. If you accept, we also measure clicks and use cookies to measure the results of our ads. This helps us improve the site and measure our advertising.", es: "Contamos las visitas sin identificarte. Si aceptas, también medimos clics y usamos cookies para medir los resultados de nuestros anuncios. Esto nos ayuda a mejorar el sitio y a medir nuestra publicidad." },

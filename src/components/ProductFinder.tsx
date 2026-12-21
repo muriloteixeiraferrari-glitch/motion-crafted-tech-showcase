@@ -7,6 +7,7 @@ import { Sparkles, ArrowUp, Loader2 } from "lucide-react";
 import { getRecommendations } from "@/lib/recommend.functions";
 import { productById } from "@/lib/catalog";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useAuth } from "@/hooks/use-auth";
 import { useShop } from "@/components/ShopProvider";
 
 const SUGGESTIONS = [
@@ -17,6 +18,7 @@ const SUGGESTIONS = [
 
 export function ProductFinder() {
   const { t, language } = useLanguage();
+  const { user } = useAuth();
   const { addItem } = useShop();
   const reduce = useReducedMotion();
   const [need, setNeed] = useState("");
@@ -25,7 +27,7 @@ export function ProductFinder() {
 
   const submit = (text: string) => {
     const value = text.trim();
-    if (value.length < 3 || mutation.isPending) return;
+    if (!user || value.length < 3 || mutation.isPending) return;
     setNeed(value);
     mutation.mutate(value);
   };
@@ -41,20 +43,21 @@ export function ProductFinder() {
           <p className="text-sm text-muted-foreground">{t("Conte o que você precisa e a nossa IA indica o produto ideal.")}</p>
         </div>
       </div>
+      {!user && <p className="mb-4 text-sm text-muted-foreground"><Link to="/entrar" search={(prev) => prev} className="text-primary underline">{t("Entre na sua conta para usar a IA.")}</Link></p>}
       <form onSubmit={(e) => { e.preventDefault(); submit(need); }} className="relative">
         <label htmlFor="finder-need" className="sr-only">{t("O que você procura?")}</label>
-        <textarea id="finder-need" value={need} maxLength={500} rows={2} onChange={(e) => setNeed(e.target.value)}
+        <textarea id="finder-need" disabled={!user} value={need} maxLength={500} rows={2} onChange={(e) => setNeed(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(need); } }}
           placeholder={t("Ex.: preciso de algo para carregar celular e fone no carro")}
           className="w-full resize-none rounded-2xl border border-border bg-background/60 px-4 py-3 pr-14 text-base outline-hidden transition focus:border-primary" />
-        <button type="submit" aria-label={t("Recomendar")} disabled={need.trim().length < 3 || mutation.isPending}
+        <button type="submit" aria-label={t("Recomendar")} disabled={!user || need.trim().length < 3 || mutation.isPending}
           className="absolute right-2.5 bottom-3.5 grid size-9 place-items-center rounded-full bg-primary text-primary-foreground transition active:scale-95 disabled:opacity-40">
           {mutation.isPending ? <Loader2 className="size-4 animate-spin" /> : <ArrowUp className="size-4" />}
         </button>
       </form>
       <div className="mt-3 flex flex-wrap gap-2">
         {SUGGESTIONS.map((s) => (
-          <button key={s} type="button" onClick={() => submit(t(s))} disabled={mutation.isPending}
+          <button key={s} type="button" onClick={() => submit(t(s))} disabled={!user || mutation.isPending}
             className="rounded-full border border-border bg-background/40 px-3 py-1.5 text-xs text-muted-foreground transition hover:border-primary hover:text-foreground">{t(s)}</button>
         ))}
       </div>
@@ -67,7 +70,7 @@ export function ProductFinder() {
             {result?.error ?? t("Não foi possível buscar recomendações agora. Tente de novo em instantes.")}
           </motion.p>
         )}
-        {!mutation.isPending && result && !result.error && (
+        {user && !mutation.isPending && result && !result.error && (
           <motion.div key={mutation.submittedAt} initial={reduce ? false : { opacity: 0, y: 16, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} className="mt-6 space-y-3">
             {result.message && <p className="text-sm text-muted-foreground">{result.message}</p>}
             {result.recommendations.map((r, i) => {
