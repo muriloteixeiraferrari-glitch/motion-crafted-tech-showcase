@@ -1,5 +1,10 @@
 # Roadmap
 
+## Planilha de controle da loja no Excel
+- [x] Conectar o Excel de Murilo e conferir acesso ao OneDrive
+- [ ] Montar abas de produtos, estoque, pedidos, pagamentos, entregas e reservas com dados reais
+- [ ] Conferir fórmulas e salvar a planilha na conta conectada, sem compartilhamento público
+
 ## E-mails da Unnixa
 - [x] Preparar envio gerenciado com notify.unnixa.com.br, dependências e prévia protegida
 - [ ] Finalizar verificação do domínio (aguarda propagação DNS em Mais → E-mails)
