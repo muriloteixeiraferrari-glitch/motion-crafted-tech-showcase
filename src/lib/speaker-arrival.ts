@@ -1,4 +1,4 @@
-export const SPEAKER_ARRIVAL_AT = "2026-12-26T19:35:00Z";
+export const SPEAKER_ARRIVAL_AT = "2026-12-31T19:35:00Z";
 
 export function speakerArrivalRemaining(now: number) {
   const seconds = Math.max(0, Math.ceil((Date.parse(SPEAKER_ARRIVAL_AT) - now) / 1000));
