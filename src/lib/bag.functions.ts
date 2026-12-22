@@ -10,7 +10,9 @@ export const updateBag = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { currentBag } = await import("./bag.server");
     const bag = await currentBag();
-    const items = changeBag(bag.items, data);
+    const { readAvailability } = await import("./availability.server");
+    const availability = data.action === "clear" || (data.action === "set" && data.quantity === 0) ? {} : await readAvailability(bag.db);
+    const items = changeBag(bag.items, data, availability);
     const increasing = items.some(item => item.quantity > (bag.items.find(old => old.productId === item.productId)?.quantity ?? 0));
     if (increasing) {
       const { checkExcelStock } = await import('./excel-stock.server');

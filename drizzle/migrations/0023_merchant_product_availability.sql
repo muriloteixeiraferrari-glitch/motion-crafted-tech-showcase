@@ -1,0 +1,10 @@
+CREATE TABLE public.product_availability (product_id text PRIMARY KEY, sold_out boolean NOT NULL DEFAULT false);
+GRANT SELECT ON public.product_availability TO anon, authenticated;
+GRANT UPDATE ON public.product_availability TO authenticated;
+GRANT ALL ON public.product_availability TO service_role;
+ALTER TABLE public.product_availability ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Public availability" ON public.product_availability FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY "Merchant updates availability" ON public.product_availability FOR UPDATE TO authenticated USING (public.has_role((SELECT auth.uid()), 'admin')) WITH CHECK (public.has_role((SELECT auth.uid()), 'admin'));
+INSERT INTO public.product_availability(product_id,sold_out) VALUES ('altomex-4-em-1',false),('fone-inova-tws',true),('caixa-som-inova',true),('cabo-hmaston-lightning',false),('cabo-hmaston-tipo-c',false),('carregador-hmaston-y61-3',false),('carregador-hmaston-y61-2',false);
+CREATE FUNCTION public.prevent_sold_out_order_item() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$ BEGIN IF EXISTS(SELECT 1 FROM public.product_availability WHERE product_id=NEW.product_id AND sold_out) THEN RAISE EXCEPTION 'PRODUCT_SOLD_OUT'; END IF; RETURN NEW; END $$;
+CREATE TRIGGER prevent_sold_out_order_item BEFORE INSERT ON public.order_items FOR EACH ROW EXECUTE FUNCTION public.prevent_sold_out_order_item();

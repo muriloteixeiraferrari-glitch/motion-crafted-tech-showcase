@@ -9,8 +9,8 @@ const FAIL = {
   es: "No pudimos obtener recomendaciones ahora. Inténtalo de nuevo en breve.",
 } as const;
 
-export async function recommendProducts(need: string, lang: keyof typeof LANG): Promise<RecommendResult> {
-  const catalog = allProducts.map(({ id, name, tag, price, desc }) => ({ id, name, tag, price, desc }));
+export async function recommendProducts(need: string, lang: keyof typeof LANG, soldOutIds?: Set<string>): Promise<RecommendResult> {
+  const catalog = allProducts.filter(product => soldOutIds ? !soldOutIds.has(product.id) : !product.soldOut).map(({ id, name, tag, price, desc }) => ({ id, name, tag, price, desc }));
   try {
     const stream = await streamResponse({
       model: "openai/gpt-6-astra",
@@ -51,7 +51,7 @@ export async function recommendProducts(need: string, lang: keyof typeof LANG): 
     const data = JSON.parse(text) as { message?: unknown; recommendations?: unknown };
     return {
       message: typeof data.message === "string" ? data.message.slice(0, 600) : "",
-      recommendations: sanitizeRecommendations(data.recommendations),
+      recommendations: sanitizeRecommendations(data.recommendations, soldOutIds),
     };
   } catch (error) {
     if (error instanceof GatewayError) console.error("recommend gateway error", error.code, error.ids);

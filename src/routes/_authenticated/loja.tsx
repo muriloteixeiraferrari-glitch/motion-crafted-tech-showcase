@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { useState } from "react";
 import { getStoreOrders, actOnOrder, syncStoreTracking } from "@/lib/operations.functions";
+import { ProductAvailabilityPanel } from "@/components/ProductAvailabilityPanel";
 import { WhatsAppPanel, whatsappPanelOptions } from "@/components/WhatsAppPanel";
 import { ReservationsPanel, reservationsOptions } from "@/components/ReservationsPanel";
 import { formatBRL } from "@/lib/catalog";
@@ -49,6 +50,7 @@ function StorePage() {
     <Link to="/conta" className="text-sm text-muted-foreground">← Minha conta</Link>
     <div className="mt-6 flex flex-wrap items-center justify-between gap-4"><div><p className="text-xs uppercase tracking-widest text-primary">Unnixa · área privada</p><h1 className="mt-2 text-3xl font-semibold">Painel da loja</h1></div><button onClick={() => refresh.mutate({})} disabled={refresh.isPending} className="rounded-full border border-border px-5 py-3 text-sm disabled:opacity-50">{refresh.isPending ? "Atualizando…" : "Atualizar acompanhamento"}</button></div>
     <section className="mt-6 premium-surface rounded-[1.75rem] border border-border p-5"><h2 className="font-semibold">Sua operação, sem adivinhação</h2><p className="mt-2 text-sm text-muted-foreground">Pedidos com Pix do Mercado Pago são confirmados sozinhos e vão direto ao carrinho do Melhor Envio. Só confira no banco os pedidos marcados como Pix manual. A etiqueta continua sendo paga e impressa no Melhor Envio. Acompanhamento consulta a situação real da etiqueta; não mostra uma localização inventada.</p><p className="mt-2 text-sm text-muted-foreground">Acompanhamento automático a cada hora. Para consultar agora, use Atualizar acompanhamento.</p><p className="mt-2 text-sm text-muted-foreground">WhatsApp Business conectado: confira a ativação abaixo. Pix automático conectado ao Mercado Pago.</p><a href="https://melhorenvio.com.br" target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm text-primary underline">Abrir Melhor Envio para pagar e imprimir</a></section>
+    <ProductAvailabilityPanel />
     <WhatsAppPanel />
     <ReservationsPanel page={reservationPage} onPage={(page) => { void navigate({ to: ".", search: (prev) => ({ ...prev, reservas: page }) }); }} />
     <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">{[

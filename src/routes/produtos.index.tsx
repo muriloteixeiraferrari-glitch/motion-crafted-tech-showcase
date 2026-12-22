@@ -32,13 +32,13 @@ const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u0
 
 function CatalogPage() {
   const { t, language } = useLanguage();
-  const { addItem } = useShop();
+  const { addItem, isSoldOut } = useShop();
   const navigate = useNavigate();
   const search = Route.useSearch();
   const q = search.q?.trim() ?? "";
   const [query, setQuery] = useState(q);
   useEffect(() => setQuery(q), [q]);
-  const filtered = catalogItems.filter((item) => !q || normalize(`${item.name} ${item.tag} ${item.desc}`).includes(normalize(q)));
+  const filtered = catalogItems.map(item => ({ ...item, soldOut: isSoldOut(item.id) })).filter((item) => !q || normalize(`${item.name} ${item.tag} ${item.desc}`).includes(normalize(q)));
 
   function submit(event: FormEvent) {
     event.preventDefault();

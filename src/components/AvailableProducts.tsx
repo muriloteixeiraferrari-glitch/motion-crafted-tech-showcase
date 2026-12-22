@@ -10,10 +10,11 @@ import { SpeakerArrivalCountdown } from "@/components/SpeakerArrivalCountdown";
 
 export function AvailableProducts() {
   const { t } = useLanguage();
-  const { addItem } = useShop();
+  const { addItem, isSoldOut } = useShop();
+  const products = availableProducts.map(product => ({ ...product, soldOut: isSoldOut(product.id) }));
   const reduced = useReducedMotion();
-  const earbuds = availableProducts.find((product) => product.id === "fone-inova-tws");
-  const otherProducts = availableProducts.filter((product) => product.id !== "fone-inova-tws");
+  const earbuds = products.find((product) => product.id === "fone-inova-tws");
+  const otherProducts = products.filter((product) => product.id !== "fone-inova-tws");
   return <section id="disponiveis" className="relative z-10 mx-auto max-w-6xl px-6 py-24">
     <motion.div initial={false} whileInView={reduced ? { opacity: 1, y: 0 } : { opacity: [0.001, 1], y: [40, 0] }} viewport={{ once: true }} transition={{ duration: reduced ? 0 : 0.9, ease: [0.22, 1, 0.36, 1] }} className="mb-14 text-center">
       <span className="soon-badge inline-flex rounded-full border border-primary/40 bg-primary/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.25em] text-primary">{t("Disponível para pedido")}</span>
@@ -55,7 +56,7 @@ function AvailableAd({ product, index, onAdd }: { product: AvailableProduct; ind
       {hasDiscount && <p className="text-xs font-semibold uppercase tracking-widest text-primary">{t(product.promo)}</p>}
       <p className="mb-4 mt-1">{hasDiscount && <span className="mr-3 text-sm text-muted-foreground line-through">{formatBRL(product.oldPriceCents ?? product.priceCents)}</span>}<span className="text-3xl font-semibold">{formatBRL(product.priceCents)}</span></p>
       <button type="button" disabled={product.soldOut} onClick={onAdd} className="shine inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-medium text-primary-foreground transition hover:scale-[1.03] disabled:cursor-not-allowed disabled:bg-secondary disabled:text-muted-foreground disabled:hover:scale-100"><ShoppingBag aria-hidden className="size-4" />{t(product.soldOut ? "Esgotado" : "Adicionar à sacola")}</button>
-      {product.id === "caixa-som-inova" && <SpeakerArrivalCountdown />}
+      {product.id === "caixa-som-inova" && product.soldOut && <SpeakerArrivalCountdown />}
     </div>
   </motion.article>;
 }

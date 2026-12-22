@@ -1,7 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { assertPurchasable, productById, subtotalFor } from "@/lib/catalog";
+import { productById, subtotalFor } from "@/lib/catalog";
+import { assertAvailable } from "./availability";
 import { bagFingerprint, bagItemsSchema } from "@/lib/bag";
 import { carrierOptions, ORIGIN_POSTAL_CODE, shippingPackages } from "@/lib/shipping";
 import { couponCodeSchema } from "@/lib/coupon";
@@ -16,7 +17,8 @@ export const estimateDelivery = createServerFn({ method: "POST" })
       const { currentBag } = await import("./bag.server");
       const bag = await currentBag();
       if (!bag.items.length) return { ok: false, error: "Adicione um produto à sacola antes de calcular o frete." };
-      try { assertPurchasable(bag.items); } catch (error) { return { ok: false, error: error instanceof Error ? error.message : "Produto indisponível." }; }
+      const { readAvailability } = await import("./availability.server");
+      try { assertAvailable(bag.items, await readAvailability(bag.db)); } catch (error) { return { ok: false, error: error instanceof Error ? error.message : "Produto indisponível." }; }
       try {
         const { checkExcelStock } = await import('./excel-stock.server');
         await checkExcelStock(bag.db, bag.items);
@@ -74,10 +76,11 @@ export const createOrder = createServerFn({ method: "POST" })
         return { ok: false, error: "Um produto da sacola não está mais disponível." };
       }
       const subtotalCents = subtotalFor(data.items);
-      try { assertPurchasable(data.items); } catch (error) { return { ok: false, error: error instanceof Error ? error.message : "Produto indisponível." }; }
       const { currentBag } = await import("./bag.server");
       const bag = await currentBag();
       const supabaseAdmin = bag.db;
+      const { readAvailability } = await import("./availability.server");
+      try { assertAvailable(data.items, await readAvailability(bag.db)); } catch (error) { return { ok: false, error: error instanceof Error ? error.message : "Produto indisponível." }; }
       if (bagFingerprint(bag.items) !== bagFingerprint(data.items)) return { ok: false, error: "A sacola mudou. Calcule o frete novamente." };
       const { data: quote, error: quoteError } = await supabaseAdmin
         .from("delivery_quotes")

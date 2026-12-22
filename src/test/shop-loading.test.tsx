@@ -9,13 +9,16 @@ const state = vi.hoisted(() => ({ hydrated: false }));
 vi.mock("@tanstack/react-router", () => ({ useHydrated: () => state.hydrated }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/components/LanguageProvider", () => ({ useLanguage: () => ({ t: (text: string) => text }) }));
+vi.mock("@/lib/availability.functions", () => ({ getProductAvailability: async () => ({ "altomex-4-em-1": false }) }));
 vi.mock("@/lib/bag.functions", () => ({ getBag: vi.fn(), updateBag: vi.fn() }));
 function Probe() {
   const shop = useShop();
   return <><h1>Loja pública</h1><p>{shop.loading ? "Carregando" : `Quantidade: ${shop.count}`}</p><button onClick={() => shop.addItem("altomex-4-em-1")}>Adicionar</button></>;
 }
 function tree() {
-  return <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><ShopProvider><Probe /></ShopProvider></QueryClientProvider>;
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client.setQueryData(["product-availability"], { "altomex-4-em-1": false });
+  return <QueryClientProvider client={client}><ShopProvider><Probe /></ShopProvider></QueryClientProvider>;
 }
 beforeEach(() => { vi.resetAllMocks(); state.hydrated = false; });
 afterEach(cleanup);

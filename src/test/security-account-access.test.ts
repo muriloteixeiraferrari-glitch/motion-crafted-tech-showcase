@@ -9,6 +9,7 @@ import { subtotalFor } from "@/lib/catalog";
 const state = vi.hoisted(() => ({ header: "", claims: vi.fn(), recommend: vi.fn(), bag: vi.fn() }));
 vi.mock("@tanstack/react-start/server", () => ({ getRequest: () => new Request("https://example.test", { headers: state.header ? { authorization: state.header } : {} }) }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: () => ({ auth: { getClaims: state.claims } }) }));
+vi.mock("@/lib/availability.server", () => ({ readAvailability: async () => ({ "altomex-4-em-1": false, "fone-inova-tws": true, "caixa-som-inova": true }) }));
 vi.mock("@/lib/recommend.server", () => ({ recommendProducts: state.recommend }));
 vi.mock("@/lib/bag.server", () => ({ currentBag: state.bag }));
 // Execute the declared server middleware, validator and handler without making external calls.
@@ -53,7 +54,7 @@ it("não usa IA com sessão inválida", async () => {
 it("permite recomendação com conta verificada", async () => {
   state.header = "Bearer valid.test.token";
   await getRecommendations({ data: { need: "cabo longo", lang: "pt" } });
-  expect(state.recommend).toHaveBeenCalledWith("cabo longo", "pt");
+  expect(state.recommend).toHaveBeenCalledWith("cabo longo", "pt", expect.any(Set));
 });
 it("consulta de cupom sem conta não lê sacola ou histórico", async () => {
   await expect(checkCoupon({ data: { code: "BEMVINDO10" } })).rejects.toThrow("Unauthorized");
@@ -78,4 +79,11 @@ it("CPF informado não muda o histórico consultado nem o desconto", async () =>
 it("uso anterior da própria conta continua bloqueando cupom", async () => {
   const d = db([{ coupon_code: "BEMVINDO10", status: "paid", cancelled_at: null, created_at: "2026-12-20T00:00:00Z" }]);
   expect((await resolveCoupon(d.client, "BEMVINDO10", 2490, { userId: "own-account" })).ok).toBe(false);
+});
+
+it("não recomenda produto marcado como esgotado pelo administrador", async () => {
+  state.header = "Bearer valid.test.token";
+  state.recommend.mockResolvedValue({ message: "ok", recommendations: [{ productId: "fone-inova-tws", reason: "Teste" }, { productId: "altomex-4-em-1", reason: "Teste" }] });
+  const result = await getRecommendations({ data: { need: "fone ou cabo", lang: "pt" } });
+  expect(result.recommendations).toEqual([{ productId: "altomex-4-em-1", reason: "Teste" }]);
 });

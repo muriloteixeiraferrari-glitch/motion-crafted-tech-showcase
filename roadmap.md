@@ -210,3 +210,8 @@
 - [x] Caixinha permanece esgotada por confirmação do dono, mesmo com saldo no Excel
 - [x] Priorizar o WhatsApp pessoal para os avisos, conforme pedido reforçado do dono
 - [x] Liberar estoque de pedidos abandonados após o vencimento do Pix ou 24 horas; pagamentos informados continuam retidos para conferência
+
+## Controle de esgotado pelo lojista
+- [x] Marcar o fone esgotado e salvar disponibilidade de todos os produtos
+- [x] Criar controles exclusivos do administrador e respeitar na vitrine, sacola e checkout
+- [x] Testar bloqueios, liberação e acesso protegido — 45 testes passaram; painel da conta administradora e vitrine móvel conferidos

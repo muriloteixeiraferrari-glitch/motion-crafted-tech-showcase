@@ -19,7 +19,7 @@ const SUGGESTIONS = [
 export function ProductFinder() {
   const { t, language } = useLanguage();
   const { user } = useAuth();
-  const { addItem } = useShop();
+  const { addItem, isSoldOut } = useShop();
   const reduce = useReducedMotion();
   const [need, setNeed] = useState("");
   const recommend = useServerFn(getRecommendations);
@@ -84,7 +84,7 @@ export function ProductFinder() {
                     <p className="font-semibold">{p.name} <span className="text-primary">{p.price}</span></p>
                     <p className="mt-1 text-sm text-muted-foreground">{r.reason}</p>
                     <div className="mt-3 flex flex-wrap gap-2">
-                      <button type="button" onClick={() => addItem(p.id)} className="rounded-full bg-primary px-4 py-1.5 text-sm text-primary-foreground transition active:scale-95">{t("Adicionar à sacola")}</button>
+                      <button type="button" disabled={isSoldOut(p.id)} onClick={() => addItem(p.id)} className="rounded-full bg-primary px-4 py-1.5 text-sm text-primary-foreground transition active:scale-95 disabled:bg-secondary disabled:text-muted-foreground">{t(isSoldOut(p.id) ? "Esgotado" : "Adicionar à sacola")}</button>
                       <Link to="/produtos/cabo-4-em-1" search={(prev) => prev} className="rounded-full border border-border px-4 py-1.5 text-sm transition hover:border-primary">{t("Ver produto")}</Link>
                     </div>
                   </div>

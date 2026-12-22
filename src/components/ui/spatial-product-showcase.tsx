@@ -230,10 +230,11 @@ function ProductDetails({
       <motion.div variants={item} className="mt-6">
         <button
           type="button"
+          disabled={product.soldOut}
           onClick={onAdd}
-          className="shine inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-semibold text-primary-foreground transition hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+          className="shine inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-semibold text-primary-foreground transition hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary disabled:cursor-not-allowed disabled:bg-secondary disabled:text-muted-foreground disabled:hover:scale-100"
         >
-          {t("Adicionar à sacola")}
+          {t(product.soldOut ? "Esgotado" : "Adicionar à sacola")}
           <ChevronRight aria-hidden size={17} />
         </button>
         <p className="mt-3 max-w-sm text-xs leading-relaxed text-muted-foreground">
@@ -262,7 +263,7 @@ function Switcher({ activeId, onToggle }: { activeId: ProductId; onToggle: (id: 
             aria-pressed={activeId === option.id}
             onClick={() => onToggle(option.id)}
             whileTap={{ scale: 0.96 }}
-            className="relative flex h-11 w-28 items-center justify-center rounded-full text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="relative flex h-11 w-28 items-center justify-center rounded-full text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:bg-secondary disabled:text-muted-foreground disabled:hover:scale-100"
           >
             {activeId === option.id && (
               <motion.span

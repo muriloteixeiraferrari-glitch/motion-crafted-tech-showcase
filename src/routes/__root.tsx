@@ -13,7 +13,7 @@ import { z } from "zod";
 import { LanguageProvider, usePrerenderSafeLanguage } from "@/components/LanguageProvider";
 import { useEffect, type ReactNode } from "react";
 
-import { ShopProvider } from "@/components/ShopProvider";
+import { ShopProvider, availabilityOptions } from "@/components/ShopProvider";
 import { BagPanel } from "@/components/BagPanel";
 import { StoreHeader } from "@/components/StoreHeader";
 import { StoreFooter } from "@/components/StoreFooter";
@@ -89,6 +89,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   staticData: { sitemap: false },
   validateSearch: z.object({ lang: z.string().optional() }).passthrough(),
+  loader: async ({ context }) => { await context.queryClient.ensureQueryData(availabilityOptions()); },
   search: { middlewares: [retainSearchParams(["lang"])] },
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.

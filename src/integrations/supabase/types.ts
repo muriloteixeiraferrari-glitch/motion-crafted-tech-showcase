@@ -393,6 +393,22 @@ export type Database = {
         }
         Relationships: []
       }
+      product_availability: {
+        Row: {
+          product_id: string
+          sold_out: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          product_id: string
+          sold_out?: boolean
+        }
+        Update: {
+          product_id?: string
+          sold_out?: boolean
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           city: string

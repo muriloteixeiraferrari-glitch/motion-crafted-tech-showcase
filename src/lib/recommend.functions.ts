@@ -7,5 +7,11 @@ export const getRecommendations = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => recommendInput.parse(d))
   .handler(async ({ data }) => {
     const { recommendProducts } = await import("./recommend.server");
-    return recommendProducts(data.need, data.lang);
+    const { readAvailability } = await import("./availability.server");
+    const { isSoldOut } = await import("./availability");
+    const availability = await readAvailability();
+    const { allProducts } = await import("./catalog");
+    const blocked = new Set(allProducts.filter(product => isSoldOut(product.id, availability)).map(product => product.id));
+    const result = await recommendProducts(data.need, data.lang, blocked);
+    return { ...result, recommendations: result.recommendations.filter(item => !isSoldOut(item.productId, availability)) };
   });
