@@ -194,3 +194,8 @@
 - [x] Conferir recomendação pública com IA paga e consulta de histórico de cupons por CPF informado
 - [x] Receber autorização de Murilo para exigir conta na IA e nos cupons; compras sem cupom permanecem abertas
 - [x] Proteger recomendações e conferir cupons pela própria conta sem histórico por CPF digitado; 161 testes e prévia em computador/celular passaram; somente os dois apontamentos selecionados marcados como corrigidos
+
+## Cupom oculto GYM15 (22/12/2026)
+- [x] Criar o cupom GYM15 com 15% de desconto sobre os produtos, sem data para terminar e um uso por conta
+- [x] Manter o código fora do site: nada na home, no catálogo ou nos avisos menciona GYM15
+- [x] Conferir no navegador: R$ 39,90 menos R$ 5,99 = R$ 33,91 na sacola; código errado recusado
