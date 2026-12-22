@@ -17,6 +17,10 @@ export const estimateDelivery = createServerFn({ method: "POST" })
       const bag = await currentBag();
       if (!bag.items.length) return { ok: false, error: "Adicione um produto à sacola antes de calcular o frete." };
       try { assertPurchasable(bag.items); } catch (error) { return { ok: false, error: error instanceof Error ? error.message : "Produto indisponível." }; }
+      try {
+        const { checkExcelStock } = await import('./excel-stock.server');
+        await checkExcelStock(bag.db, bag.items);
+      } catch (error) { return { ok: false, error: error instanceof Error ? error.message : "Estoque indisponível." }; }
       if (data.deliveryMethod === "pickup") {
         const { data: quote, error } = await bag.db.from("delivery_quotes").insert({
           bag_id: bag.id, quoted_items: bag.items, postal_code: data.postalCode, street: data.street, street_number: data.streetNumber,
@@ -106,7 +110,7 @@ export const createOrder = createServerFn({ method: "POST" })
       const { data: verifiedConsent, error: verifiedConsentError } = await supabaseAdmin.from("whatsapp_consent_requests").select("id").eq("bag_id", bag.id).eq("phone", phone ?? "").eq("allowed", true).not("confirmed_at", "is", null).maybeSingle();
       if (verifiedConsentError) throw verifiedConsentError;
       const orderCode = `NEX-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
-      const { data: order, error: orderError } = await supabaseAdmin.from("orders").insert({
+      const orderRow = {
         ...orderOwnerFor(userId),
         order_code: orderCode,
         bag_id: bag.id,
@@ -121,13 +125,11 @@ export const createOrder = createServerFn({ method: "POST" })
         total_cents: totalCents,
         coupon_code: coupon?.code ?? null,
         discount_cents: discountCents,
-      }).select("id, order_code").single();
-      if (orderError) throw orderError;
+      };
 
       const itemRows = data.items.map((item) => {
         const product = productById(item.productId)!;
         return {
-          order_id: order.id,
           product_id: product.id,
           product_name: product.name,
           unit_price_cents: product.priceCents,
@@ -135,11 +137,20 @@ export const createOrder = createServerFn({ method: "POST" })
           line_total_cents: product.priceCents * item.quantity,
         };
       });
-      const { error: itemsError } = await supabaseAdmin.from("order_items").insert(itemRows);
-      if (itemsError) {
-        await supabaseAdmin.from("orders").delete().eq("id", order.id);
-        throw itemsError;
+      const { readExcelStock } = await import('./excel-stock.server');
+      let snapshot;
+      try { snapshot = await readExcelStock(supabaseAdmin); }
+      catch (error) { return { ok: false, error: error instanceof Error ? error.message : "Estoque indisponível." }; }
+      const saved = await supabaseAdmin.rpc('create_stock_order', {
+        p_order: orderRow, p_items: itemRows, p_stock: snapshot.stock, p_applied: snapshot.applied, p_checked_at: snapshot.checkedAt,
+      });
+      if (saved.error) throw saved.error;
+      const limit = z.object({error:z.literal('STOCK_LIMIT'),product:z.string(),available:z.number()}).safeParse(saved.data);
+      if (limit.success) {
+        const { stockLimitMessage } = await import('./excel-stock');
+        return {ok:false,error:stockLimitMessage(limit.data.product,limit.data.available)};
       }
+      const order = z.object({id:z.string().uuid(),order_code:z.string()}).parse(saved.data);
       const { createPixForOrder } = await import("./mercadopago.server");
       const mercadoPago = await createPixForOrder(supabaseAdmin, { id: order.id, order_code: order.order_code, total_cents: totalCents, customer_email: data.customerEmail, customer_name: data.customerName, customer_document: data.customerDocument });
 

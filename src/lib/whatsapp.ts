@@ -107,3 +107,9 @@ export function canSendCartReminder(input: { reminderAt: string | null; reminded
 export function canSendInactiveReminder(input: { latestOrderId: string | null; queuedOrderId: string; paidAt: string | null }, now: Date): boolean {
   return input.latestOrderId === input.queuedOrderId && !!input.paidAt && Date.parse(input.paidAt) <= now.getTime() - INACTIVE_CUSTOMER_DELAY_MS;
 }
+
+/** Provider errors can contain customer identifiers; expose only known, safe next steps. */
+export function whatsappIssueMessage(error: string): string {
+ if (error.includes('currency is not configured')) return 'Configure a moeda da conta WhatsApp Business na área de pagamentos do WhatsApp Manager. A Meta bloqueou este aviso até essa configuração.';
+ return 'Há uma pendência no envio. Confira os modelos e a conexão antes de tentar novamente.';
+}

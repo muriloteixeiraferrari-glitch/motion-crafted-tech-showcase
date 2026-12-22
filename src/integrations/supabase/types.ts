@@ -871,7 +871,21 @@ export type Database = {
         }
       }
       confirm_whatsapp_consent: { Args: { p_event: string }; Returns: number }
+      create_stock_order: {
+        Args: {
+          p_applied: Json
+          p_checked_at: string
+          p_items: Json
+          p_order: Json
+          p_stock: Json
+        }
+        Returns: Json
+      }
       excel_sales_totals: { Args: Record<PropertyKey, never>; Returns: Json }
+      excel_stock_available: {
+        Args: { p_applied: Json; p_stock: Json }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

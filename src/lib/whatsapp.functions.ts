@@ -39,3 +39,11 @@ export const setWhatsAppBot=createServerFn({method:'POST'}).middleware([requireS
  const {error:writeError}=await db.from('whatsapp_bot_settings').update({enabled:data.enabled,updated_at:new Date().toISOString()}).eq('id',true);if(writeError)throw writeError;
  return {enabled:data.enabled};
 });
+
+export const retryMerchantWhatsApp = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
+ const {data:allowed,error}=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});
+ if(error||!allowed)throw new Error('Acesso exclusivo do lojista.');
+ const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
+ const {recoverMerchantWhatsApp}=await import('./whatsapp.server');
+ return recoverMerchantWhatsApp(db);
+});

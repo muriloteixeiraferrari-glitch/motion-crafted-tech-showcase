@@ -199,3 +199,13 @@
 - [x] Criar o cupom GYM15 com 15% de desconto sobre os produtos, sem data para terminar e um uso por conta
 - [x] Manter o código fora do site: nada na home, no catálogo ou nos avisos menciona GYM15
 - [x] Conferir no navegador: R$ 39,90 menos R$ 5,99 = R$ 33,91 na sacola; código errado recusado
+
+## Estoque pelo Excel e avisos de venda (22/12/2026)
+- [x] Consultar ESTOQUE ao aumentar a sacola, calcular entrega e salvar pedidos; bloquear excesso e concorrência (54 testes e sacola real conferidos)
+- [x] Corrigir recuperação dos avisos de WhatsApp e testar sem duplicar envios
+- [x] Tentar envio real e conferir retorno assinado: Meta recusou por moeda da conta não configurada; painel mostra orientação
+- [ ] Receber WhatsApp depende de o dono configurar moeda/pagamentos no WhatsApp Manager
+- [ ] Publicar as novas proteções depende da aprovação do dono
+- [ ] E-mail aguarda verificação de notify.unnixa.com.br; dono escolheu manter Gmail
+- [x] Caixinha permanece esgotada por confirmação do dono, mesmo com saldo no Excel
+- [x] Priorizar o WhatsApp pessoal para os avisos, conforme pedido reforçado do dono

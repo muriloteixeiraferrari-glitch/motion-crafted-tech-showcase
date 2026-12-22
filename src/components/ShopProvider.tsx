@@ -29,7 +29,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const value: ShopContextValue = {
     items, lines, count: items.reduce((n, item) => n + item.quantity, 0), subtotalCents: lines.reduce((n, line) => n + line.product.priceCents * line.quantity, 0),
     isBagOpen, setBagOpen, loading: bag.isPending, retryBag: () => { void bag.refetch(); },
-    busy: mutation.isPending || bag.isPending, error: bag.isError ? "Não consegui carregar a sacola. Tente novamente." : mutation.isError ? "Não consegui atualizar a sacola. Tente novamente." : null,
+    busy: mutation.isPending || bag.isPending, error: bag.isError ? "Não consegui carregar a sacola. Tente novamente." : mutation.isError ? mutation.error instanceof Error && /(?:só há \d+ unidade|sem unidades disponíveis|Não foi possível confirmar o estoque)/.test(mutation.error.message) ? mutation.error.message : "Não consegui atualizar a sacola. Tente novamente." : null,
     addItem: (productId) => { if (!mutation.isPending && !adding.current) { adding.current = true; setBagOpen(true); void queryClient.ensureQueryData(bagQueryOptions()).then(() => mutation.mutateAsync({ data: { action: "add", productId } })).then(() => { const added = productById(productId); if (added) reportAddToCart(added.priceCents); }).catch(() => { /* Query and mutation expose errors with retry controls. */ }).finally(() => { adding.current = false; }); } },
     setQuantity: (productId, quantity) => { if (!mutation.isPending && bag.data) mutation.mutate({ data: { action: "set", productId, quantity } }); },
     removeItem: (productId) => { if (!mutation.isPending && bag.data) mutation.mutate({ data: { action: "set", productId, quantity: 0 } }); },

@@ -11,6 +11,11 @@ export const updateBag = createServerFn({ method: "POST" })
     const { currentBag } = await import("./bag.server");
     const bag = await currentBag();
     const items = changeBag(bag.items, data);
+    const increasing = items.some(item => item.quantity > (bag.items.find(old => old.productId === item.productId)?.quantity ?? 0));
+    if (increasing) {
+      const { checkExcelStock } = await import('./excel-stock.server');
+      await checkExcelStock(bag.db, items);
+    }
     const { error } = await bag.db.from("shopping_bags").update({ items, whatsapp_reminder_at: items.length ? cartReminderAt(new Date()) : null, updated_at: new Date().toISOString() }).eq("id", bag.id);
     if (error) throw error;
     return items;

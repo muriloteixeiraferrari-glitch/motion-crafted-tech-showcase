@@ -148,6 +148,13 @@
       "when": 1797819692788,
       "tag": "0020_excel_sales_sync_state",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797924713405,
+      "tag": "0021_excel_stock_checkout",
+      "breakpoints": true
     }
   ]
 }

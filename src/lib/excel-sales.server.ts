@@ -2,10 +2,10 @@ import { z } from 'zod';
 import { needsSalesWrite, planSchema, salesPlan, totalsSchema } from './excel-sales';
 import type { SalesPlan } from './excel-sales';
 
-const workbookPath = '/drives/6f277c2a49a294a2/items/6F277C2A49A294A2!s539dbb0faae74ef1a84a357625e6f303/workbook/worksheets/VENDAS';
+export const workbookPath = '/drives/6f277c2a49a294a2/items/6F277C2A49A294A2!s539dbb0faae74ef1a84a357625e6f303/workbook/worksheets/VENDAS';
 const rangeSchema = z.object({ values: z.array(z.array(z.unknown())), formulas: z.array(z.array(z.unknown())) });
 
-async function excelRequest(path: string, method = 'GET', body?: unknown) {
+export async function excelRequest(path: string, method = 'GET', body?: unknown) {
   const key = process.env['MICROSOFT_EXCEL_API_KEY'];
   const gatewayKey = process.env['LOVABLE_API_KEY'];
   if (!key || !gatewayKey) throw new Error('Conexão do Excel não configurada');

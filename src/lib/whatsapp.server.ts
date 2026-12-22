@@ -149,16 +149,16 @@ async function dispatch(db:Db,row:Outbound) {
  if(row.kind==='cart_reminder')checked(await db.from('shopping_bags').update({whatsapp_reminded_at:new Date().toISOString(),whatsapp_reminder_at:null}).eq('id',row.dedupe_key.split(':')[1]??''));
 }
 export async function recoverWhatsApp(db:Db) {
- const started=Date.now();
  const {data,error}=await db.from('whatsapp_webhook_events').select('id').is('processed_at',null).lte('next_retry_at',new Date().toISOString()).order('next_retry_at').limit(3);checked({error});
  for(const ev of data??[])await processWebhookEvent(db,ev.id).catch(e=>console.error('WhatsApp recovery',e));
  if(!await botEnabled(db))return {enabled:false,events:data?.length??0};
+ const {data:messages,error:e}=await db.from('whatsapp_outbound_messages').select('*').or('status.eq.pending,and(status.eq.failed,next_retry_at.not.is.null)').or(`next_retry_at.is.null,next_retry_at.lte.${new Date().toISOString()}`).order('created_at').limit(1);checked({error:e});
+ const row=messages?.[0];if(row)await dispatch(db,row);
+ // Dispatch durable work before preparing slow reminders; they must not starve pending sale notices.
  await queueReply(db);
  await processCartReminders(db);
  await queueInactive(db);
  await queueTrackingUpdates(db);
- const {data:messages,error:e}=await db.from('whatsapp_outbound_messages').select('*').or('status.eq.pending,and(status.eq.failed,next_retry_at.not.is.null)').or(`next_retry_at.is.null,next_retry_at.lte.${new Date().toISOString()}`).order('created_at').limit(1);checked({error:e});
- const row=messages?.[0];if(row&&Date.now()-started<1300)await dispatch(db,row);
  return {enabled:true,events:data?.length??0};
 }
 export async function replyToInbound(db:Db,messageId:string) {
@@ -179,4 +179,14 @@ export async function sendMerchantSaleWhatsApp(db:Db,sale:MerchantSale) {
  if(!await botEnabled(db))return;
  const {data,error}=await db.from('whatsapp_outbound_messages').select('*').eq('dedupe_key',key).eq('status','pending').maybeSingle();checked({error});
  if(data)await dispatch(db,data);
+}
+
+/** Recover only a known-unsent owner notice; never retry an ambiguous send. */
+export async function recoverMerchantWhatsApp(db:Db) {
+ if(!await botEnabled(db))throw new Error('Ative o robô para enviar avisos de venda.');
+ const {data,error}=await db.from('whatsapp_outbound_messages').select('*').eq('kind','merchant_sale').eq('status','pending').is('provider_message_id',null).order('created_at').limit(1);checked({error});
+ const row=data?.[0];if(!row)return {message:'Não há avisos de venda aguardando envio.'};
+ await dispatch(db,row);
+ const result=await db.from('whatsapp_outbound_messages').select('status').eq('id',row.id).single();checked(result);
+ return {message:result.data?.status==='accepted'?'Aviso aceito pelo WhatsApp. A entrega será atualizada em Últimos avisos.':result.data?.status==='skipped'?'Este aviso não pode mais ser enviado; confira o estado da venda.':'O aviso ainda não foi enviado. Confira os modelos e a conexão.'};
 }
