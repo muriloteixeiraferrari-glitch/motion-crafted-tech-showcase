@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { resolveCoupon } from "@/lib/coupon.server";
 import { getRecommendations } from "@/lib/recommend.functions";
 import { checkCoupon } from "@/lib/checkout.functions";
+import { subtotalFor } from "@/lib/catalog";
 
 const state = vi.hoisted(() => ({ header: "", claims: vi.fn(), recommend: vi.fn(), bag: vi.fn() }));
 vi.mock("@tanstack/react-start/server", () => ({ getRequest: () => new Request("https://example.test", { headers: state.header ? { authorization: state.header } : {} }) }));
@@ -69,7 +70,8 @@ it("CPF informado não muda o histórico consultado nem o desconto", async () =>
   // Extra document input must be discarded by the validator.
   const input = { code: "BEMVINDO10", customerDocument: "document-of-another-person" };
   const result = await checkCoupon({ data: input });
-  expect(result).toEqual({ ok: true, code: "BEMVINDO10", discountCents: 249 });
+  // The discount is 10% of the bag's products, whatever their current price is.
+  expect(result).toEqual({ ok: true, code: "BEMVINDO10", discountCents: Math.round(subtotalFor([{ productId: "altomex-4-em-1", quantity: 1 }]) * 0.1) });
   expect(d.q.eq).toHaveBeenCalledWith("user_id", "own-account");
   expect(d.q.eq).not.toHaveBeenCalledWith("customer_document", expect.anything());
 });

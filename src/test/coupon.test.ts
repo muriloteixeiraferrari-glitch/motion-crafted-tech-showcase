@@ -27,4 +27,9 @@ describe("cupons", () => {
   it("BEMVINDO10 continua sem prazo de vencimento", () => {
     expect(discountFor({ ...base, code: "BEMVINDO10", kind: "percent", value: 10 }, 2490, new Date("2027-02-01T00:00:00Z"))).toBe(249);
   });
+  it("GYM15 desconta 15% dos produtos e não tem prazo", () => {
+    const gym = { ...base, code: "GYM15", kind: "percent", value: 15, expires_at: null };
+    expect(discountFor(gym, 6990, new Date("2026-12-22T00:00:00Z"))).toBe(1049);
+    expect(discountFor(gym, 6990, new Date("2027-06-01T00:00:00Z"))).toBe(1049);
+  });
 });
