@@ -209,3 +209,4 @@
 - [ ] E-mail aguarda verificação de notify.unnixa.com.br; dono escolheu manter Gmail
 - [x] Caixinha permanece esgotada por confirmação do dono, mesmo com saldo no Excel
 - [x] Priorizar o WhatsApp pessoal para os avisos, conforme pedido reforçado do dono
+- [x] Liberar estoque de pedidos abandonados após o vencimento do Pix ou 24 horas; pagamentos informados continuam retidos para conferência

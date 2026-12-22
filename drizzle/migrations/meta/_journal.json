@@ -155,6 +155,13 @@
       "when": 1797924713405,
       "tag": "0021_excel_stock_checkout",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797954278667,
+      "tag": "0022_release_expired_stock_holds",
+      "breakpoints": true
     }
   ]
 }
