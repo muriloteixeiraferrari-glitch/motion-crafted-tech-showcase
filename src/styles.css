@@ -1,3 +1,4 @@
+
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
@@ -113,23 +114,135 @@
   --surface-shadow: oklch(0 0 0 / 28%);
 }
 
+/* =====================================
+   ANIMAÇÕES PRINCIPAIS
+===================================== */
+
 @keyframes morph {
   0%,100% { border-radius: 42% 58% 63% 37% / 45% 40% 60% 55%; }
   33% { border-radius: 60% 40% 38% 62% / 55% 62% 38% 45%; }
   66% { border-radius: 35% 65% 52% 48% / 38% 50% 50% 62%; }
 }
-@keyframes marquee { to { transform: translateX(-50%); } }
-@keyframes hero-rise { from { transform: translateY(24px); } to { transform: none; } }
-@keyframes page-enter { from { transform: translateY(6px); } to { transform: none; } }
-@keyframes header-arrive { from { transform: translateY(-12px); } to { transform: none; } }
-@keyframes product-arrive { from { transform: translateY(28px) scale(0.97); } to { transform: none; } }
-@keyframes ambient-drift { 0%,100% { transform: translate(-3%, -2%) scale(0.96); } 50% { transform: translate(4%, 3%) scale(1.08); } }
-@keyframes menu-arrive { from { transform: translateX(-12px); } to { transform: none; } }
-@keyframes promo-glow { 0%,100% { box-shadow: 0 12px 40px color-mix(in oklab, var(--primary) 6%, transparent); } 50% { box-shadow: 0 16px 52px color-mix(in oklab, var(--primary) 18%, transparent); } }
-@keyframes shine-sweep { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(220%) skewX(-20deg); } }
-@keyframes float-y { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-18px) rotate(2deg); } }
-@keyframes ear-orbit { from { transform: rotate(0deg) translateX(var(--r)) rotate(0deg) scale(0.9); } 50% { transform: rotate(180deg) translateX(var(--r)) rotate(-180deg) scale(1.15); } to { transform: rotate(360deg) translateX(var(--r)) rotate(-360deg) scale(0.9); } }
-@keyframes soon-pulse { 0%,100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 35%, transparent); } 50% { box-shadow: 0 0 0 9px transparent; } }
+
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+@keyframes hero-rise {
+  from { transform: translateY(24px); }
+  to { transform: none; }
+}
+
+@keyframes page-enter {
+  from { transform: translateY(6px); }
+  to { transform: none; }
+}
+
+@keyframes header-arrive {
+  from { transform: translateY(-12px); }
+  to { transform: none; }
+}
+
+@keyframes product-arrive {
+  from { transform: translateY(28px) scale(0.97); }
+  to { transform: none; }
+}
+
+@keyframes ambient-drift {
+  0%,100% { transform: translate(-3%, -2%) scale(0.96); }
+  50% { transform: translate(4%, 3%) scale(1.08); }
+}
+
+@keyframes menu-arrive {
+  from { transform: translateX(-12px); }
+  to { transform: none; }
+}
+
+@keyframes promo-glow {
+  0%,100% {
+    box-shadow: 0 12px 40px color-mix(in oklab, var(--primary) 6%, transparent);
+  }
+  50% {
+    box-shadow: 0 16px 52px color-mix(in oklab, var(--primary) 18%, transparent);
+  }
+}
+
+@keyframes shine-sweep {
+  from { transform: translateX(-120%) skewX(-20deg); }
+  to { transform: translateX(220%) skewX(-20deg); }
+}
+
+@keyframes float-y {
+  0%,100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-18px) rotate(2deg); }
+}
+
+@keyframes ear-orbit {
+  from { transform: rotate(0deg) translateX(var(--r)) rotate(0deg) scale(0.9); }
+  50% { transform: rotate(180deg) translateX(var(--r)) rotate(-180deg) scale(1.15); }
+  to { transform: rotate(360deg) translateX(var(--r)) rotate(-360deg) scale(0.9); }
+}
+
+@keyframes soon-pulse {
+  0%,100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 35%, transparent); }
+  50% { box-shadow: 0 0 0 9px transparent; }
+}
+
+/* NOVAS ANIMAÇÕES */
+
+@keyframes unnixa-breathe {
+  0%,100% { opacity: 0.75; }
+  50% { opacity: 1; }
+}
+
+@keyframes unnixa-glow {
+  0%,100% {
+    box-shadow: 0 0 8px color-mix(in oklab, var(--primary) 8%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 22px color-mix(in oklab, var(--primary) 22%, transparent);
+  }
+}
+
+@keyframes unnixa-float-small {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes unnixa-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes unnixa-gradient {
+  0%,100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes unnixa-ripple {
+  0% { transform: scale(0.85); opacity: 0.5; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+@keyframes unnixa-slide-in {
+  from { opacity: 0; transform: translateX(-18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes unnixa-pop {
+  0% { opacity: 0; transform: scale(0.94); }
+  70% { transform: scale(1.015); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes unnixa-border-glow {
+  0%,100% { border-color: var(--border); }
+  50% { border-color: color-mix(in oklab, var(--primary) 40%, var(--border)); }
+}
+
+/* =====================================
+   UTILITÁRIOS
+===================================== */
 
 @utility blob {
   position: absolute;
@@ -137,75 +250,529 @@
   animation: morph 14s ease-in-out infinite;
   background: conic-gradient(from 200deg, var(--glow-orange), var(--glow-pink), var(--glow-blue), var(--glow-orange));
   filter: blur(2px);
-  &::after { content: ""; position: absolute; inset: 3%; border-radius: inherit; background: radial-gradient(circle at 45% 40%, var(--background) 55%, transparent 100%); filter: blur(14px); }
-  &::before { content: ""; position: absolute; inset: -8%; border-radius: inherit; background: inherit; filter: blur(60px); opacity: 0.35; z-index: -1; }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 3%;
+    border-radius: inherit;
+    background: radial-gradient(circle at 45% 40%, var(--background) 55%, transparent 100%);
+    filter: blur(14px);
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -8%;
+    border-radius: inherit;
+    background: inherit;
+    filter: blur(60px);
+    opacity: 0.35;
+    z-index: -1;
+  }
 }
-@utility animate-marquee { animation: marquee 30s linear infinite; }
+
+@utility animate-marquee {
+  animation: marquee 30s linear infinite;
+}
+
+/* =====================================
+   ESTILOS BASE
+===================================== */
 
 @layer base {
-  * { border-color: var(--color-border); }
-  html { scroll-behavior: smooth; scroll-padding-top: 7rem; }
-  body { font-family: var(--font-sans); overflow-x: hidden; background-color: var(--color-background); color: var(--color-foreground); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; letter-spacing: -0.011em; }
-  h1, h2, h3 { letter-spacing: -0.04em; text-wrap: balance; }
-  button:not(:disabled), [role="button"]:not([aria-disabled="true"]) { cursor: pointer; }
-  ::selection { background: color-mix(in oklab, var(--primary) 25%, transparent); }
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 7rem;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    letter-spacing: -0.011em;
+  }
+
+  h1, h2, h3 {
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 25%, transparent);
+  }
 }
 
-.store-header { background: var(--surface-glass); backdrop-filter: saturate(170%) blur(24px); box-shadow: inset 0 1px 0 var(--surface-highlight), 0 8px 30px var(--surface-shadow); transition: background 250ms, box-shadow 250ms, transform 250ms; animation: header-arrive 0.8s cubic-bezier(0.22,1,0.36,1) both; }
-.store-header.is-scrolled { background: color-mix(in oklab, var(--card) 92%, transparent); box-shadow: 0 12px 40px var(--surface-shadow); }
-.premium-surface { background: linear-gradient(145deg, var(--card), color-mix(in oklab, var(--secondary) 58%, var(--card))); box-shadow: inset 0 1px 0 var(--surface-highlight), 0 18px 50px var(--surface-shadow); }
-.product-glass-control { color: var(--foreground); border: 1px solid var(--border); background: var(--surface-glass); backdrop-filter: saturate(170%) blur(18px); box-shadow: inset 0 1px 0 var(--surface-highlight), 0 6px 20px var(--surface-shadow); transition: transform 250ms cubic-bezier(0.22,1,0.36,1), box-shadow 250ms, border-color 250ms; }
-button.product-glass-control:hover { transform: translateY(-2px); border-color: color-mix(in oklab, var(--primary) 45%, var(--border)); }
-button.product-glass-control:active { transform: scale(0.96); }
-button.product-glass-control:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
-.store-header a, .premium-surface button, #contato a { transition-duration: 250ms; transition-timing-function: cubic-bezier(0.22,1,0.36,1); }
-section[id] { scroll-margin-top: 7rem; }
-.store-intro h1 { font-weight: 650; letter-spacing: -0.07em; }
-.hero-rise { animation: hero-rise 0.9s cubic-bezier(0.22,1,0.36,1) both; }
-.page-enter { animation: page-enter 0.45s cubic-bezier(0.22,1,0.36,1) both; }
-.product-stage { animation: product-arrive 1.2s cubic-bezier(0.22,1,0.36,1) both; }
-.ambient-drift { animation: ambient-drift 12s ease-in-out 3; }
-.store-intro button svg, #contato a svg { transition: transform 300ms cubic-bezier(0.22,1,0.36,1); }
-.store-intro button:active, #contato a:active { scale: 0.97; }
-.store-header nav a { position: relative; }
-.store-header nav a::after { content: ""; position: absolute; inset-inline: 0; bottom: -5px; height: 2px; border-radius: 2px; background: var(--primary); transform: scaleX(0); transform-origin: left; transition: transform 300ms cubic-bezier(0.22,1,0.36,1); }
-.store-header nav a:focus-visible::after { transform: scaleX(1); }
-@media (hover: hover) {
-  .store-header nav a:hover::after { transform: scaleX(1); }
-  .store-intro button:hover svg, #contato a:hover svg { transform: translateX(4px); }
-  .product-glass-control:hover svg { transform: scale(1.12); }
+/* =====================================
+   CABEÇALHO E SUPERFÍCIES
+===================================== */
+
+.store-header {
+  background: var(--surface-glass);
+  backdrop-filter: saturate(170%) blur(24px);
+  box-shadow: inset 0 1px 0 var(--surface-highlight), 0 8px 30px var(--surface-shadow);
+  transition: background 250ms, box-shadow 250ms, transform 250ms;
+  animation: header-arrive 0.8s cubic-bezier(0.22,1,0.36,1) both;
 }
-.product-glass-control svg { transition: transform 250ms cubic-bezier(0.22,1,0.36,1); }
+
+.store-header.is-scrolled {
+  background: color-mix(in oklab, var(--card) 92%, transparent);
+  box-shadow: 0 12px 40px var(--surface-shadow);
+}
+
+.premium-surface {
+  background: linear-gradient(145deg, var(--card), color-mix(in oklab, var(--secondary) 58%, var(--card)));
+  box-shadow: inset 0 1px 0 var(--surface-highlight), 0 18px 50px var(--surface-shadow);
+}
+
+.product-glass-control {
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  background: var(--surface-glass);
+  backdrop-filter: saturate(170%) blur(18px);
+  box-shadow: inset 0 1px 0 var(--surface-highlight), 0 6px 20px var(--surface-shadow);
+  transition: transform 250ms cubic-bezier(0.22,1,0.36,1), box-shadow 250ms, border-color 250ms;
+}
+
+button.product-glass-control:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in oklab, var(--primary) 45%, var(--border));
+}
+
+button.product-glass-control:active {
+  transform: scale(0.96);
+}
+
+button.product-glass-control:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.store-header a,
+.premium-surface button,
+#contato a {
+  transition-duration: 250ms;
+  transition-timing-function: cubic-bezier(0.22,1,0.36,1);
+}
+
+section[id] {
+  scroll-margin-top: 7rem;
+}
+
+.store-intro h1 {
+  font-weight: 650;
+  letter-spacing: -0.07em;
+}
+
+.hero-rise {
+  animation: hero-rise 0.9s cubic-bezier(0.22,1,0.36,1) both;
+}
+
+.page-enter {
+  animation: page-enter 0.45s cubic-bezier(0.22,1,0.36,1) both;
+}
+
+.product-stage {
+  animation: product-arrive 1.2s cubic-bezier(0.22,1,0.36,1) both;
+}
+
+.ambient-drift {
+  animation: ambient-drift 12s ease-in-out 3;
+}
+
+.store-intro button svg,
+#contato a svg {
+  transition: transform 300ms cubic-bezier(0.22,1,0.36,1);
+}
+
+.store-intro button:active,
+#contato a:active {
+  scale: 0.97;
+}
+
+.store-header nav a {
+  position: relative;
+}
+
+.store-header nav a::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -5px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 300ms cubic-bezier(0.22,1,0.36,1);
+}
+
+.store-header nav a:focus-visible::after {
+  transform: scaleX(1);
+}
+
+@media (hover: hover) {
+  .store-header nav a:hover::after {
+    transform: scaleX(1);
+  }
+
+  .store-intro button:hover svg,
+  #contato a:hover svg {
+    transform: translateX(4px);
+  }
+
+  .product-glass-control:hover svg {
+    transform: scale(1.12);
+  }
+}
+
+.product-glass-control svg {
+  transition: transform 250ms cubic-bezier(0.22,1,0.36,1);
+}
+
 @media (max-width: 1023px) {
-  .store-header nav a { animation: menu-arrive 0.5s cubic-bezier(0.22,1,0.36,1) both; }
+  .store-header nav a {
+    animation: menu-arrive 0.5s cubic-bezier(0.22,1,0.36,1) both;
+  }
+
   .store-header nav a:nth-child(2) { animation-delay: 40ms; }
   .store-header nav a:nth-child(3) { animation-delay: 80ms; }
   .store-header nav a:nth-child(4) { animation-delay: 120ms; }
   .store-header nav a:nth-child(5) { animation-delay: 160ms; }
-  .store-header nav a::after { display: none; }
+
+  .store-header nav a::after {
+    display: none;
+  }
 }
-.apple-link { color: var(--primary); transition: opacity 250ms; }
-.apple-link:hover { text-decoration: underline; text-underline-offset: 4px; }
-.spotlight-glow { background: radial-gradient(circle, color-mix(in oklab, var(--primary) 42%, transparent), transparent 70%); filter: blur(40px); }
-.soft-grid { background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px); background-size: 48px 48px; mask-image: linear-gradient(to bottom, black, transparent 85%); }
-.promo-glow { animation: promo-glow 3.2s ease-in-out infinite; }
-.shine { position: relative; overflow: hidden; }
-.shine::after { content: ""; position: absolute; inset: 0; width: 35%; pointer-events: none; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--primary-foreground) 35%, transparent), transparent); animation: shine-sweep 3.6s ease-in-out infinite; }
-.float-y { animation: float-y 4s ease-in-out infinite; }
-.float-y-slow { animation: float-y 6s ease-in-out infinite; }
-.ear-tip { width: 26px; height: 26px; margin: -13px; border-radius: 9999px; background: radial-gradient(circle at 50% 50%, var(--background) 0 22%, color-mix(in oklab, var(--foreground) 22%, var(--background)) 24% 100%); box-shadow: 0 6px 14px var(--surface-shadow); animation: ear-orbit 7.2s linear infinite; }
-.soon-badge { animation: soon-pulse 2.4s ease-in-out infinite; }
-.earbud-orbit { width: 62px; height: 70px; margin: -35px -31px; object-fit: contain; animation: ear-orbit 8s linear infinite; filter: drop-shadow(0 5px 10px var(--surface-shadow)); }
+
+/* =====================================
+   EFEITOS VISUAIS EXISTENTES
+===================================== */
+
+.apple-link {
+  color: var(--primary);
+  transition: opacity 250ms;
+}
+
+.apple-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.spotlight-glow {
+  background: radial-gradient(circle, color-mix(in oklab, var(--primary) 42%, transparent), transparent 70%);
+  filter: blur(40px);
+}
+
+.soft-grid {
+  background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
+}
+
+.promo-glow {
+  animation: promo-glow 3.2s ease-in-out infinite;
+}
+
+.shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 35%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--primary-foreground) 35%, transparent), transparent);
+  animation: shine-sweep 3.6s ease-in-out infinite;
+}
+
+.float-y {
+  animation: float-y 4s ease-in-out infinite;
+}
+
+.float-y-slow {
+  animation: float-y 6s ease-in-out infinite;
+}
+
+.ear-tip {
+  width: 26px;
+  height: 26px;
+  margin: -13px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 50% 50%, var(--background) 0 22%, color-mix(in oklab, var(--foreground) 22%, var(--background)) 24% 100%);
+  box-shadow: 0 6px 14px var(--surface-shadow);
+  animation: ear-orbit 7.2s linear infinite;
+}
+
+.soon-badge {
+  animation: soon-pulse 2.4s ease-in-out infinite;
+}
+
+.earbud-orbit {
+  width: 62px;
+  height: 70px;
+  margin: -35px -31px;
+  object-fit: contain;
+  animation: ear-orbit 8s linear infinite;
+  filter: drop-shadow(0 5px 10px var(--surface-shadow));
+}
+
+/* =====================================
+   NOVAS ANIMAÇÕES UNNIXA
+===================================== */
+
+/* Brilho sutil em superfícies */
+.premium-surface {
+  transition:
+    box-shadow 350ms ease,
+    border-color 350ms ease;
+}
+
+@media (hover: hover) {
+  .premium-surface:hover {
+    box-shadow:
+      inset 0 1px 0 var(--surface-highlight),
+      0 22px 55px var(--surface-shadow),
+      0 0 18px color-mix(in oklab, var(--primary) 9%, transparent);
+  }
+}
+
+/* Botões: resposta mais fluida */
+button:not(:disabled),
+a[role="button"],
+[role="button"]:not([aria-disabled="true"]) {
+  transition:
+    transform 250ms cubic-bezier(.2,.8,.2,1),
+    box-shadow 250ms ease,
+    filter 250ms ease;
+}
+
+@media (hover: hover) {
+  button:not(:disabled):hover,
+  a[role="button"]:hover,
+  [role="button"]:not([aria-disabled="true"]):hover {
+    filter: brightness(1.045);
+  }
+}
+
+/* Ícones com pequenos movimentos */
+button svg,
+a svg {
+  transition:
+    transform 300ms cubic-bezier(.2,.8,.2,1),
+    opacity 250ms ease;
+}
+
+@media (hover: hover) {
+  button:not(:disabled):hover svg {
+    transform: translateY(-1px) scale(1.08);
+  }
+
+  a:hover svg {
+    transform: translateX(3px);
+  }
+}
+
+/* Imagens: zoom somente no hover */
+@media (hover: hover) {
+  .product-stage img:hover {
+    transform: scale(1.035);
+  }
+}
+
+/* Efeito de brilho nos controles */
+.product-glass-control {
+  position: relative;
+  overflow: hidden;
+}
+
+.product-glass-control::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    color-mix(in oklab, white 22%, transparent) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  transition: transform 650ms ease;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .product-glass-control:hover::after {
+    transform: translateX(120%);
+  }
+}
+
+/* Movimento ambiente discreto */
+.ambient-drift {
+  will-change: transform;
+}
+
+.blob {
+  will-change: border-radius, transform;
+}
+
+/* Animação de foco nos links */
+.apple-link {
+  transition:
+    opacity 250ms ease,
+    text-underline-offset 250ms ease;
+}
+
+.apple-link:hover {
+  opacity: 0.8;
+  text-underline-offset: 6px;
+}
+
+/* Efeito de entrada para elementos que já usam a classe */
+.motion-reveal {
+  animation: unnixa-enter 750ms cubic-bezier(.2,.8,.2,1) both;
+}
+
+/* Classes opcionais para futuras aplicações */
+.unnixa-breathe {
+  animation: unnixa-breathe 3s ease-in-out infinite;
+}
+
+.unnixa-glow {
+  animation: unnixa-glow 3s ease-in-out infinite;
+}
+
+.unnixa-float {
+  animation: unnixa-float-small 4s ease-in-out infinite;
+}
+
+.unnixa-pop {
+  animation: unnixa-pop 650ms cubic-bezier(.2,.8,.2,1) both;
+}
+
+.unnixa-slide-in {
+  animation: unnixa-slide-in 650ms cubic-bezier(.2,.8,.2,1) both;
+}
+
+.unnixa-border-glow {
+  animation: unnixa-border-glow 3s ease-in-out infinite;
+}
+
+/* Animação de brilho reutilizável */
+.unnixa-shine {
+  background-size: 200% auto;
+  animation: unnixa-gradient 5s ease infinite;
+}
+
+/* Aceleração de elementos animados */
+.hero-rise,
+.page-enter,
+.product-stage,
+.float-y,
+.float-y-slow,
+.earbud-orbit {
+  backface-visibility: hidden;
+}
+
+/* =====================================
+   ACESSIBILIDADE E DESEMPENHO
+===================================== */
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .store-header, .product-stage, .ambient-drift, .store-header nav a { animation: none; }
-  .motion-reveal { transform: none !important; }
-  .store-header nav a::after, .store-intro button svg, #contato a svg, .product-glass-control svg { transition: none; transform: none !important; }
-  .store-intro button:active, #contato a:active { scale: 1; }
-  .blob, .animate-marquee, .hero-rise, .page-enter, .promo-glow, .shine::after, .float-y, .float-y-slow, .ear-tip, .soon-badge, .earbud-orbit { animation: none; }
-  .ear-tip { display: none; }
-  .earbud-orbit { transform: translateX(var(--r)); }
-  .store-header, .store-header a, .premium-surface button, #contato a { transition: none; }
-  button.product-glass-control:hover, button.product-glass-control:active { transform: none; }
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .store-header,
+  .product-stage,
+  .ambient-drift,
+  .store-header nav a {
+    animation: none;
+  }
+
+  .motion-reveal {
+    transform: none !important;
+  }
+
+  .store-header nav a::after,
+  .store-intro button svg,
+  #contato a svg,
+  .product-glass-control svg {
+    transition: none;
+    transform: none !important;
+  }
+
+  .store-intro button:active,
+  #contato a:active {
+    scale: 1;
+  }
+
+  .blob,
+  .animate-marquee,
+  .hero-rise,
+  .page-enter,
+  .promo-glow,
+  .shine::after,
+  .float-y,
+  .float-y-slow,
+  .ear-tip,
+  .soon-badge,
+  .earbud-orbit,
+  .unnixa-breathe,
+  .unnixa-glow,
+  .unnixa-float,
+  .unnixa-pop,
+  .unnixa-slide-in,
+  .unnixa-border-glow,
+  .unnixa-shine {
+    animation: none;
+  }
+
+  .ear-tip {
+    display: none;
+  }
+
+  .earbud-orbit {
+    transform: translateX(var(--r));
+  }
+
+  .store-header,
+  .store-header a,
+  .premium-surface button,
+  #contato a {
+    transition: none;
+  }
+
+  button.product-glass-control:hover,
+  button.product-glass-control:active {
+    transform: none;
+  }
+
+  .product-stage img:hover {
+    transform: none;
+  }
 }
