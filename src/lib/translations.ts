@@ -3,6 +3,10 @@ import { premiumTranslations } from "./premium-translations";
 export const translations: Record<string, { en: string; es: string }> = {
   ...premiumTranslations,
   "Esgotado": { en: "Sold out", es: "Agotado" },
+  "Cor": { en: "Color", es: "Color" },
+  "Prata": { en: "Silver", es: "Plata" },
+  "Rosa": { en: "Pink", es: "Rosa" },
+  "Preto": { en: "Black", es: "Negro" },
   "Está chegando": { en: "Coming soon", es: "Está llegando" },
   "Contagem para a chegada": { en: "Arrival countdown", es: "Cuenta regresiva para la llegada" },
   "Aguardando confirmação da chegada": { en: "Awaiting arrival confirmation", es: "Esperando confirmación de llegada" },

@@ -72,6 +72,7 @@ export const createOrderSchema = z.object({
   items: z.array(z.object({
     productId: z.string().trim().min(1).max(80),
     quantity: z.number().int().min(1).max(10),
+    color: z.string().trim().min(1).max(20).optional(),
   })).min(1).max(20),
   couponCode: couponCodeSchema.optional(),
 });

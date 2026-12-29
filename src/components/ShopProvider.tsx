@@ -15,8 +15,8 @@ export const bagQueryOptions = () => queryOptions({ queryKey: ["shopping-bag"], 
 export type BagLine = BagItem & { product: StoreProduct };
 type ShopContextValue = {
   isSoldOut: (id: string) => boolean; items: BagItem[]; lines: BagLine[]; count: number; subtotalCents: number; isBagOpen: boolean;
-  setBagOpen: (open: boolean) => void; addItem: (id: string) => void; setQuantity: (id: string, quantity: number) => void;
-  removeItem: (id: string) => void; clearBag: () => void; busy: boolean; loading: boolean; retryBag: () => void; error: string | null;
+  setBagOpen: (open: boolean) => void; addItem: (id: string, color?: string) => void; setQuantity: (id: string, quantity: number, color?: string) => void;
+  removeItem: (id: string, color?: string) => void; clearBag: () => void; busy: boolean; loading: boolean; retryBag: () => void; error: string | null;
 };
 const ShopContext = createContext<ShopContextValue | null>(null);
 export function ShopProvider({ children }: { children: ReactNode }) {
@@ -30,14 +30,14 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const save = useServerFn(updateBag);
   const mutation = useMutation({ mutationFn: save, onSuccess: (result) => { queryClient.setQueryData(["shopping-bag"], result); queryClient.invalidateQueries({ queryKey: ["shopping-bag"] }); } });
-  const lines = items.flatMap((item) => { const product = productById(item.productId); return product ? [{ ...item, product: { ...product, soldOut: isSoldOut(product.id) } }] : []; });
+  const lines = items.flatMap((item) => { const product = productById(item.productId); return product ? [{ ...item, product: { ...product, img: product.colors?.find((color) => color.name === item.color)?.image ?? product.img, soldOut: isSoldOut(product.id) } }] : []; });
   const value: ShopContextValue = {
     isSoldOut, items, lines, count: items.reduce((n, item) => n + item.quantity, 0), subtotalCents: lines.reduce((n, line) => n + line.product.priceCents * line.quantity, 0),
     isBagOpen, setBagOpen, loading: bag.isPending, retryBag: () => { void bag.refetch(); },
-    busy: mutation.isPending || bag.isPending, error: bag.isError ? "Não consegui carregar a sacola. Tente novamente." : mutation.isError ? mutation.error instanceof Error && /(?:esgotado|só há \d+ unidade|sem unidades disponíveis|Não foi possível confirmar o estoque)/.test(mutation.error.message) ? mutation.error.message : "Não consegui atualizar a sacola. Tente novamente." : null,
-    addItem: (productId) => { if (!mutation.isPending && !adding.current) { adding.current = true; setBagOpen(true); void queryClient.ensureQueryData(bagQueryOptions()).then(() => mutation.mutateAsync({ data: { action: "add", productId } })).then(() => { const added = productById(productId); if (added) reportAddToCart(added.priceCents); }).catch(() => { /* Query and mutation expose errors with retry controls. */ }).finally(() => { adding.current = false; }); } },
-    setQuantity: (productId, quantity) => { if (!mutation.isPending && bag.data) mutation.mutate({ data: { action: "set", productId, quantity } }); },
-    removeItem: (productId) => { if (!mutation.isPending && bag.data) mutation.mutate({ data: { action: "set", productId, quantity: 0 } }); },
+    busy: mutation.isPending || bag.isPending, error: bag.isError ? "Não consegui carregar a sacola. Tente novamente." : mutation.isError ? mutation.error instanceof Error && /(?:esgotado|só há \d+ unidade|sem unidades disponíveis|Não foi possível confirmar o estoque|escolha a cor)/.test(mutation.error.message) ? mutation.error.message : "Não consegui atualizar a sacola. Tente novamente." : null,
+    addItem: (productId, color) => { if (!mutation.isPending && !adding.current) { adding.current = true; setBagOpen(true); void queryClient.ensureQueryData(bagQueryOptions()).then(() => mutation.mutateAsync({ data: { action: "add", productId, color } })).then(() => { const added = productById(productId); if (added) reportAddToCart(added.priceCents); }).catch(() => { /* Query and mutation expose errors with retry controls. */ }).finally(() => { adding.current = false; }); } },
+    setQuantity: (productId, quantity, color) => { if (!mutation.isPending && bag.data) mutation.mutate({ data: { action: "set", productId, color, quantity } }); },
+    removeItem: (productId, color) => { if (!mutation.isPending && bag.data) mutation.mutate({ data: { action: "set", productId, color, quantity: 0 } }); },
     clearBag: () => { if (!mutation.isPending && bag.data) mutation.mutate({ data: { action: "clear" } }); },
   };
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;

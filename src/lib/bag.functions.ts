@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { cartReminderAt } from "./whatsapp";
-import { bagChangeSchema, changeBag } from "./bag";
+import { bagChangeSchema, changeBag, sameLine } from "./bag";
 export const getBag = createServerFn({ method: "GET" }).handler(async () => {
   const { currentBag } = await import("./bag.server");
   return (await currentBag()).items;
@@ -13,7 +13,7 @@ export const updateBag = createServerFn({ method: "POST" })
     const { readAvailability } = await import("./availability.server");
     const availability = data.action === "clear" || (data.action === "set" && data.quantity === 0) ? {} : await readAvailability(bag.db);
     const items = changeBag(bag.items, data, availability);
-    const increasing = items.some(item => item.quantity > (bag.items.find(old => old.productId === item.productId)?.quantity ?? 0));
+    const increasing = items.some(item => item.quantity > (bag.items.find(old => sameLine(old, item))?.quantity ?? 0));
     if (increasing) {
       const { checkExcelStock } = await import('./excel-stock.server');
       await checkExcelStock(bag.db, items);

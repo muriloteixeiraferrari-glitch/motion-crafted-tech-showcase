@@ -14,11 +14,11 @@ beforeEach(() => {
   vi.resetAllMocks(); state.rpc.mockResolvedValue({data:true,error:null}); state.from.mockReturnValue({update:state.update});state.update.mockReturnValue({eq:state.eq});state.eq.mockReturnValue({select:state.select});state.select.mockResolvedValue({data:[{product_id:'fone-inova-tws'}],error:null});
 });
 it('bloqueia o fone esgotado e permite quando o administrador libera', () => {
-  const item = [{productId:'fone-inova-tws',quantity:1}];
+  const item = [{productId:'fone-inova-tws',quantity:1,color:'Preto'}];
   expect(() => assertAvailable(item, {'fone-inova-tws':true})).toThrow('esgotado');
   expect(() => assertAvailable(item, {'fone-inova-tws':false})).not.toThrow();
-  expect(() => changeBag([], {action:'add',productId:'fone-inova-tws'}, {'fone-inova-tws':true})).toThrow('esgotado');
-  expect(changeBag([], {action:'add',productId:'fone-inova-tws'}, {'fone-inova-tws':false})).toEqual(item);
+  expect(() => changeBag([], {action:'add',productId:'fone-inova-tws',color:'Preto'}, {'fone-inova-tws':true})).toThrow('esgotado');
+  expect(changeBag([], {action:'add',productId:'fone-inova-tws',color:'Preto'}, {'fone-inova-tws':false})).toEqual(item);
 });
 it('permite liberar a caixinha apesar do bloqueio antigo e remover produtos bloqueados', () => {
   expect(changeBag([], {action:'add',productId:'caixa-som-inova'}, {'caixa-som-inova':false})).toHaveLength(1);

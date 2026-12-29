@@ -18,7 +18,7 @@ describe("Sacola e frete real", () => {
   });
   it("adds only the five available products at their catalog prices", () => {
     const products = availableProducts.filter((product) => !product.soldOut);
-    const items = products.reduce<BagItem[]>((bag, product) => changeBag(bag, { action: "add", productId: product.id }), []);
+    const items = products.reduce<BagItem[]>((bag, product) => changeBag(bag, { action: "add", productId: product.id, color: product.colors?.[0]?.name }), []);
     expect(items).toHaveLength(5);
     expect(subtotalFor(items)).toBe(17550);
   });

@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { productById, subtotalFor } from "@/lib/catalog";
+import { assertColors, itemName, productById, productNameWithoutColor, subtotalFor } from "@/lib/catalog";
 import { assertAvailable } from "./availability";
 import { bagFingerprint, bagItemsSchema } from "@/lib/bag";
 import { carrierOptions, ORIGIN_POSTAL_CODE, shippingPackages } from "@/lib/shipping";
@@ -18,7 +18,7 @@ export const estimateDelivery = createServerFn({ method: "POST" })
       const bag = await currentBag();
       if (!bag.items.length) return { ok: false, error: "Adicione um produto à sacola antes de calcular o frete." };
       const { readAvailability } = await import("./availability.server");
-      try { assertAvailable(bag.items, await readAvailability(bag.db)); } catch (error) { return { ok: false, error: error instanceof Error ? error.message : "Produto indisponível." }; }
+      try { assertColors(bag.items); assertAvailable(bag.items, await readAvailability(bag.db)); } catch (error) { return { ok: false, error: error instanceof Error ? error.message : "Produto indisponível." }; }
       try {
         const { checkExcelStock } = await import('./excel-stock.server');
         await checkExcelStock(bag.db, bag.items);
@@ -32,11 +32,14 @@ export const estimateDelivery = createServerFn({ method: "POST" })
         if (error || !quote) throw error ?? new Error("Retirada não registrada");
         return { ok: true, quotes: [{ quoteId: quote.id, service: "Retirada pessoal", carrier: "Unnixa", minBusinessDays: 0, maxBusinessDays: 0, priceCents: 0, deliveryMethod: "pickup", note: "Combine a retirada pelo WhatsApp após o pagamento confirmado.", formattedAddress: formatAddress({ street: data.street, street_number: data.streetNumber, complement: data.complement || null, neighborhood: data.neighborhood, city: data.city, state: data.state, postal_code: data.postalCode }) }] };
       }
-      const products = bag.items.map((item) => {
-        const product = productById(item.productId);
-        const measurements = shippingPackages[item.productId];
+      // Colors of one product share the same package, so they are quoted together.
+      const units = new Map<string, number>();
+      for (const item of bag.items) units.set(item.productId, (units.get(item.productId) ?? 0) + item.quantity);
+      const products = [...units].map(([productId, quantity]) => {
+        const product = productById(productId);
+        const measurements = shippingPackages[productId];
         if (!product || !measurements) throw new Error("MISSING_PACKAGE");
-        return { id: product.id, ...measurements, insurance_value: product.priceCents / 100, quantity: item.quantity };
+        return { id: product.id, ...measurements, insurance_value: product.priceCents / 100, quantity };
       });
       const key = process.env["UDC_MELHOR_ENVIO_API_KEY"];
       const lovableKey = process.env["LOVABLE_API_KEY"];
@@ -75,6 +78,7 @@ export const createOrder = createServerFn({ method: "POST" })
       if (data.items.some((item) => !productById(item.productId))) {
         return { ok: false, error: "Um produto da sacola não está mais disponível." };
       }
+      try { assertColors(data.items); } catch (error) { return { ok: false, error: error instanceof Error ? error.message : "Escolha a cor do produto." }; }
       const subtotalCents = subtotalFor(data.items);
       const { currentBag } = await import("./bag.server");
       const bag = await currentBag();
@@ -134,7 +138,7 @@ export const createOrder = createServerFn({ method: "POST" })
         const product = productById(item.productId)!;
         return {
           product_id: product.id,
-          product_name: product.name,
+          product_name: itemName(product, item.color),
           unit_price_cents: product.priceCents,
           quantity: item.quantity,
           line_total_cents: product.priceCents * item.quantity,
@@ -151,7 +155,7 @@ export const createOrder = createServerFn({ method: "POST" })
       const limit = z.object({error:z.literal('STOCK_LIMIT'),product:z.string(),available:z.number()}).safeParse(saved.data);
       if (limit.success) {
         const { stockLimitMessage } = await import('./excel-stock');
-        return {ok:false,error:stockLimitMessage(limit.data.product,limit.data.available)};
+        return {ok:false,error:stockLimitMessage(productNameWithoutColor(limit.data.product),limit.data.available)};
       }
       const order = z.object({id:z.string().uuid(),order_code:z.string()}).parse(saved.data);
       const { createPixForOrder } = await import("./mercadopago.server");
@@ -177,7 +181,7 @@ export const createOrder = createServerFn({ method: "POST" })
           mercadoPago,
           items: data.items.map((item) => {
             const product = productById(item.productId)!;
-            return { productId: product.id, name: product.name, quantity: item.quantity, unitPriceCents: product.priceCents };
+            return { productId: product.id, name: itemName(product, item.color), quantity: item.quantity, unitPriceCents: product.priceCents };
           }),
         },
       };

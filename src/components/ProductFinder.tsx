@@ -9,6 +9,7 @@ import { productById } from "@/lib/catalog";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useAuth } from "@/hooks/use-auth";
 import { useShop } from "@/components/ShopProvider";
+import { ColorPicker, defaultColor } from "@/components/ColorPicker";
 
 const SUGGESTIONS = [
   "Preciso carregar meu iPhone rápido",
@@ -22,6 +23,7 @@ export function ProductFinder() {
   const { addItem, isSoldOut } = useShop();
   const reduce = useReducedMotion();
   const [need, setNeed] = useState("");
+  const [colorChoice, setColorChoice] = useState<Record<string, string>>({});
   const recommend = useServerFn(getRecommendations);
   const mutation = useMutation({ mutationFn: (text: string) => recommend({ data: { need: text, lang: language } }) });
 
@@ -83,8 +85,9 @@ export function ProductFinder() {
                   <div className="min-w-0">
                     <p className="font-semibold">{p.name} <span className="text-primary">{p.price}</span></p>
                     <p className="mt-1 text-sm text-muted-foreground">{r.reason}</p>
+                    {p.colors && <div className="mt-3"><ColorPicker colors={p.colors} value={colorChoice[p.id] ?? defaultColor(p.colors)} onChange={(color) => setColorChoice((choice) => ({ ...choice, [p.id]: color }))} /></div>}
                     <div className="mt-3 flex flex-wrap gap-2">
-                      <button type="button" disabled={isSoldOut(p.id)} onClick={() => addItem(p.id)} className="rounded-full bg-primary px-4 py-1.5 text-sm text-primary-foreground transition active:scale-95 disabled:bg-secondary disabled:text-muted-foreground">{t(isSoldOut(p.id) ? "Esgotado" : "Adicionar à sacola")}</button>
+                      <button type="button" disabled={isSoldOut(p.id)} onClick={() => addItem(p.id, colorChoice[p.id] ?? defaultColor(p.colors))} className="rounded-full bg-primary px-4 py-1.5 text-sm text-primary-foreground transition active:scale-95 disabled:bg-secondary disabled:text-muted-foreground">{t(isSoldOut(p.id) ? "Esgotado" : "Adicionar à sacola")}</button>
                       <Link to="/produtos/cabo-4-em-1" search={(prev) => prev} className="rounded-full border border-border px-4 py-1.5 text-sm transition hover:border-primary">{t("Ver produto")}</Link>
                     </div>
                   </div>

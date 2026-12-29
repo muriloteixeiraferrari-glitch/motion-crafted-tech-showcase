@@ -1,5 +1,5 @@
 import { cableProduct } from "@/lib/cable";
-import { availableProducts } from "@/lib/products";
+import { availableProducts, type ProductColor } from "@/lib/products";
 
 export type StoreProduct = {
   id: string;
@@ -12,6 +12,7 @@ export type StoreProduct = {
   oldPriceCents?: number | undefined;
   desc: string;
   img?: string | undefined;
+  colors?: ProductColor[] | undefined;
 };
 
 export function formatBRL(cents: number): string {
@@ -30,12 +31,35 @@ const additionalStoreProducts: StoreProduct[] = availableProducts.map((product) 
   oldPriceCents: product.oldPriceCents,
   desc: product.desc,
   img: product.images[0],
+  colors: product.colors,
 }));
 
 export const allProducts: StoreProduct[] = [cableProduct, ...additionalStoreProducts];
 
 export function productById(id: string): StoreProduct | undefined {
   return allProducts.find((product) => product.id === id);
+}
+
+/** Name saved on the order, so the chosen color reaches the store panel, the customer and the shipping label. */
+export function itemName(product: StoreProduct, color?: string | undefined): string {
+  return color ? `${product.name} (${color})` : product.name;
+}
+
+/** Name without the color suffix, for messages about stock, which is counted per product. */
+export function productNameWithoutColor(name: string): string {
+  return allProducts.find((product) => product.colors?.some((color) => itemName(product, color.name) === name))?.name ?? name;
+}
+
+export function assertColors(items: Array<{ productId: string; color?: string | undefined }>): void {
+  for (const item of items) {
+    const product = productById(item.productId);
+    if (!product) throw new Error("Produto não encontrado");
+    if (!product.colors) {
+      if (item.color) throw new Error(`${product.name}: este produto não tem opção de cor.`);
+    } else if (!product.colors.some((color) => color.name === item.color)) {
+      throw new Error(`${product.name}: escolha a cor. Remova o produto da sacola e adicione novamente.`);
+    }
+  }
 }
 
 export function subtotalFor(items: Array<{ productId: string; quantity: number }>): number {

@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from '@/integrations/supabase/types';
 import { bagItemsSchema } from './bag';
-import { productById, subtotalFor } from './catalog';
+import { itemName,productById, subtotalFor } from './catalog';
 import { shippingStatusLabel } from './operations';
 import { MERCHANT_PHONE, MERCHANT_SALE_TEMPLATE, merchantSaleEligible, merchantWhatsAppParameters, type MerchantSale } from './merchant-sales';
 import { cartCouponAt, isOptOutText, marketingAllowed, normalizeWhatsAppPhone, orderReply, INACTIVE_CUSTOMER_DELAY_MS, canSendCartReminder, canSendInactiveReminder, isWhatsAppConsentMessage } from './whatsapp';
@@ -54,7 +54,7 @@ export async function processCartReminders(db:Db) {
  // Skip coupon marketing when known purchase evidence says the buyer cannot use it.
  const offer=await resolveCoupon(db,coupon,subtotalFor(items),{userId:buyer?.user_id??null});
  if(!offer.ok) {checked(await db.from('shopping_bags').update({whatsapp_reminder_at:null}).eq('id',bag.id));continue;}
- await queue(db,`cart:${bag.id}:1`,phone,'cart_reminder','unnixa_sacola',[items.map(i=>`${i.quantity}x ${productById(i.productId)?.name??'produto'}`).join(', '),coupon]);
+ await queue(db,`cart:${bag.id}:1`,phone,'cart_reminder','unnixa_sacola',[items.map(i=>{const p=productById(i.productId);return `${i.quantity}x ${p?itemName(p,i.color):'produto'}`}).join(', '),coupon]);
  }
 }
 async function queueInactive(db:Db) {

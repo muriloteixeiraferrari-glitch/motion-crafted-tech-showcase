@@ -21,7 +21,7 @@ export function AvailableProducts() {
       <h2 className="mt-5 text-4xl font-semibold tracking-tight md:text-6xl">{t("Disponíveis agora.")}</h2>
       <p className="mx-auto mt-4 max-w-lg text-lg text-muted-foreground">{t("Adicione à sacola e escolha entrega ou retirada antes do pagamento.")}</p>
     </motion.div>
-    {earbuds && <SpatialProductShowcase product={earbuds} onAdd={() => addItem(earbuds.id)} />}
+    {earbuds && <SpatialProductShowcase product={earbuds} onAdd={(color) => addItem(earbuds.id, color)} />}
     <div className="grid gap-6 md:grid-cols-2">
       {otherProducts.map((product, index) => <AvailableAd key={product.id} product={product} index={index} onAdd={() => addItem(product.id)} />)}
     </div>

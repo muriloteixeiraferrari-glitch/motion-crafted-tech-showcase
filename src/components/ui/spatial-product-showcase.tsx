@@ -9,6 +9,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
+import { ColorPicker, defaultColor } from "@/components/ColorPicker";
 import { formatBRL } from "@/lib/catalog";
 import type { AvailableProduct } from "@/lib/products";
 import earbudLeft from "@/assets/earbud-left-showcase.webp.asset.json";
@@ -177,12 +178,16 @@ function ProductDetails({
   isLeft,
   reduced,
   onAdd,
+  color,
+  onColor,
 }: {
   data: ProductData;
   product: AvailableProduct;
   isLeft: boolean;
   reduced: boolean;
   onAdd: () => void;
+  color: string | undefined;
+  onColor: (color: string) => void;
 }) {
   const { t } = useLanguage();
   const item = itemVariants(reduced);
@@ -226,6 +231,12 @@ function ProductDetails({
           <span className="text-4xl font-semibold tracking-tight text-foreground">{formatBRL(product.priceCents)}</span>
         </p>
       </motion.div>
+
+      {product.colors && (
+        <motion.div variants={item} className="mt-6">
+          <ColorPicker colors={product.colors} value={color} onChange={onColor} />
+        </motion.div>
+      )}
 
       <motion.div variants={item} className="mt-6">
         <button
@@ -282,8 +293,9 @@ function Switcher({ activeId, onToggle }: { activeId: ProductId; onToggle: (id: 
   );
 }
 
-export default function SpatialProductShowcase({ product, onAdd }: { product: AvailableProduct; onAdd: () => void }) {
+export default function SpatialProductShowcase({ product, onAdd }: { product: AvailableProduct; onAdd: (color?: string) => void }) {
   const [activeSide, setActiveSide] = useState<ProductId>("left");
+  const [color, setColor] = useState(() => defaultColor(product.colors));
   const reduced = useReducedMotion() ?? false;
   const currentData = PRODUCT_DATA[activeSide];
   const isLeft = activeSide === "left";
@@ -310,7 +322,9 @@ export default function SpatialProductShowcase({ product, onAdd }: { product: Av
                 product={product}
                 isLeft={isLeft}
                 reduced={reduced}
-                onAdd={onAdd}
+                onAdd={() => onAdd(color)}
+                color={color}
+                onColor={setColor}
               />
             </AnimatePresence>
           </motion.div>
