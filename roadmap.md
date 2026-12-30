@@ -199,6 +199,7 @@
 - [x] Criar o cupom GYM15 com 15% de desconto sobre os produtos, sem data para terminar e um uso por conta
 - [x] Manter o código fora do site: nada na home, no catálogo ou nos avisos menciona GYM15
 - [x] Conferir no navegador: R$ 39,90 menos R$ 5,99 = R$ 33,91 na sacola; código errado recusado
+- [x] 30/12/2026: a pedido do dono, o cupom oculto passou a ser GYM10 (10%); GYM15 foi desativado no banco
 
 ## Estoque pelo Excel e avisos de venda (22/12/2026)
 - [x] Consultar ESTOQUE ao aumentar a sacola, calcular entrega e salvar pedidos; bloquear excesso e concorrência (54 testes e sacola real conferidos)

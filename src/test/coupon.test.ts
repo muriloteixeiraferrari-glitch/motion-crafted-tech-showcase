@@ -29,7 +29,7 @@ describe("cupons", () => {
   });
   it("GYM10 desconta 10% dos produtos e não tem prazo", () => {
     const gym = { ...base, code: "GYM10", kind: "percent", value: 10, expires_at: null };
-    expect(discountFor(gym, 6990, new Date("2026-12-22T00:00:00Z"))).toBe(1049);
-    expect(discountFor(gym, 6990, new Date("2027-06-01T00:00:00Z"))).toBe(1049);
+    expect(discountFor(gym, 6990, new Date("2026-12-22T00:00:00Z"))).toBe(699);
+    expect(discountFor(gym, 6990, new Date("2027-06-01T00:00:00Z"))).toBe(699);
   });
 });
