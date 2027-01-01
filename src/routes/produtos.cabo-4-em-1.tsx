@@ -1,11 +1,9 @@
-import { useRef } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, CreditCard, ShieldCheck, ShoppingBag, Truck } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useShop } from "@/components/ShopProvider";
 import { CableDetailGallery } from "@/components/CableDetailGallery";
 import { CableTour } from "@/components/CableTour";
-import { StickyBuyBar } from "@/components/StickyBuyBar";
 import { Reveal } from "@/components/Reveal";
 import { cableProduct } from "@/lib/cable";
 import { availableProducts } from "@/lib/products";
@@ -29,7 +27,6 @@ function CableDetails() {
   const { t, language } = useLanguage();
   const { addItem, isSoldOut } = useShop();
   const soldOut = isSoldOut(cableProduct.id);
-  const buyButton = useRef<HTMLButtonElement>(null);
   const related = availableProducts.slice(0, 2);
   return (
     <main className="bg-background text-foreground">
@@ -43,7 +40,7 @@ function CableDetails() {
             <p className="mt-3 text-lg text-primary">{t("Um cabo. Todos os aparelhos.")}</p>
             <p className="mt-6 leading-relaxed text-muted-foreground">{t("Um cabo para acompanhar diferentes conexões no dia a dia. O modelo 4 em 1 tem Lightning em uma ponta e USB-A na outra, com cabo trançado preto, 1,8 m de comprimento e potência indicada de até 65W.")}</p>
             <div className="mt-8 border-y border-border py-6"><p className="flex flex-wrap items-baseline gap-3"><span className="text-sm text-muted-foreground line-through">{cableProduct.oldPrice}</span><span className="text-4xl font-semibold">{cableProduct.price}</span><span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">-20%</span></p><p className="mt-2 text-xs text-muted-foreground">{t("Frete e cupom calculados antes do pagamento.")}</p></div>
-            <button ref={buyButton} type="button" disabled={soldOut} onClick={() => addItem(cableProduct.id)} className="shine mt-6 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-primary px-8 py-3.5 text-sm font-semibold text-primary-foreground shadow-lg transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:bg-secondary disabled:text-muted-foreground disabled:hover:translate-y-0"><ShoppingBag className="size-4" />{t(soldOut ? "Esgotado" : "Adicionar à sacola")}</button>
+            <button type="button" disabled={soldOut} onClick={() => addItem(cableProduct.id)} className="shine mt-6 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-primary px-8 py-3.5 text-sm font-semibold text-primary-foreground shadow-lg transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:bg-secondary disabled:text-muted-foreground disabled:hover:translate-y-0"><ShoppingBag className="size-4" />{t(soldOut ? "Esgotado" : "Adicionar à sacola")}</button>
             <ul className="mt-7 space-y-4 text-sm">
               <li className="flex gap-3"><CreditCard aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" /><span><strong className="font-medium">{t("Pix, crédito ou débito")}</strong><span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{t("Pagamento pelo Mercado Pago. Crédito em até 12x.")}</span></span></li>
               <li className="flex gap-3"><Truck aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" /><span><strong className="font-medium">{t("Entrega pelo Melhor Envio")}</strong><span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{t("Informe seu CEP na sacola para ver o preço e o prazo estimado.")}</span></span></li>
@@ -58,7 +55,6 @@ function CableDetails() {
 
         <section className="mt-20"><Reveal className="flex items-end justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">{t("Unnixa Store")}</p><h2 className="mt-2 text-3xl font-semibold sm:text-4xl">{t("Você também pode gostar")}</h2></div><Link to="/produtos" search={{ lang: language }} className="apple-link hidden text-sm sm:inline-flex">{t("Ver todos")}</Link></Reveal><div className="mt-8 grid gap-5 sm:grid-cols-2">{related.map((product) => <Link key={product.id} to="/produtos" search={{ lang: language, q: product.name }} className="group grid grid-cols-[120px_minmax(0,1fr)] items-center gap-5 rounded-[1.75rem] border border-border bg-card p-4 transition hover:-translate-y-1 hover:shadow-xl sm:p-5"><div className="aspect-square rounded-2xl bg-secondary/60 p-3"><img src={product.images[0]} alt={product.name} loading="lazy" width={300} height={300} className="size-full object-contain transition group-hover:scale-105" /></div><div className="min-w-0"><span className="text-[10px] font-semibold uppercase tracking-wider text-primary">{t(isSoldOut(product.id) ? "Esgotado" : "Disponível para pedido")}</span><h3 className="mt-2 text-lg font-semibold">{product.name}</h3>{product.oldPriceCents !== undefined && <p className="mt-2 text-sm text-muted-foreground line-through">{formatBRL(product.oldPriceCents)}</p>}<p className="text-xl font-semibold">{formatBRL(product.priceCents)}</p></div></Link>)}</div></section>
       </div>
-      {!soldOut && <StickyBuyBar watch={buyButton} onBuy={() => addItem(cableProduct.id)} />}
     </main>
   );
 }
