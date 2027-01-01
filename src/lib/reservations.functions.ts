@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { deleteReservationSchema, reservationActionSchema, reservationPaid } from "./coming-soon";
+import { canUpdateReservationProgress, deleteReservationSchema, reservationActionSchema, reservationPaid } from "./coming-soon";
 
 export const getReservationStatus = createServerFn({ method: "POST" }).inputValidator((input: unknown) => z.object({ reservationId: z.string().uuid() }).parse(input)).handler(async ({ data }) => {
   const { currentBag } = await import("./bag.server");
@@ -52,9 +52,10 @@ export const actOnReservation = createServerFn({ method: "POST" }).middleware([r
     if (!result.ok) throw new Error(result.error);
     return { ok: true };
   }
+  if (!canUpdateReservationProgress(r, data.action)) throw new Error("Esta etapa não pode alterar o estado atual da reserva. Confira o envio no Melhor Envio.");
   if (data.action === "mark_notified" && (!r.arrived_at || !r.whatsapp_consent)) throw new Error("Confirme a chegada e a autorização do cliente antes de registrar o aviso.");
   const changes = data.action === "mark_arrived" ? { status: "ready", arrived_at: new Date().toISOString() } : { status: "notified", notified_at: new Date().toISOString() };
-  const { data: changed, error } = await supabaseAdmin.from("reservations").update(changes).eq("id", r.id).eq("status", r.status).is("shipping_cart_id", null).select("id");
+  const { data: changed, error } = await supabaseAdmin.from("reservations").update(changes).eq("id", r.id).eq("status", r.status).eq("mp_payment_status", "approved").not("paid_at", "is", null).is("shipping_cart_id", null).select("id");
   if (error || !changed?.length) throw new Error("A reserva mudou. Atualize e tente novamente.");
   return { ok: true };
 });

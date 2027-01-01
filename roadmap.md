@@ -216,3 +216,8 @@
 - [x] Marcar o fone esgotado e salvar disponibilidade de todos os produtos
 - [x] Criar controles exclusivos do administrador e respeitar na vitrine, sacola e checkout
 - [x] Testar bloqueios, liberação e acesso protegido — 45 testes passaram; painel da conta administradora e vitrine móvel conferidos
+
+## Segurança — envio de reservas (01/01/2027)
+- [x] Impedir que confirmação de chegada ou aviso reinicie um envio em andamento, concluído ou incerto
+- [x] Preservar etapas válidas e recusar alterações concorrentes de estado ou pagamento
+- [x] Conferir 21 testes e atualizar somente o apontamento selecionado

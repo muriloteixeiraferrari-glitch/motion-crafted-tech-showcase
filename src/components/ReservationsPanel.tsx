@@ -3,7 +3,7 @@ import { queryOptions, useSuspenseQuery, useQueryClient, useMutation } from "@ta
 import { useServerFn } from "@tanstack/react-start";
 import { X } from "lucide-react";
 import { getReservations, actOnReservation, deleteReservation } from "@/lib/reservations.functions";
-import { arrivalMessage, reservationPaid, canShipReservation } from "@/lib/coming-soon";
+import { arrivalMessage, reservationPaid, canShipReservation, canUpdateReservationProgress } from "@/lib/coming-soon";
 import { formatBRL } from "@/lib/catalog";
 import { shippingPackages } from "@/lib/shipping";
 
@@ -41,9 +41,9 @@ export function ReservationsPanel({ page, onPage }: { page: number; onPage: (pag
         {r.shipping_error && <p className="mt-2 text-sm text-destructive">Há uma pendência no envio. Confira o Melhor Envio antes de repetir.</p>}
         {!pack && <p className="mt-2 text-xs text-muted-foreground">Etiqueta bloqueada: faltam peso e medidas do pacote deste produto.</p>}
         <div className="mt-3 flex flex-wrap gap-2">
-          {paid && r.status === "reserved" && <button disabled={mutation.isPending} onClick={() => mutation.mutate({ data: { reservationId: r.id, action: "mark_arrived" } })} className="rounded-full border border-border px-4 py-2 text-sm">Confirmar que chegou</button>}
+          {paid && canUpdateReservationProgress(r, "mark_arrived") && <button disabled={mutation.isPending} onClick={() => mutation.mutate({ data: { reservationId: r.id, action: "mark_arrived" } })} className="rounded-full border border-border px-4 py-2 text-sm">Confirmar que chegou</button>}
           {paid && r.arrived_at && r.whatsapp_consent && <a href={`https://wa.me/${phone}?text=${encodeURIComponent(arrivalMessage(r.customer_name, r.product_name))}`} target="_blank" rel="noopener noreferrer" className="rounded-full border border-border px-4 py-2 text-sm">Avisar chegada no WhatsApp</a>}
-          {paid && r.arrived_at && r.whatsapp_consent && !r.notified_at && <button disabled={mutation.isPending} onClick={() => mutation.mutate({ data: { reservationId: r.id, action: "mark_notified" } })} className="rounded-full border border-border px-4 py-2 text-sm">Já enviei o aviso</button>}
+          {paid && canUpdateReservationProgress(r, "mark_notified") && r.arrived_at && r.whatsapp_consent && !r.notified_at && <button disabled={mutation.isPending} onClick={() => mutation.mutate({ data: { reservationId: r.id, action: "mark_notified" } })} className="rounded-full border border-border px-4 py-2 text-sm">Já enviei o aviso</button>}
           {paid && !r.whatsapp_consent && <span className="text-xs text-muted-foreground">Cliente não autorizou aviso por WhatsApp.</span>}
           {!r.shipping_cart_id && <button disabled={!pack || !canShipReservation(r) || mutation.isPending} onClick={() => setAck(r.id)} className="rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-40">Criar etiqueta Melhor Envio</button>}
         </div>
