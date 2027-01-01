@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, useScroll, useSpring, useTransform } from "framer-motion";
-import { ArrowRight, BadgePercent, CreditCard, MessageCircle, ShieldCheck, Sparkles, Truck } from "lucide-react";
+import { ArrowRight, BadgePercent, CreditCard, MessageCircle, ShieldCheck, Truck } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useShop } from "@/components/ShopProvider";
 import { CableAd } from "@/components/CableAd";
 import { ProductFinder } from "@/components/ProductFinder";
-import { PromoCountdown } from "@/components/PromoCountdown";
+import { HeroProduct } from "@/components/HeroProduct";
+import { BenefitMarquee } from "@/components/BenefitMarquee";
 import { AvailableProducts } from "@/components/AvailableProducts";
 import { Reveal } from "@/components/Reveal";
 import { cableProduct } from "@/lib/cable";
@@ -57,42 +58,37 @@ function Index() {
         <motion.div style={{ y: blob2Y, x: blob2X }} className="blob inset-0 opacity-35 [animation-duration:9s] motion-reduce:transform-none!" />
       </div>
 
-      <section className="store-intro relative mx-auto max-w-7xl px-5 pb-20 pt-8 sm:px-6 lg:pb-24 lg:pt-14">
+      <section className="store-intro relative mx-auto max-w-7xl px-5 pb-12 pt-2 sm:px-6 lg:pb-20 lg:pt-6">
         <div aria-hidden className="soft-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-[80%] opacity-45" />
         <div aria-hidden className="pointer-events-none absolute -left-40 top-20 -z-10 size-96 rounded-full bg-primary/10 blur-3xl" />
-        <div className="grid min-h-[calc(100svh-9rem)] items-center gap-12 lg:min-h-[min(68rem,calc(100svh-9rem))] lg:gap-16">
-          <div className="relative z-10 mx-auto max-w-4xl py-8 text-center">
-            <div className="hero-rise inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-4 py-2 text-xs font-medium text-muted-foreground shadow-sm backdrop-blur">
-              <Sparkles aria-hidden className="size-3.5 text-primary" />{t("Tecnologia para acompanhar o seu ritmo")}
-            </div>
-            <h1 className="mt-7 text-[clamp(4.2rem,10vw,8.8rem)] leading-[0.82] tracking-tighter">
-              <span className="hero-rise mb-5 block text-sm font-semibold leading-normal tracking-normal sm:text-base">{t("Unnixa · Loja de cabos e acessórios de tecnologia")}</span>
-              <motion.span style={{ x: titleLeft }} className="block motion-reduce:transform-none!">
-                <span className="hero-rise block" style={{ animationDelay: "0.05s" }}>future</span>
-              </motion.span>
-              <motion.span style={{ x: titleRight }} className="block motion-reduce:transform-none!">
-                <span className="hero-rise block" style={{ animationDelay: "0.16s" }}>in your <span className="text-primary">hands</span></span>
-              </motion.span>
-            </h1>
-            <p className="hero-rise mx-auto mt-8 max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl" style={{ animationDelay: "0.25s" }}>
+        <div className="relative z-10 grid items-center gap-x-12 gap-y-4 text-center lg:min-h-[min(46rem,calc(100svh-12rem))] lg:grid-cols-2 lg:grid-rows-[1fr_auto_auto_1fr] lg:text-left">
+          <h1 className="text-[clamp(3rem,14.5vw,6rem)] leading-[0.86] tracking-tighter lg:col-start-1 lg:row-start-2 lg:text-[clamp(4rem,7vw,6.2rem)]">
+            <span className="hero-rise mb-3 block text-sm font-semibold leading-normal tracking-normal sm:text-base lg:mb-5">{t("Unnixa · Loja de cabos e acessórios de tecnologia")}</span>
+            <motion.span style={{ x: titleLeft }} className="block motion-reduce:transform-none!">
+              <span className="hero-rise block" style={{ animationDelay: "0.05s" }}>future</span>
+            </motion.span>
+            <motion.span style={{ x: titleRight }} className="block motion-reduce:transform-none!">
+              <span className="hero-rise block" style={{ animationDelay: "0.16s" }}>in your <span className="text-primary">hands</span></span>
+            </motion.span>
+          </h1>
+          <div className="lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:self-center"><HeroProduct /></div>
+          <div className="mt-4 lg:col-start-1 lg:row-start-3">
+            <p className="hero-rise mx-auto max-w-xl text-lg leading-relaxed text-muted-foreground lg:mx-0" style={{ animationDelay: "0.25s" }}>
               {t("Tecnologia útil, design que chama atenção e uma experiência de compra simples do começo à entrega.")}
             </p>
-            <div className="hero-rise mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center" style={{ animationDelay: "0.34s" }}>
-              <a href="#produtos" className="shine inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-primary-foreground shadow-lg transition hover:-translate-y-0.5 sm:w-auto">
-                {t("comprar agora")}<ArrowRight aria-hidden className="size-4" />
-              </a>
-              <Link to="/produtos" search={{ lang: language }} className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-border bg-card/60 px-7 py-3.5 text-sm font-medium backdrop-blur transition hover:border-primary hover:text-primary sm:w-auto">{t("Explorar produtos")}</Link>
+            <div className="hero-rise mt-6 flex justify-center lg:justify-start" style={{ animationDelay: "0.34s" }}>
+              <a href="#produtos" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-border bg-card/60 px-7 py-3.5 text-sm font-medium backdrop-blur transition hover:border-primary hover:text-primary sm:w-auto">{t("Explorar produtos")}<ArrowRight aria-hidden className="size-4" /></a>
             </div>
-            <ul className="mt-9 flex flex-wrap justify-center gap-x-5 gap-y-3 text-xs text-muted-foreground ">
+            <ul className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-3 text-xs text-muted-foreground lg:justify-start">
               <li className="inline-flex items-center gap-2"><CreditCard aria-hidden className="size-4 text-primary" />{t("Pix e cartão")}</li>
               <li className="inline-flex items-center gap-2"><Truck aria-hidden className="size-4 text-primary" />{t("Frete real pelo Melhor Envio")}</li>
               <li className="inline-flex items-center gap-2"><ShieldCheck aria-hidden className="size-4 text-primary" />{t("Garantia de 30 dias")}</li>
             </ul>
           </div>
-
         </div>
-        <a href="#produtos" className="mx-auto mt-10 hidden w-fit items-center gap-2 text-xs uppercase tracking-[0.2em] text-muted-foreground transition hover:text-primary lg:flex">{t("Descubra")}<span aria-hidden>↓</span></a>
       </section>
+
+      <BenefitMarquee />
 
       <section id="produtos" className="relative mx-auto max-w-7xl px-5 py-24 sm:px-6 lg:py-32">
         <Reveal className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
@@ -102,10 +98,9 @@ function Index() {
         <div className="mt-12 grid items-stretch gap-6 lg:grid-cols-[1.18fr_.82fr]">
           <Reveal><CableAd onBuy={() => addItem(cableProduct.id)} /></Reveal>
           <div className="grid gap-6">
-            <Reveal delay={0.08}><PromoCountdown /></Reveal>
-            <Reveal delay={0.14}>
-              <div className="premium-surface relative h-full overflow-hidden rounded-[2rem] border border-border p-7">
-                <BadgePercent aria-hidden className="size-7 text-primary" />
+            <Reveal delay={0.14} className="h-full">
+              <div className="promo-glow premium-surface relative flex h-full flex-col justify-center overflow-hidden rounded-[2rem] border border-border p-7">
+                <BadgePercent aria-hidden className="unnixa-float size-12 text-primary" />
                 <p className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-primary">{t("Primeira compra")}</p>
                 <h3 className="mt-2 text-2xl font-semibold">{t("BEMVINDO10: 10% de desconto")}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{t("Um cupom por compra e um uso por pessoa. O desconto vale para os produtos, nunca para o frete.")}</p>

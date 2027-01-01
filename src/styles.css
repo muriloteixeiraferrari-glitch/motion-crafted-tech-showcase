@@ -689,6 +689,61 @@ a svg {
   backface-visibility: hidden;
 }
 
+/* Produto em destaque na abertura: só transform, para aparecer já no HTML estático */
+@keyframes hero-product-in {
+  from { transform: translateY(28px) scale(0.8) rotate(-10deg); }
+  60% { transform: translateY(-6px) scale(1.04) rotate(2deg); }
+  to { transform: none; }
+}
+
+@keyframes hero-product-float {
+  0%,100% { transform: translateY(5px) rotate(-1.5deg); }
+  50% { transform: translateY(-9px) rotate(1.5deg); }
+}
+
+@keyframes hero-ring {
+  from { transform: translate(-50%, -50%) scale(0.45); opacity: 0; }
+  25% { opacity: 0.55; }
+  to { transform: translate(-50%, -50%) scale(1.25); opacity: 0; }
+}
+
+@keyframes bag-pop {
+  0% { transform: scale(0.4); }
+  55% { transform: scale(1.45); }
+  100% { transform: none; }
+}
+
+.hero-product-in {
+  animation: hero-product-in 0.9s cubic-bezier(0.22,1,0.36,1) both;
+}
+
+.hero-product-float {
+  animation: hero-product-float 5s ease-in-out infinite;
+}
+
+.hero-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 100%;
+  aspect-ratio: 1;
+  border: 2px solid var(--primary);
+  border-radius: 9999px;
+  opacity: 0;
+  pointer-events: none;
+  animation: hero-ring 4.5s ease-out infinite;
+}
+
+.bag-pop {
+  animation: bag-pop 0.5s cubic-bezier(0.22,1,0.36,1) both;
+}
+
+@media (hover: hover) {
+  .marquee-strip:hover .animate-marquee {
+    animation-play-state: paused;
+  }
+}
+
 /* =====================================
    ACESSIBILIDADE E DESEMPENHO
 ===================================== */
@@ -734,6 +789,10 @@ a svg {
   .blob,
   .animate-marquee,
   .hero-rise,
+  .hero-product-in,
+  .hero-product-float,
+  .hero-ring,
+  .bag-pop,
   .page-enter,
   .promo-glow,
   .shine::after,

@@ -65,3 +65,6 @@ use the editor.
 - Hero text animates via CSS hero-rise, never framer initial opacity 0 — why: LCP paints from SSR.
 
 - Excel ESTOQUE gates purchases; create_stock_order allocates stock atomically and holds payable orders until cancellation — why: prevent overselling.
+
+- The home hero shows a buyable product via hero-product.ts (earbuds, then chargers, never a sold-out item or the 4-in-1 cable) with CSS-only motion — why: most visits are short and on phones, so product, price and buy button must fit the first screen.
+- Count badges sit beside, not inside, product-glass-control buttons, and fixed bars portal to body — why: the glass control clips overflow and page-enter anchors fixed children to the page.
