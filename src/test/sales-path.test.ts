@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { suggestionsFor } from "@/lib/suggestions";
 import { allProducts } from "@/lib/catalog";
-import { postalCodeEstimateSchema } from "@/lib/checkout";
+import { deliveryQuoteSchema, postalCodeEstimateSchema } from "@/lib/checkout";
 import { quoteCarriers } from "@/lib/shipping-quote.server";
 
 function provider(response: () => Response) {
@@ -24,6 +24,18 @@ describe("Sugestões da sacola", () => {
       }
     }
     expect(suggestionsFor([], () => false)).toEqual([]);
+  });
+});
+
+describe("Casa ou apartamento", () => {
+  const address = { customerName: "Cliente Teste", customerPhone: "11999999999", customerDocument: "52998224725", customerEmail: "cliente@example.com", postalCode: "01310-100", street: "Avenida Paulista", streetNumber: "1000", complement: "", neighborhood: "Bela Vista", city: "São Paulo", state: "SP" };
+  const ok = (extra: object) => deliveryQuoteSchema.safeParse({ ...address, ...extra }).success;
+  it("exige o apartamento somente na entrega em apartamento", () => {
+    expect(ok({ homeType: "apartment" })).toBe(false);
+    expect(ok({ homeType: "apartment", complement: "   " })).toBe(false);
+    expect(ok({ homeType: "apartment", complement: "Apto 32, Bloco B" })).toBe(true);
+    expect(ok({ homeType: "house" })).toBe(true);
+    expect(ok({ homeType: "apartment", deliveryMethod: "pickup" })).toBe(true);
   });
 });
 

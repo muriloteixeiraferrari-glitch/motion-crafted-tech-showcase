@@ -40,7 +40,10 @@ export const postalCodeEstimateSchema = deliveryAddressSchema.pick({ postalCode:
 
 export const PICKUP_SERVICE_ID = "unnixa-pickup";
 export const PICKUP_WHATSAPP = "573219409706";
-export const deliveryQuoteSchema = deliveryAddressSchema.extend({ deliveryMethod: z.enum(["shipping", "pickup"]).default("shipping") });
+export type HomeType = "house" | "apartment";
+export const APARTMENT_REQUIRED = "Informe o número do apartamento e o bloco, se houver.";
+export const deliveryQuoteSchema = deliveryAddressSchema.extend({ deliveryMethod: z.enum(["shipping", "pickup"]).default("shipping"), homeType: z.enum(["house", "apartment"]).optional() })
+  .refine((data) => data.deliveryMethod === "pickup" || data.homeType !== "apartment" || data.complement.length > 0, { path: ["complement"], message: APARTMENT_REQUIRED });
 export function isPickupQuote(quote: { shipping_service_id?: string | null; shipping_service?: string | null } | null | undefined) {
   return quote?.shipping_service_id === PICKUP_SERVICE_ID || quote?.shipping_service === "Retirada pessoal";
 }
