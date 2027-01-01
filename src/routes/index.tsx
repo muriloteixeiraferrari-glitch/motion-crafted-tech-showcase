@@ -5,7 +5,6 @@ import { useLanguage } from "@/components/LanguageProvider";
 import { useShop } from "@/components/ShopProvider";
 import { CableAd } from "@/components/CableAd";
 import { ProductFinder } from "@/components/ProductFinder";
-import { PromoCountdown } from "@/components/PromoCountdown";
 import { AvailableProducts } from "@/components/AvailableProducts";
 import { Reveal } from "@/components/Reveal";
 import { cableProduct } from "@/lib/cable";
@@ -102,9 +101,8 @@ function Index() {
         <div className="mt-12 grid items-stretch gap-6 lg:grid-cols-[1.18fr_.82fr]">
           <Reveal><CableAd onBuy={() => addItem(cableProduct.id)} /></Reveal>
           <div className="grid gap-6">
-            <Reveal delay={0.08}><PromoCountdown /></Reveal>
             <Reveal delay={0.14}>
-              <div className="premium-surface relative h-full overflow-hidden rounded-[2rem] border border-border p-7">
+              <div className="premium-surface relative flex h-full flex-col justify-center overflow-hidden rounded-[2rem] border border-border p-7">
                 <BadgePercent aria-hidden className="size-7 text-primary" />
                 <p className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-primary">{t("Primeira compra")}</p>
                 <h3 className="mt-2 text-2xl font-semibold">{t("BEMVINDO10: 10% de desconto")}</h3>

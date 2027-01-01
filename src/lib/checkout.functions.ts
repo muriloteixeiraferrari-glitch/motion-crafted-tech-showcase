@@ -4,11 +4,26 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertColors, itemName, productById, productNameWithoutColor, subtotalFor } from "@/lib/catalog";
 import { assertAvailable } from "./availability";
 import { bagFingerprint, bagItemsSchema } from "@/lib/bag";
-import { carrierOptions, ORIGIN_POSTAL_CODE, shippingPackages } from "@/lib/shipping";
 import { couponCodeSchema } from "@/lib/coupon";
 import { normalizeWhatsAppPhone, marketingAllowed } from "./whatsapp";
 import { orderOwnerFor } from "@/lib/account";
-import { createOrderSchema, deliveryQuoteSchema, formatAddress, isPickupQuote, PICKUP_SERVICE_ID, paymentReportFor, type CreateOrderResult, type ShippingQuoteResult } from "@/lib/checkout";
+import { createOrderSchema, deliveryQuoteSchema, postalCodeEstimateSchema, formatAddress, isPickupQuote, PICKUP_SERVICE_ID, paymentReportFor, type CreateOrderResult, type ShippingQuoteResult } from "@/lib/checkout";
+
+/** Freight preview for the private bag: no personal data, nothing stored and no order can use it. */
+export const estimateByPostalCode = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => postalCodeEstimateSchema.parse(input))
+  .handler(async ({ data }) => {
+    try {
+      const { currentBag } = await import("./bag.server");
+      const bag = await currentBag();
+      if (!bag.items.length) return { ok: false as const, error: "Adicione um produto à sacola antes de calcular o frete." };
+      const { quoteCarriers } = await import("./shipping-quote.server");
+      return await quoteCarriers(bag.items, data.postalCode);
+    } catch {
+      console.error("Freight preview failed");
+      return { ok: false as const, error: "Não consegui consultar o frete agora. Tente novamente." };
+    }
+  });
 
 export const estimateDelivery = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => deliveryQuoteSchema.parse(input))
@@ -32,29 +47,10 @@ export const estimateDelivery = createServerFn({ method: "POST" })
         if (error || !quote) throw error ?? new Error("Retirada não registrada");
         return { ok: true, quotes: [{ quoteId: quote.id, service: "Retirada pessoal", carrier: "Unnixa", minBusinessDays: 0, maxBusinessDays: 0, priceCents: 0, deliveryMethod: "pickup", note: "Combine a retirada pelo WhatsApp após o pagamento confirmado.", formattedAddress: formatAddress({ street: data.street, street_number: data.streetNumber, complement: data.complement || null, neighborhood: data.neighborhood, city: data.city, state: data.state, postal_code: data.postalCode }) }] };
       }
-      // Colors of one product share the same package, so they are quoted together.
-      const units = new Map<string, number>();
-      for (const item of bag.items) units.set(item.productId, (units.get(item.productId) ?? 0) + item.quantity);
-      const products = [...units].map(([productId, quantity]) => {
-        const product = productById(productId);
-        const measurements = shippingPackages[productId];
-        if (!product || !measurements) throw new Error("MISSING_PACKAGE");
-        return { id: product.id, ...measurements, insurance_value: product.priceCents / 100, quantity };
-      });
-      const key = process.env["UDC_MELHOR_ENVIO_API_KEY"];
-      const lovableKey = process.env["LOVABLE_API_KEY"];
-      if (!key || !lovableKey) return { ok: false, error: "O Melhor Envio ainda não está conectado. Fale com a loja." };
-      const response = await fetch("https://connector-gateway.lovable.dev/udc_melhor_envio/api/v2/me/shipment/calculate", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": key, "Content-Type": "application/json", Accept: "application/json", "User-Agent": "Unnixa (muriloteixeiraferrari@gmail.com)" },
-        body: JSON.stringify({ from: { postal_code: ORIGIN_POSTAL_CODE }, to: { postal_code: data.postalCode.replace(/\D/g, "") }, products, options: { receipt: false, own_hand: false } }),
-      });
-      if (!response.ok) {
-        console.error("Melhor Envio quote rejected", response.status, await response.text());
-        return { ok: false, error: `Não foi possível consultar o Melhor Envio agora (código ${response.status}). Tente novamente ou fale com a loja.` };
-      }
-      const options = carrierOptions(await response.json());
-      if (!options.length) return { ok: false, error: "Nenhuma transportadora disponível para este CEP e pacote. Fale com a loja." };
+      const { quoteCarriers } = await import("./shipping-quote.server");
+      const quoted = await quoteCarriers(bag.items, data.postalCode);
+      if (!quoted.ok) return quoted;
+      const options = quoted.options;
       const rows = options.map((option) => ({
         bag_id: bag.id, quoted_items: bag.items,
         postal_code: data.postalCode, street: data.street, street_number: data.streetNumber, complement: data.complement || null, neighborhood: data.neighborhood, city: data.city, state: data.state,
@@ -65,7 +61,6 @@ export const estimateDelivery = createServerFn({ method: "POST" })
       if (error) throw error;
       return { ok: true, quotes: quotes.map((quote) => ({ quoteId: quote.id, service: quote.shipping_service ?? "", carrier: quote.shipping_carrier ?? "", minBusinessDays: quote.min_business_days, maxBusinessDays: quote.max_business_days, priceCents: quote.price_cents, note: "Cotação do Melhor Envio. Prazo estimado a partir da postagem; etiqueta adquirida pela loja separadamente.", formattedAddress: `${data.street}, ${data.streetNumber}, ${data.neighborhood}, ${data.city}-${data.state}, CEP ${data.postalCode}` })) };
     } catch (error) {
-      if (error instanceof Error && error.message === "MISSING_PACKAGE") return { ok: false, error: "As medidas de envio de um produto da sacola ainda não foram cadastradas. Escolha retirada pessoal ou fale com a loja." };
       console.error("Shipping quote failed");
       return { ok: false, error: "Não consegui calcular o frete. Confira o endereço e tente novamente." };
     }

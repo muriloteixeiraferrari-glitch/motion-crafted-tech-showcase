@@ -9,6 +9,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
+import { StoreWhatsAppLink } from "@/components/StoreWhatsAppLink";
 import { ColorPicker, defaultColor } from "@/components/ColorPicker";
 import { formatBRL } from "@/lib/catalog";
 import type { AvailableProduct } from "@/lib/products";
@@ -248,6 +249,7 @@ function ProductDetails({
           {t(product.soldOut ? "Esgotado" : "Adicionar à sacola")}
           <ChevronRight aria-hidden size={17} />
         </button>
+        {product.soldOut && <StoreWhatsAppLink restock product={product.name} className="mt-3 flex" />}
         <p className="mt-3 max-w-sm text-xs leading-relaxed text-muted-foreground">
           {t("Frete e cupom calculados antes do pagamento.")}
         </p>

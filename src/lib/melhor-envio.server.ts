@@ -14,7 +14,7 @@ type MeResponse = {
 
 class ShippingResponseError extends Error {}
 
-async function call(path: string, init: { method: string; body?: unknown }) {
+export async function callMelhorEnvio(path: string, init: { method: string; body?: unknown }) {
   const key = process.env["UDC_MELHOR_ENVIO_API_KEY"];
   const lovableKey = process.env["LOVABLE_API_KEY"];
   if (!key || !lovableKey) throw new Error("Melhor Envio não está conectado.");
@@ -50,7 +50,7 @@ export async function sendOrderToShippingCart(db: SupabaseClient<Database>, orde
     if (!quote?.shipping_service_id) throw new Error("Pedido sem transportadora escolhida");
     if (!order.customer_document) throw new Error("Pedido sem CPF do cliente");
 
-    const me = (await call("/api/v2/me", { method: "GET" })) as MeResponse;
+    const me = (await callMelhorEnvio("/api/v2/me", { method: "GET" })) as MeResponse;
     const from = me.address;
     if (!from || !me.document) throw new Error("Conta do Melhor Envio sem endereço ou CPF do remetente");
 
@@ -63,7 +63,7 @@ export async function sendOrderToShippingCart(db: SupabaseClient<Database>, orde
     const insurance = items.reduce((sum, item) => sum + item.unit_price_cents * item.quantity, 0) / 100;
 
     submitting = true;
-    const cart = (await call("/api/v2/me/cart", {
+    const cart = (await callMelhorEnvio("/api/v2/me/cart", {
       method: "POST",
       body: {
         service: Number(quote.shipping_service_id),
@@ -110,14 +110,14 @@ export async function sendReservationToShippingCart(db: SupabaseClient<Database>
   let submitting = false;
   try {
     const volumes = Array.from({ length: r.quantity }, () => ({ ...pack }));
-    const quotes = carrierOptionsFrom(await call("/api/v2/me/shipment/calculate", { method: "POST", body: { from: { postal_code: ORIGIN_POSTAL_CODE }, to: { postal_code: r.postal_code.replace(/\D/g, "") }, products: [{ id: r.product_id, ...pack, insurance_value: r.unit_price_cents / 100, quantity: r.quantity }], options: { receipt: false, own_hand: false } } }));
+    const quotes = carrierOptionsFrom(await callMelhorEnvio("/api/v2/me/shipment/calculate", { method: "POST", body: { from: { postal_code: ORIGIN_POSTAL_CODE }, to: { postal_code: r.postal_code.replace(/\D/g, "") }, products: [{ id: r.product_id, ...pack, insurance_value: r.unit_price_cents / 100, quantity: r.quantity }], options: { receipt: false, own_hand: false } } }));
     const service = quotes[0];
     if (!service) throw new ShippingResponseError("Nenhuma transportadora disponível para este CEP.");
-    const me = (await call("/api/v2/me", { method: "GET" })) as MeResponse;
+    const me = (await callMelhorEnvio("/api/v2/me", { method: "GET" })) as MeResponse;
     const from = me.address;
     if (!from || !me.document) throw new ShippingResponseError("Conta do Melhor Envio sem endereço ou CPF do remetente");
     submitting = true;
-    const cart = (await call("/api/v2/me/cart", { method: "POST", body: {
+    const cart = (await callMelhorEnvio("/api/v2/me/cart", { method: "POST", body: {
       service: Number(service.serviceId),
       from: { name: me.name ?? "Unnixa", phone: me.phone?.phone ?? "", email: me.email ?? "", document: me.document, address: from.address ?? "", number: from.number ?? "", complement: from.complement ?? "", district: from.district ?? "", city: from.city?.city ?? "", state_abbr: from.city?.state?.state_abbr ?? "", country_id: "BR", postal_code: from.postal_code ?? "" },
       to: { name: r.customer_name, phone: r.customer_phone, email: r.customer_email ?? "", document: r.customer_document, address: r.street, number: r.street_number, complement: r.complement ?? "", district: r.neighborhood, city: r.city, state_abbr: r.state, country_id: "BR", postal_code: r.postal_code.replace(/\D/g, "") },

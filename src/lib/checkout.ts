@@ -36,6 +36,8 @@ export const deliveryAddressSchema = z.object({
 
 export type DeliveryAddress = z.infer<typeof deliveryAddressSchema>;
 
+export const postalCodeEstimateSchema = deliveryAddressSchema.pick({ postalCode: true });
+
 export const PICKUP_SERVICE_ID = "unnixa-pickup";
 export const PICKUP_WHATSAPP = "573219409706";
 export const deliveryQuoteSchema = deliveryAddressSchema.extend({ deliveryMethod: z.enum(["shipping", "pickup"]).default("shipping") });

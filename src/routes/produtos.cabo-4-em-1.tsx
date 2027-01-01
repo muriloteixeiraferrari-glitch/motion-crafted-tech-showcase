@@ -4,6 +4,7 @@ import { useLanguage } from "@/components/LanguageProvider";
 import { useShop } from "@/components/ShopProvider";
 import { CableDetailGallery } from "@/components/CableDetailGallery";
 import { CableTour } from "@/components/CableTour";
+import { StoreWhatsAppLink } from "@/components/StoreWhatsAppLink";
 import { Reveal } from "@/components/Reveal";
 import { cableProduct } from "@/lib/cable";
 import { availableProducts } from "@/lib/products";
@@ -41,6 +42,7 @@ function CableDetails() {
             <p className="mt-6 leading-relaxed text-muted-foreground">{t("Um cabo para acompanhar diferentes conexões no dia a dia. O modelo 4 em 1 tem Lightning em uma ponta e USB-A na outra, com cabo trançado preto, 1,8 m de comprimento e potência indicada de até 65W.")}</p>
             <div className="mt-8 border-y border-border py-6"><p className="flex flex-wrap items-baseline gap-3"><span className="text-sm text-muted-foreground line-through">{cableProduct.oldPrice}</span><span className="text-4xl font-semibold">{cableProduct.price}</span><span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">-20%</span></p><p className="mt-2 text-xs text-muted-foreground">{t("Frete e cupom calculados antes do pagamento.")}</p></div>
             <button type="button" disabled={soldOut} onClick={() => addItem(cableProduct.id)} className="shine mt-6 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-primary px-8 py-3.5 text-sm font-semibold text-primary-foreground shadow-lg transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:bg-secondary disabled:text-muted-foreground disabled:hover:translate-y-0"><ShoppingBag className="size-4" />{t(soldOut ? "Esgotado" : "Adicionar à sacola")}</button>
+            <StoreWhatsAppLink product={cableProduct.name} restock={soldOut} className="mt-3" />
             <ul className="mt-7 space-y-4 text-sm">
               <li className="flex gap-3"><CreditCard aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" /><span><strong className="font-medium">{t("Pix, crédito ou débito")}</strong><span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{t("Pagamento pelo Mercado Pago. Crédito em até 12x.")}</span></span></li>
               <li className="flex gap-3"><Truck aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" /><span><strong className="font-medium">{t("Entrega pelo Melhor Envio")}</strong><span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{t("Informe seu CEP na sacola para ver o preço e o prazo estimado.")}</span></span></li>

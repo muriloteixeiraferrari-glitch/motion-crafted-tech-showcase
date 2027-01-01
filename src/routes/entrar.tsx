@@ -1,10 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { z } from "zod";
+import { useShop } from "@/components/ShopProvider";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/entrar")({
   staticData: { sitemap: false },
+  validateSearch: z.object({ voltar: z.literal("sacola").optional().catch(undefined), criar: z.boolean().optional().catch(undefined) }),
   head: () => ({ meta: [
     { title: "Entrar — Unnixa" }, { name: "description", content: "Entre ou crie sua conta na Unnixa." },
     { property: "og:title", content: "Entrar — Unnixa" }, { property: "og:description", content: "Entre ou crie sua conta na Unnixa." },
@@ -19,14 +22,16 @@ const btn = "min-h-12 w-full rounded-full bg-primary px-5 py-3 text-sm font-semi
 function EntrarPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"login" | "signup" | "forgot">("login");
+  const { voltar, criar } = Route.useSearch();
+  const { setBagOpen } = useShop();
+  const [mode, setMode] = useState<"login" | "signup" | "forgot">(criar ? "signup" : "login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  useEffect(() => { if (user) navigate({ to: "/conta", replace: true }); }, [user, navigate]);
+  useEffect(() => { if (!user) return; if (voltar) { setBagOpen(true); void navigate({ to: "/", replace: true }); } else void navigate({ to: "/conta", replace: true }); }, [user, navigate, voltar, setBagOpen]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();

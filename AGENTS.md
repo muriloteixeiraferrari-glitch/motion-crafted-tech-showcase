@@ -65,3 +65,6 @@ use the editor.
 - Hero text animates via CSS hero-rise, never framer initial opacity 0 — why: LCP paints from SSR.
 
 - Excel ESTOQUE gates purchases; create_stock_order allocates stock atomically and holds payable orders until cancellation — why: prevent overselling.
+
+- The bag previews real Melhor Envio freight from the CEP alone (quoteCarriers), storing nothing; orders still require a saved quote for the full address — why: show the cost before asking for personal data without letting an unbound price pay an order.
+- Count badges sit beside, not inside, product-glass-control buttons — why: the glass control clips overflow.
