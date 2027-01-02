@@ -26,8 +26,7 @@ const configure = defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
     pages: [{ path: "/" }],
-    // Vercel renders "/" on demand; its build output has no preview server to prerender from.
-    prerender: { enabled: !process.env["VERCEL"], autoStaticPathsDiscovery: false },
+    prerender: { enabled: true, autoStaticPathsDiscovery: false },
   },
 });
 
