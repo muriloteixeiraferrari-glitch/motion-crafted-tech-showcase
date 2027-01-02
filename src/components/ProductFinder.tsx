@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Sparkles, ArrowUp, Loader2 } from "lucide-react";
 import { getRecommendations } from "@/lib/recommend.functions";
-import { colorPhoto, productById } from "@/lib/catalog";
+import { productById } from "@/lib/catalog";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useAuth } from "@/hooks/use-auth";
 import { useShop } from "@/components/ShopProvider";
@@ -81,7 +81,7 @@ export function ProductFinder() {
               return (
                 <motion.div key={p.id} data-testid="recommendation" initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 * i }}
                   className="grid grid-cols-[auto_minmax(0,1fr)] gap-4 rounded-2xl border border-border bg-background/50 p-4">
-                  {p.img && <img src={colorPhoto(p.colors, colorChoice[p.id] ?? defaultColor(p.colors), defaultColor(p.colors)) ?? p.img} alt={p.name} className="size-16 rounded-xl object-contain" />}
+                  {p.img && <img src={p.img} alt={p.name} className="size-16 rounded-xl object-contain" />}
                   <div className="min-w-0">
                     <p className="font-semibold">{p.name} <span className="text-primary">{p.price}</span></p>
                     <p className="mt-1 text-sm text-muted-foreground">{r.reason}</p>

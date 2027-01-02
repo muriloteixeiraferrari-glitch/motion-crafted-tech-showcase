@@ -40,11 +40,6 @@ export function productById(id: string): StoreProduct | undefined {
   return allProducts.find((product) => product.id === id);
 }
 
-/** Foto da cor escolhida. A cor inicial usa a foto principal do produto, que já é dela. */
-export function colorPhoto(colors: ProductColor[] | undefined, color: string | undefined, mainColor: string | undefined): string | undefined {
-  return color === mainColor ? undefined : colors?.find((option) => option.name === color)?.image;
-}
-
 /** Name saved on the order, so the chosen color reaches the store panel, the customer and the shipping label. */
 export function itemName(product: StoreProduct, color?: string | undefined): string {
   return color ? `${product.name} (${color})` : product.name;
