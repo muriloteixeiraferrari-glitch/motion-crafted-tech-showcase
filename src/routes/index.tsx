@@ -8,6 +8,7 @@ import { ProductFinder } from "@/components/ProductFinder";
 import { AvailableProducts } from "@/components/AvailableProducts";
 import { Reveal } from "@/components/Reveal";
 import { Magnetic, TiltCard, WordReveal } from "@/components/MotionEffects";
+import { useLite } from "@/hooks/use-lite";
 import { CursorGlow, HeroProducts, IconPop, LetterDrop, OnScreen, ProductGallery, ScrollFillText, ScrollGrow, Sparks, VelocityStrip } from "@/components/ShowMotion";
 import { allProducts } from "@/lib/catalog";
 import { cableProduct } from "@/lib/cable";
@@ -37,6 +38,7 @@ const benefits = [
 function Index() {
   const { t, language } = useLanguage();
   const { addItem } = useShop();
+  const lite = useLite();
   const { scrollYProgress, scrollY } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 90, damping: 24 });
   const titleScroll = useSpring(scrollY, { stiffness: 100, damping: 26 });
@@ -51,13 +53,13 @@ function Index() {
   return (
     <div className="relative overflow-clip bg-background text-foreground">
       <CursorGlow />
-      <OnScreen><motion.div style={{ scaleX: progress }} className="fixed inset-x-0 top-0 z-50 h-1 origin-left bg-linear-to-r from-primary via-glow-orange to-glow-pink" /></OnScreen>
+      <OnScreen><motion.div style={{ scaleX: lite ? scrollYProgress : progress }} className="fixed inset-x-0 top-0 z-50 h-1 origin-left bg-linear-to-r from-primary via-glow-orange to-glow-pink" /></OnScreen>
 
       <div aria-hidden className="pointer-events-none absolute left-1/2 top-[6vh] z-0 h-[64vw] max-h-[560px] w-[60vw] max-w-[520px] -translate-x-1/2">
-        <motion.div style={{ y: blobY, rotate: blobRot, scale: blobScale }} className="blob inset-0 opacity-50 motion-reduce:transform-none!" />
+        <motion.div style={lite ? { y: 0, rotate: 0, scale: 1 } : { y: blobY, rotate: blobRot, scale: blobScale }} className="blob inset-0 opacity-50 motion-reduce:transform-none!" />
       </div>
       <div aria-hidden className="pointer-events-none absolute -right-20 top-[58vh] z-0 h-64 w-56">
-        <motion.div style={{ y: blob2Y, x: blob2X }} className="blob inset-0 opacity-35 [animation-duration:9s] motion-reduce:transform-none!" />
+        <motion.div style={lite ? { y: 0, x: 0 } : { y: blob2Y, x: blob2X }} className="blob inset-0 opacity-35 [animation-duration:9s] motion-reduce:transform-none!" />
       </div>
 
       <section className="store-intro relative mx-auto max-w-7xl px-5 pb-20 pt-8 sm:px-6 lg:pb-24 lg:pt-14">
@@ -71,10 +73,10 @@ function Index() {
             </div>
             <h1 className="mt-7 text-[clamp(4.2rem,10vw,8.8rem)] leading-[0.82] tracking-tighter">
               <span className="hero-rise mb-5 block text-sm font-semibold leading-normal tracking-normal sm:text-base">{t("Unnixa · Loja de cabos e acessórios de tecnologia")}</span>
-              <motion.span style={{ x: titleLeft }} className="block motion-reduce:transform-none!">
+              <motion.span style={{ x: lite ? 0 : titleLeft }} className="block motion-reduce:transform-none!">
                 <span className="hero-rise block" style={{ animationDelay: "0.05s" }}><LetterDrop text="future" /></span>
               </motion.span>
-              <motion.span style={{ x: titleRight }} className="block motion-reduce:transform-none!">
+              <motion.span style={{ x: lite ? 0 : titleRight }} className="block motion-reduce:transform-none!">
                 <span className="hero-rise block" style={{ animationDelay: "0.16s" }}><LetterDrop text="in your" delay={0.2} /> <span className="text-primary"><LetterDrop text="hands" delay={0.45} wave /></span></span>
               </motion.span>
             </h1>

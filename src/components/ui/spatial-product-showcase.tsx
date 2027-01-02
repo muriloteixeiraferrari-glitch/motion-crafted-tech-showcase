@@ -9,6 +9,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useLite } from "@/hooks/use-lite";
 import { StoreWhatsAppLink } from "@/components/StoreWhatsAppLink";
 import { ColorPicker, defaultColor } from "@/components/ColorPicker";
 import { formatBRL } from "@/lib/catalog";
@@ -121,25 +122,26 @@ function BackgroundGradient({ isLeft }: { isLeft: boolean }) {
 
 function ProductVisual({ data, isLeft, reduced }: { data: ProductData; isLeft: boolean; reduced: boolean }) {
   const { t } = useLanguage();
+  const lite = useLite();
   return (
     <motion.div layout="position" className="relative mx-auto shrink-0 pb-10">
       <motion.div
         aria-hidden
-        animate={{ rotate: 360 }}
-        transition={{ duration: 24, repeat: Infinity, ease: "linear" }}
+        animate={{ rotate: lite ? 0 : 360 }}
+        transition={lite ? { duration: 0 } : { duration: 24, repeat: Infinity, ease: "linear" }}
         className="absolute -inset-7 rounded-full border border-dashed border-primary/30 motion-reduce:transform-none!"
       />
       <motion.div
         aria-hidden
-        animate={{ scale: [1, 1.06, 1] }}
-        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+        animate={{ scale: lite ? 1 : [1, 1.06, 1] }}
+        transition={lite ? { duration: 0 } : { duration: 4, repeat: Infinity, ease: "easeInOut" }}
         className="spotlight-glow absolute inset-5 rounded-full opacity-50 motion-reduce:transform-none!"
       />
 
       <div className="relative flex size-72 items-center justify-center overflow-hidden rounded-full border border-border bg-background/40 shadow-2xl backdrop-blur-sm sm:size-80 lg:size-[26rem]">
         <motion.div
-          animate={{ y: [-9, 9, -9] }}
-          transition={{ repeat: Infinity, duration: 6, ease: "easeInOut" }}
+          animate={{ y: lite ? 0 : [-9, 9, -9] }}
+          transition={lite ? { duration: 0 } : { repeat: Infinity, duration: 6, ease: "easeInOut" }}
           className="relative z-10 flex size-full items-center justify-center motion-reduce:transform-none!"
         >
           <AnimatePresence mode="wait">

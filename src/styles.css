@@ -710,6 +710,43 @@ a svg {
    ACESSIBILIDADE E DESEMPENHO
 ===================================== */
 
+/* Celular: sem desfoque ao vivo nem efeitos que repintam a tela a cada quadro. Mesma condição de use-lite.ts. */
+@media (hover: none), (max-width: 767px) {
+  *,
+  *::before,
+  *::after {
+    backdrop-filter: none !important;
+  }
+
+  .store-header,
+  .store-header.is-scrolled,
+  .product-glass-control {
+    background: var(--card);
+  }
+
+  .blob {
+    animation: none;
+    filter: none;
+    will-change: auto;
+  }
+
+  .blob::before {
+    display: none;
+  }
+
+  .promo-glow,
+  .soon-badge,
+  .unnixa-glow,
+  .unnixa-border-glow,
+  .unnixa-shine {
+    animation: none;
+  }
+
+  .earbud-orbit {
+    filter: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

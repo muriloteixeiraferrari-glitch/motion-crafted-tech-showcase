@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import AmbientParticles from "@/components/AmbientParticles";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useShop } from "@/components/ShopProvider";
+import { useLite } from "@/hooks/use-lite";
 import { allProducts, type StoreProduct } from "@/lib/catalog";
 
 const soft = { stiffness: 60, damping: 18, mass: 0.8 };
@@ -35,7 +36,8 @@ function useMouse() {
 
 /** Letras que caem no lugar e pulam com o mouse. A queda é CSS (letter-drop): o título se monta mesmo antes do JavaScript. */
 export function LetterDrop({ text, delay = 0, wave = false }: { text: string; delay?: number; wave?: boolean }) {
-  const reduced = useReducedMotion();
+  const lite = useLite();
+  const reduced = useReducedMotion() || lite;
   return (
     <>
       <span className="sr-only">{text}</span>
@@ -66,11 +68,12 @@ const floating = [
 
 /** Produtos reais flutuando no começo da página, com profundidade de mouse e de rolagem. */
 export function HeroProducts() {
+  const lite = useLite();
   const mouse = useMouse();
   const { scrollY } = useScroll();
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
-      {floating.map((item, index) => <FloatingProduct key={item.src} {...item} index={index} mouse={mouse} scrollY={scrollY} />)}
+      {lite ? floating.map((item) => <div key={item.src} className={`absolute ${item.place}`}><img src={item.src} alt="" width={800} height={772} decoding="async" className="float-y-slow h-auto w-full object-contain" /></div>) : floating.map((item, index) => <FloatingProduct key={item.src} {...item} index={index} mouse={mouse} scrollY={scrollY} />)}
     </div>
   );
 }
@@ -91,6 +94,11 @@ function FloatingProduct({ src, place, depth, spin, time, index, mouse, scrollY 
 
 /** Luz suave que acompanha o mouse pela página. */
 export function CursorGlow() {
+  const lite = useLite();
+  return lite ? null : <MouseGlow />;
+}
+
+function MouseGlow() {
   const reduced = useReducedMotion();
   const mouse = useMouse();
   const left = useTransform(mouse.x, (value) => `${(value + 0.5) * 100}vw`);
@@ -99,8 +107,36 @@ export function CursorGlow() {
   return <OnScreen><motion.div aria-hidden style={{ left, top }} className="pointer-events-none fixed z-[1] hidden size-[30rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,color-mix(in_oklab,var(--glow-orange)_20%,transparent),transparent_65%)] [@media(hover:hover)]:block" /></OnScreen>;
 }
 
-/** Faixa contínua: acelera e inclina com a rolagem, para com o mouse em cima ou fora da tela. */
-export function VelocityStrip({ items, speed = 55, outline = false }: { items: string[]; speed?: number; outline?: boolean }) {
+type StripProps = { items: string[]; speed?: number; outline?: boolean };
+
+/** Faixa contínua. No celular anda só por CSS, sem JavaScript a cada quadro. */
+export function VelocityStrip(props: StripProps) {
+  const lite = useLite();
+  return lite ? <LiteStrip {...props} /> : <ScrollStrip {...props} />;
+}
+
+function StripItems({ items, outline }: { items: string[]; outline: boolean }) {
+  return <>{items.map((item) => (
+    <span key={item} className={`flex items-center whitespace-nowrap text-3xl font-semibold tracking-tight sm:text-5xl ${outline ? "text-transparent [-webkit-text-stroke:1.5px_var(--primary)]" : ""}`}>
+      {item}<span className="mx-7 size-3 rounded-full bg-primary" />
+    </span>
+  ))}</>;
+}
+
+function LiteStrip({ items, speed = 55, outline = false }: StripProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const visible = useInView(ref);
+  return (
+    <div ref={ref} aria-hidden className="overflow-hidden py-3">
+      <div className="animate-marquee flex w-max" style={{ animationPlayState: visible ? "running" : "paused", animationDirection: speed < 0 ? "reverse" : "normal" }}>
+        {[0, 1].map((copy) => <div key={copy} className="flex shrink-0 items-center"><StripItems items={items} outline={outline} /></div>)}
+      </div>
+    </div>
+  );
+}
+
+/** Acelera e inclina com a rolagem, para com o mouse em cima ou fora da tela. */
+function ScrollStrip({ items, speed = 55, outline = false }: StripProps) {
   const reduced = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const group = useRef<HTMLDivElement>(null);
@@ -122,11 +158,7 @@ export function VelocityStrip({ items, speed = 55, outline = false }: { items: s
       <motion.div style={{ x, skewX }} className="flex w-max motion-reduce:transform-none!">
         {[0, 1, 2, 3].map((copy) => (
           <div key={copy} ref={copy === 0 ? group : null} className="flex shrink-0 items-center">
-            {items.map((item) => (
-              <span key={item} className={`flex items-center whitespace-nowrap text-3xl font-semibold tracking-tight sm:text-5xl ${outline ? "text-transparent [-webkit-text-stroke:1.5px_var(--primary)]" : ""}`}>
-                {item}<span className="mx-7 size-3 rounded-full bg-primary" />
-              </span>
-            ))}
+            <StripItems items={items} outline={outline} />
           </div>
         ))}
       </motion.div>
@@ -136,8 +168,34 @@ export function VelocityStrip({ items, speed = 55, outline = false }: { items: s
 
 const galleryProducts = allProducts.filter((product) => product.img);
 
-/** Vitrine presa na tela: a rolagem para baixo leva os produtos para o lado. */
+/** Vitrine de produtos. No celular é uma lista nativa de arrastar com o dedo. */
 export function ProductGallery() {
+  const lite = useLite();
+  return lite ? <SwipeGallery /> : <PinnedGallery />;
+}
+
+function SwipeGallery() {
+  const { t, language } = useLanguage();
+  const { isSoldOut } = useShop();
+  return (
+    <section aria-label={t("Catálogo")} className="relative z-10 bg-ink py-14 text-ink-foreground">
+      <p className="px-5 text-4xl font-semibold tracking-tight">{t("Catálogo")}</p>
+      <div className="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4">
+        {galleryProducts.map((product) => (
+          <Link key={product.id} to="/produtos" search={{ q: product.name, lang: language }} className="flex w-[74vw] max-w-[22rem] shrink-0 snap-center flex-col rounded-[2rem] bg-card p-6 text-foreground focus-visible:outline-2 focus-visible:outline-primary">
+            <img src={product.img} alt="" loading="lazy" decoding="async" width={700} height={700} className="h-64 w-full rounded-3xl object-contain p-3" />
+            <p className="mt-4 text-xs font-semibold text-primary">{t(isSoldOut(product.id) ? "Esgotado" : "Disponível para pedido")}</p>
+            <h3 className="mt-1 text-2xl font-semibold tracking-tight">{product.name}</h3>
+            <p className="mt-2 text-xl font-semibold">{product.price}</p>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Presa na tela: a rolagem para baixo leva os produtos para o lado. */
+function PinnedGallery() {
   const { t, language } = useLanguage();
   const { isSoldOut } = useShop();
   const reduced = useReducedMotion();
@@ -207,7 +265,12 @@ function GalleryCard({ product, index, progress, soldOut, onFocus, href, label }
 }
 
 /** Texto que vai acendendo palavra por palavra conforme a leitura. */
-export function ScrollFillText({ text, className = "" }: { text: string; className?: string }) {
+export function ScrollFillText(props: { text: string; className?: string }) {
+  const lite = useLite();
+  return lite ? <p className={props.className}>{props.text}</p> : <FillText {...props} />;
+}
+
+function FillText({ text, className = "" }: { text: string; className?: string }) {
   const ref = useRef<HTMLParagraphElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.9", "end 0.55"] });
   const words = text.split(" ");
@@ -221,18 +284,20 @@ function FillWord({ children, progress, from, to }: { children: ReactNode; progr
 
 /** Bloco que cresce até encaixar na tela conforme a rolagem. */
 export function ScrollGrow({ children }: { children: ReactNode }) {
+  const lite = useLite();
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "center center"] });
   const scale = useSpring(useTransform(scrollYProgress, [0, 1], [0.78, 1]), { stiffness: 120, damping: 24 });
   const rotateX = useSpring(useTransform(scrollYProgress, [0, 1], [24, 0]), { stiffness: 120, damping: 24 });
-  return <div ref={ref} className="[perspective:1200px]"><motion.div style={{ scale, rotateX }} className="motion-reduce:transform-none!">{children}</motion.div></div>;
+  return <div ref={ref} className="[perspective:1200px]"><motion.div style={lite ? { scale: 1, rotateX: 0 } : { scale, rotateX }} className="motion-reduce:transform-none!">{children}</motion.div></div>;
 }
 
 /** Partículas só enquanto o bloco está visível. */
 export function Sparks() {
+  const lite = useLite();
   const ref = useRef<HTMLDivElement>(null);
   const visible = useInView(ref);
-  return <div ref={ref} aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">{visible && <AmbientParticles />}</div>;
+  return <div ref={ref} aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">{visible && !lite && <AmbientParticles />}</div>;
 }
 
 /** Ícone que entra girando e balança com o mouse no cartão. */
