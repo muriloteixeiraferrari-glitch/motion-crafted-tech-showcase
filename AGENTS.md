@@ -64,6 +64,7 @@ use the editor.
 - The AI product finder (recommend.server.ts) uses the Gateway responses model with a strict JSON schema and keeps only real catalog IDs — why: never recommend invented products or prices.
 - Hero text animates via CSS hero-rise, never framer initial opacity 0 — why: LCP paints from SSR.
 
+- On the store's own Cloudflare (STOCK_SOURCE=store) stock lives in `store_stock` and schema goes in `cloudflare/database/`, applied to its own Supabase; Lovable keeps Excel — why: leave Lovable without breaking the live store.
 - Excel ESTOQUE gates purchases; create_stock_order allocates stock atomically and holds payable orders until cancellation — why: prevent overselling.
 
 - The bag previews real Melhor Envio freight from the CEP alone (quoteCarriers), storing nothing; orders still require a saved quote for the full address — why: show the cost before asking for personal data without letting an unbound price pay an order.

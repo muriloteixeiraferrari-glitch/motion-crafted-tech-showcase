@@ -21,6 +21,7 @@ const configureFor = (cloudflare: boolean) => defineConfig({
     keep_vars: true,
     observability: { enabled: true },
     vars: {
+      STOCK_SOURCE: "store",
       SUPABASE_URL: process.env["SUPABASE_URL"] ?? "",
       SUPABASE_PUBLISHABLE_KEY: process.env["SUPABASE_PUBLISHABLE_KEY"] ?? "",
     },

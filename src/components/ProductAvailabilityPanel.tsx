@@ -10,7 +10,7 @@ export function ProductAvailabilityPanel() {
   const mutation = useMutation({ mutationFn: save, onSuccess: async () => { await queryClient.invalidateQueries({ queryKey: availabilityOptions().queryKey }); } });
   return <section aria-label="Disponibilidade dos produtos" className="premium-surface mt-6 rounded-[1.75rem] border border-border p-5 sm:p-6">
     <h2 className="text-xl font-semibold">Disponibilidade dos produtos</h2>
-    <p className="mt-2 text-sm text-muted-foreground">Só sua conta administradora pode alterar. Liberar um produto mantém a conferência do estoque no Excel; pedidos anteriores não mudam.</p>
+    <p className="mt-2 text-sm text-muted-foreground">Só sua conta administradora pode alterar. Liberar um produto mantém a conferência do estoque; pedidos anteriores não mudam.</p>
     <div className="mt-5 space-y-3">{allProducts.map(product => {
       const soldOut = isSoldOut(product.id);
       return <div key={product.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-border bg-card p-4">
