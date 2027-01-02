@@ -17,6 +17,7 @@ import { ShopProvider, availabilityOptions } from "@/components/ShopProvider";
 import { BagPanel } from "@/components/BagPanel";
 import { StoreHeader } from "@/components/StoreHeader";
 import { StoreFooter } from "@/components/StoreFooter";
+import { PageTransition } from "@/components/ShowMotion";
 import { AuthProvider } from "@/hooks/use-auth";
 import { CookieConsent, CookieSettingsLink } from "@/components/CookieConsent";
 import { consentDefaultsScript } from "@/lib/consent-defaults";
@@ -146,7 +147,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <LanguageProvider><AuthProvider><ShopProvider><StoreHeader /><div className="page-enter pt-24"><Outlet /></div><StoreFooter /><BagPanel /></ShopProvider></AuthProvider></LanguageProvider>
+      <LanguageProvider><AuthProvider><ShopProvider><StoreHeader /><div className="page-enter pt-24"><PageTransition><Outlet /></PageTransition></div><StoreFooter /><BagPanel /></ShopProvider></AuthProvider></LanguageProvider>
     </QueryClientProvider>
   );
 }

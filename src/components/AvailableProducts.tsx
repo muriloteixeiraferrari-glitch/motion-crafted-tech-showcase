@@ -7,6 +7,7 @@ import SpatialProductShowcase from "@/components/ui/spatial-product-showcase";
 import { availableProducts, earbudImages, type AvailableProduct } from "@/lib/products";
 import { formatBRL } from "@/lib/catalog";
 import { StoreWhatsAppLink } from "@/components/StoreWhatsAppLink";
+import { TiltCard, WordReveal } from "@/components/MotionEffects";
 import { SpeakerArrivalCountdown } from "@/components/SpeakerArrivalCountdown";
 
 export function AvailableProducts() {
@@ -19,12 +20,12 @@ export function AvailableProducts() {
   return <section id="disponiveis" className="relative z-10 mx-auto max-w-6xl px-6 py-24">
     <motion.div initial={false} whileInView={reduced ? { opacity: 1, y: 0 } : { opacity: [0.001, 1], y: [40, 0] }} viewport={{ once: true }} transition={{ duration: reduced ? 0 : 0.9, ease: [0.22, 1, 0.36, 1] }} className="mb-14 text-center">
       <span className="soon-badge inline-flex rounded-full border border-primary/40 bg-primary/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.25em] text-primary">{t("Disponível para pedido")}</span>
-      <h2 className="mt-5 text-4xl font-semibold tracking-tight md:text-6xl">{t("Disponíveis agora.")}</h2>
+      <h2 className="mt-5 text-4xl font-semibold tracking-tight md:text-6xl"><WordReveal text={t("Disponíveis agora.")} /></h2>
       <p className="mx-auto mt-4 max-w-lg text-lg text-muted-foreground">{t("Adicione à sacola e escolha entrega ou retirada antes do pagamento.")}</p>
     </motion.div>
     {earbuds && <SpatialProductShowcase product={earbuds} onAdd={(color) => addItem(earbuds.id, color)} />}
     <div className="grid gap-6 md:grid-cols-2">
-      {otherProducts.map((product, index) => <AvailableAd key={product.id} product={product} index={index} onAdd={() => addItem(product.id)} />)}
+      {otherProducts.map((product, index) => <TiltCard key={product.id} radius="1.5rem" max={4}><AvailableAd product={product} index={index} onAdd={() => addItem(product.id)} /></TiltCard>)}
     </div>
   </section>;
 }
@@ -38,7 +39,7 @@ function AvailableAd({ product, index, onAdd }: { product: AvailableProduct; ind
   const scale = useTransform(scrollYProgress, [0, 1], [0.75, 1]);
   const off = product.oldPriceCents === undefined ? 0 : Math.round((1 - product.priceCents / product.oldPriceCents) * 100);
   const hasDiscount = off > 0;
-  return <motion.article ref={ref} data-testid="available-ad" initial={false} whileInView={reduced ? { opacity: 1, y: 0 } : { opacity: [0.001, 1], y: [60, 0] }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: reduced ? 0 : 0.9, delay: reduced ? 0 : (index % 2) * 0.12, ease: [0.22, 1, 0.36, 1] }} className="premium-surface relative flex flex-col overflow-hidden rounded-3xl border border-border p-8">
+  return <motion.article ref={ref} data-testid="available-ad" initial={false} whileInView={reduced ? { opacity: 1, y: 0 } : { opacity: [0.001, 1], y: [60, 0] }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: reduced ? 0 : 0.9, delay: reduced ? 0 : (index % 2) * 0.12, ease: [0.22, 1, 0.36, 1] }} className="premium-surface relative flex h-full flex-col overflow-hidden rounded-3xl border border-border p-8">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <span className="text-xs uppercase tracking-[0.2em] text-primary">{t(product.tag)}</span>
       <span className={`rounded-full px-3 py-1 text-xs font-semibold ${product.soldOut ? "bg-secondary text-muted-foreground" : "bg-primary text-primary-foreground"}`}>{t(product.soldOut ? "Esgotado" : "Disponível para pedido")}{hasDiscount && !product.soldOut ? ` · -${off}%` : ""}</span>

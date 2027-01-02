@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from "framer-motion";
 import { useLanguage } from "./LanguageProvider";
 import { createContext, useContext, useRef, useState, type ReactNode } from "react";
 import { useHydrated } from "@tanstack/react-router";
@@ -46,5 +47,6 @@ export function useShop() { const context = useContext(ShopContext); if (!contex
 export function BagTrigger() {
   const { t } = useLanguage();
   const { count, setBagOpen, isBagOpen, loading } = useShop();
-  return <span className="relative inline-flex shrink-0"><button type="button" aria-label={`${t("Abrir sacola")}, ${loading ? "…" : count} ${count === 1 ? t("item") : t("itens")}`} aria-expanded={isBagOpen} onClick={() => setBagOpen(true)} className="product-glass-control relative grid size-10 shrink-0 place-items-center rounded-full"><ShoppingBagIcon className="size-4" aria-hidden /></button><span aria-hidden className="pointer-events-none absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-primary px-1 py-0.5 text-[10px] font-semibold leading-4 text-primary-foreground">{loading ? "…" : count}</span></span>;
+  const reduced = useReducedMotion();
+  return <span className="relative inline-flex shrink-0"><button type="button" aria-label={`${t("Abrir sacola")}, ${loading ? "…" : count} ${count === 1 ? t("item") : t("itens")}`} aria-expanded={isBagOpen} onClick={() => setBagOpen(true)} className="product-glass-control relative grid size-10 shrink-0 place-items-center rounded-full"><ShoppingBagIcon className="size-4" aria-hidden /></button><motion.span key={count} initial={reduced || count === 0 ? false : { scale: 0.4 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 480, damping: 14 }} aria-hidden className="pointer-events-none absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-primary px-1 py-0.5 text-[10px] font-semibold leading-4 text-primary-foreground">{loading ? "…" : count}</motion.span></span>;
 }
