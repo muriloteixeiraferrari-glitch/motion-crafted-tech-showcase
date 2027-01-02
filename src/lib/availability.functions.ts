@@ -1,9 +1,9 @@
 import { createServerFn } from '@tanstack/react-start';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { availabilityChangeSchema } from './availability';
+import { availabilityChangeSchema, availabilityForDisplay } from './availability';
 export const getProductAvailability = createServerFn({ method: 'GET' }).handler(async () => {
   const { readAvailability } = await import('./availability.server');
-  return readAvailability();
+  return availabilityForDisplay(() => readAvailability());
 });
 export const setProductAvailability = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => availabilityChangeSchema.parse(input))
