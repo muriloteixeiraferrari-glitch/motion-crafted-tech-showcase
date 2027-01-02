@@ -61,9 +61,10 @@ export async function sendTemplateEmail(
   to: string,
   options: SendTemplateEmailOptions = {}
 ): Promise<SendTemplateEmailResult> {
+  const resendKey = process.env['RESEND_API_KEY']
   const apiKey = process.env['LOVABLE_API_KEY']
-  if (!apiKey) {
-    throw new Error('LOVABLE_API_KEY is not configured')
+  if (!resendKey && !apiKey) {
+    throw new Error('No email provider is configured (RESEND_API_KEY or LOVABLE_API_KEY)')
   }
 
   const template = TEMPLATES[templateName]
@@ -101,6 +102,31 @@ export async function sendTemplateEmail(
       ? template.subject(templateData)
       : template.subject
 
+  if (resendKey) {
+    if (sendAt !== undefined || options.attachments !== undefined) {
+      throw new Error('Scheduled emails and attachments are not supported with Resend')
+    }
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      signal: AbortSignal.timeout(10000),
+      headers: {
+        Authorization: `Bearer ${resendKey}`,
+        'Content-Type': 'application/json',
+        'Idempotency-Key': options.idempotencyKey || crypto.randomUUID(),
+      },
+      body: JSON.stringify({
+        from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
+        to: [recipient],
+        subject,
+        html,
+        text,
+        ...(options.replyTo ? { reply_to: options.replyTo } : {}),
+      }),
+    })
+    if (!response.ok) throw new Error(`Resend [${response.status}]: ${(await response.text()).slice(0, 300)}`)
+    return { sent: true }
+  }
+
   try {
     const response = await sendLovableEmail(
       {
@@ -118,7 +144,7 @@ export async function sendTemplateEmail(
         ...(sendAt !== undefined ? { send_at: sendAt } : {}),
         ...(options.essential ? { essential: true } : {}),
       },
-      { apiKey, sendUrl: process.env['LOVABLE_SEND_URL'] }
+      { apiKey: apiKey!, sendUrl: process.env['LOVABLE_SEND_URL'] }
     )
     if (response.status === 'scheduled') {
       return { sent: false, reason: 'scheduled' }

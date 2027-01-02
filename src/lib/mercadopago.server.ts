@@ -1,23 +1,22 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getRequestHeader } from "@tanstack/react-start/server";
 import type { Database } from "@/integrations/supabase/types";
+import { mercadoPagoApi, storeOrigin } from "./providers.server";
 import { isReversal, paymentSettlesOrder, type MpPayment } from "./mercadopago";
 
-const GATEWAY_URL = "https://connector-gateway.lovable.dev/mercadopago";
 const PROJECT = "ed2591b8-2022-4cb6-9586-f30b6ba58c47";
 type Db = SupabaseClient<Database>;
 
 export class MercadoPagoError extends Error {}
 
 async function mercadopago(path: string, init: { method?: string; body?: unknown; idempotencyKey?: string } = {}) {
-  const lovableKey = process.env["LOVABLE_API_KEY"];
-  const key = process.env["MERCADOPAGO_CONNECTION_KEY"];
-  if (!lovableKey || !key) throw new MercadoPagoError("Mercado Pago não está conectado.");
-  const response = await fetch(`${GATEWAY_URL}/${path}`, {
+  const api = mercadoPagoApi();
+  if (!api) throw new MercadoPagoError("Mercado Pago não está conectado.");
+  const response = await fetch(`${api.baseUrl}/${path}`, {
     method: init.method ?? "GET",
     signal: AbortSignal.timeout(10000),
     headers: {
-      Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": key, "Content-Type": "application/json",
+      ...api.headers, "Content-Type": "application/json",
       ...(init.idempotencyKey ? { "X-Idempotency-Key": init.idempotencyKey } : {}),
     },
     ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
@@ -36,6 +35,8 @@ async function notificationUrl(db: Db, reference: string): Promise<string> {
   if (error) throw new MercadoPagoError("Não foi possível preparar a confirmação do pagamento.");
   const { data, error: readError } = await db.from("payment_notification_keys").select("token").eq("reference", reference).single();
   if (readError || !data) throw new MercadoPagoError("Não foi possível preparar a confirmação do pagamento.");
+  const own = storeOrigin();
+  if (own) return `${own}/api/public/mercadopago-webhook?token=${encodeURIComponent(data.token)}`;
   const host = getRequestHeader("host") ?? "";
   const preview = host.includes("id-preview--") || host.startsWith("localhost") || host.includes("-dev.lovable.app");
   return `https://project--${PROJECT}${preview ? "-dev" : ""}.lovable.app/api/public/mercadopago-webhook?token=${encodeURIComponent(data.token)}`;
@@ -47,7 +48,7 @@ const STORE_HOSTS = ["unnixa.com.br", "www.unnixa.com.br", "motion-crafted-tech-
 export function returnOrigin(origin: string | undefined): string {
   try {
     const url = new URL(origin ?? "");
-    if (url.protocol === "https:" && STORE_HOSTS.includes(url.hostname)) return url.origin;
+    if (url.protocol === "https:" && (STORE_HOSTS.includes(url.hostname) || url.origin === storeOrigin())) return url.origin;
   } catch { /* fall through */ }
   return "https://unnixa.com.br";
 }

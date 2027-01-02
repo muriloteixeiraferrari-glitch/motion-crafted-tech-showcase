@@ -11,7 +11,20 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { loadEnv } from "vite";
 import path from "node:path";
 
-const configure = defineConfig({
+// `vite build --mode cloudflare` targets the store's own Cloudflare account and Supabase project (.env.cloudflare).
+const configureFor = (cloudflare: boolean) => defineConfig({
+  // Nitro accepts `cloudflare.wrangler`; the wrapper's types do not list it yet.
+  ...(cloudflare ? { nitro: { preset: "cloudflare-module", cloudflare: { wrangler: {
+    name: "unnixa",
+    compatibility_date: "2026-12-31",
+    workers_dev: true,
+    keep_vars: true,
+    observability: { enabled: true },
+    vars: {
+      SUPABASE_URL: process.env["SUPABASE_URL"] ?? "",
+      SUPABASE_PUBLISHABLE_KEY: process.env["SUPABASE_PUBLISHABLE_KEY"] ?? "",
+    },
+  } } as object } } : {}),
   vite: {
     resolve: {
       alias: [
@@ -30,8 +43,8 @@ const configure = defineConfig({
   },
 });
 
-export default async (env: Parameters<typeof configure>[0]) => {
+export default async (env: Parameters<ReturnType<typeof configureFor>>[0]) => {
   // Server-only values stay in process.env, never in client define replacements.
   Object.assign(process.env, loadEnv(env.mode, process.cwd(), ""));
-  return configure(env);
+  return configureFor(env.mode === "cloudflare")(env);
 };
