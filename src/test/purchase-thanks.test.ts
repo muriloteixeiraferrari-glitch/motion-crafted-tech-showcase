@@ -13,6 +13,7 @@ beforeAll(async()=>{
  CREATE TABLE whatsapp_outbound_messages(dedupe_key text UNIQUE,phone text,kind text,payload jsonb);
  `);
  await db.exec(readFileSync('drizzle/migrations/0019_queue_paid_order_whatsapp_thanks.sql','utf8'));
+ await db.exec(readFileSync('drizzle/migrations/0024_pickup_whatsapp_thank_you.sql','utf8'));
 },20000);
 afterAll(async()=>{await db?.close();});
 beforeEach(async()=>{
@@ -31,9 +32,18 @@ it('usa nome, pedido e somente o prazo da cotação após postagem',async()=>{
  await pay();const p=(await queued())[0]?.payload.template.components[0]?.parameters;
  expect(p?.map(v=>v.text)).toEqual(['Maria','NEX-TEST','prazo estimado de 3 a 5 dias úteis após a postagem pela transportadora']);
 });
-it('retirada combina local e horário sem inventar chegada',async()=>{
+it('somente retirada usa o novo agradecimento sem parâmetros de prazo da transportadora',async()=>{
  await db.exec("UPDATE delivery_quotes SET shipping_service_id='unnixa-pickup',min_business_days=0,max_business_days=0");
- await pay();expect((await queued())[0]?.payload.template.components[0]?.parameters[2]?.text).toBe('retirada pessoal, com local e horário a combinar pelo WhatsApp');
+ await pay();
+ const rows = (await db.query<{payload:{template:{name:string;components?:unknown}}}>('SELECT payload FROM whatsapp_outbound_messages')).rows;
+ expect(rows[0]?.payload.template.name).toBe('unnixa_retirada_obrigado_v2');
+ expect(rows[0]?.payload.template.components).toBeUndefined();
+});
+it('não troca agradecimento já registrado nem cria outro após atualizar o pedido',async()=>{
+ await pay();
+ await db.exec("UPDATE delivery_quotes SET shipping_service_id='unnixa-pickup'; UPDATE orders SET status='awaiting_payment'; UPDATE orders SET status='paid'");
+ const rows=(await db.query<{payload:{template:{name:string}}}>('SELECT payload FROM whatsapp_outbound_messages')).rows;
+ expect(rows).toHaveLength(1);expect(rows[0]?.payload.template.name).toBe('unnixa_pedido_confirmado');
 });
 it('não inventa prazo quando a cotação está indisponível',async()=>{
  await db.exec('DELETE FROM delivery_quotes');await pay();

@@ -221,3 +221,12 @@
 - [x] Impedir que confirmação de chegada ou aviso reinicie um envio em andamento, concluído ou incerto
 - [x] Preservar etapas válidas e recusar alterações concorrentes de estado ou pagamento
 - [x] Conferir 21 testes e atualizar somente o apontamento selecionado
+
+## Avisos e agradecimento — Meta (02/01/2027)
+- [x] Conferir que número conectado e retornos de entrega pertencem à mesma conta Business
+- [ ] Concluir país/moeda e verificar entrega real (aguarda captura da configuração na Meta; última tentativa recusada)
+- [x] Preparar agradecimento só para retirada, preservando frete e prazo de transportadoras
+- [x] Solicitar o novo modelo à Meta e conferir que está pendente
+- [ ] Meta aprovar unnixa_retirada_obrigado_v2 antes de qualquer envio do novo agradecimento
+- [x] Reforçar bloqueio compartilhado de reenvio e filtrar recuperação horária; 62 testes passaram
+- [x] Conferir confirmação automática/manual, aviso ao lojista, agradecimento, respostas, lembretes, rastreio, retorno assinado e recuperação; registros anteriores preservados

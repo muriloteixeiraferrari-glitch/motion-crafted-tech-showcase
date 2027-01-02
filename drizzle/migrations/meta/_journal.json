@@ -169,6 +169,13 @@
       "when": 1797962109195,
       "tag": "0023_merchant_product_availability",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798861555397,
+      "tag": "0024_pickup_whatsapp_thank_you",
+      "breakpoints": true
     }
   ]
 }
