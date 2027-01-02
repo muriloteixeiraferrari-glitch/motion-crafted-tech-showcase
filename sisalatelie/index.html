@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>SisalAtelie — Artes em Cordas</title>
+<meta name="claude:search" content="Loja SisalAtelie, Artes em Cordas: vitrine de peças feitas de corda, com cordas trançadas em 3D que se movem, se enrolam e formam cada peça. A pessoa escolhe cores e tramas, monta a sacola e faz o pedido pelo WhatsApp.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Cordinhas de celular, bolsas, luminárias e outras peças feitas de corda. Peça pelo WhatsApp.">
+<meta name="theme-color" content="#474c43">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23474c43'/%3E%3Cpath d='M3 22c8 4 17-2 17-9a4 4 0 0 0-8 0c0 6 8 10 17 9' fill='none' stroke='%23f8f0d6' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/fontes.css">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<a class="pular" href="#pecas">Ir para as peças</a>
+<button class="sacola" id="abre-sacola" type="button">Sacola <b id="conta">0</b></button>
+
+<main>
+  <header class="abertura" id="inicio">
+    <canvas aria-hidden="true"></canvas>
+    <h1 aria-label="Artes em Cordas"><span>ARTES</span> <span class="letra">em</span> <span>CORDAS</span></h1>
+    <p class="marca">SISALATELIE</p>
+    <nav aria-label="Seções"><a href="#pecas">Peças</a><a href="#tramas">Tramas</a><a href="#contato">Contato</a></nav>
+  </header>
+
+  <section class="pecas" id="pecas">
+    <h2>Peças</h2>
+    <div class="grade" id="grade"></div>
+  </section>
+
+  <section class="no">
+    <canvas aria-hidden="true"></canvas>
+    <div><h2>Tudo começa num nó</h2><p>Role a página e veja ele apertar.</p></div>
+  </section>
+
+  <section class="tramas" id="tramas">
+    <canvas role="img" aria-label="Três cordas trançadas entrelaçadas; uma delas muda com a sua escolha"></canvas>
+    <form id="monta">
+      <h2>Monte a sua corda</h2>
+      <fieldset><legend>Trama</legend><div class="opcoes" id="f-trama"></div></fieldset>
+      <fieldset><legend>Cor da corda</legend><div class="cores" id="f-a"></div></fieldset>
+      <fieldset id="campo-b"><legend>Cor do detalhe</legend><div class="cores" id="f-b"></div></fieldset>
+      <p class="resumo" id="resumo" aria-live="polite"></p>
+      <a class="botao" id="pede-corda" target="_blank" rel="noopener">Pedir esta corda no WhatsApp</a>
+    </form>
+  </section>
+</main>
+
+<footer class="rodape" id="contato">
+  <canvas aria-hidden="true"></canvas>
+  <div class="fim">
+    <h2>Fale <span class="letra">com</span> o ateliê</h2>
+    <a class="grande" id="zap" target="_blank" rel="noopener">+55 16 99181-1236</a>
+    <a class="grande" href="mailto:sisalatelie@gmail.com">sisalatelie@gmail.com</a>
+    <p class="marca">SISALATELIE <small>Artes em Cordas</small></p>
+  </div>
+</footer>
+
+<dialog id="gaveta" aria-labelledby="t-sacola">
+  <div class="topo"><h2 id="t-sacola">Sacola</h2><button type="button" id="fecha" aria-label="Fechar sacola">Fechar</button></div>
+  <ul id="itens"></ul>
+  <div class="pe"><p id="nota"></p><a class="botao" id="finaliza" target="_blank" rel="noopener">Enviar pedido no WhatsApp</a></div>
+</dialog>
+<div class="aviso" id="aviso" role="status"></div>
+
+<script src="js/dados.js"></script>
+<script src="js/loja.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/cenas.js"></script>
+</body>
+</html>
