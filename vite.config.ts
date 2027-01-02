@@ -39,7 +39,8 @@ const configureFor = (cloudflare: boolean) => defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
     pages: [{ path: "/" }],
-    prerender: { enabled: true, autoStaticPathsDiscovery: false },
+    // On the store's own Cloudflare every page is rendered per request, so stock is never frozen at build time.
+    prerender: { enabled: !cloudflare, autoStaticPathsDiscovery: false },
   },
 });
 
