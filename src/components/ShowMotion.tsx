@@ -33,7 +33,7 @@ function useMouse() {
   return { x: useSpring(x, soft), y: useSpring(y, soft) };
 }
 
-/** Letras que caem no lugar e pulam com o mouse. Só usa transform: o texto já nasce visível. */
+/** Letras que caem no lugar e pulam com o mouse. A queda é CSS (letter-drop): o título se monta mesmo antes do JavaScript. */
 export function LetterDrop({ text, delay = 0, wave = false }: { text: string; delay?: number; wave?: boolean }) {
   const reduced = useReducedMotion();
   return (
@@ -41,18 +41,16 @@ export function LetterDrop({ text, delay = 0, wave = false }: { text: string; de
       <span className="sr-only">{text}</span>
       <span aria-hidden className="inline-block whitespace-pre">
         {[...text].map((letter, index) => (
+          <span key={`${text}-${index}`} className={`${index % 2 ? "letter-drop-up" : "letter-drop-down"} inline-block motion-reduce:animate-none!`} style={{ animationDelay: `${(delay + index * 0.055).toFixed(3)}s` }}>
           <motion.span
-            key={`${text}-${index}`}
             className="inline-block motion-reduce:transform-none!"
-            initial={{ y: index % 2 ? 90 : -90, rotate: index % 2 ? 18 : -18, scale: 0.7 }}
-            animate={{ y: 0, rotate: 0, scale: 1 }}
-            transition={{ type: "spring", stiffness: 210, damping: 13, delay: delay + index * 0.055 }}
             {...(reduced ? {} : { whileHover: { y: -16, rotate: index % 2 ? 7 : -7, scale: 1.08, transition: hop } })}
           >
             {wave && !reduced
               ? <motion.span className="inline-block" animate={{ color: ["var(--primary)", "var(--glow-pink)", "var(--primary)"] }} transition={{ duration: 3.2, delay: 1 + index * 0.16, repeat: Infinity, ease: "easeInOut" }}>{letter}</motion.span>
               : letter}
           </motion.span>
+          </span>
         ))}
       </span>
     </>
