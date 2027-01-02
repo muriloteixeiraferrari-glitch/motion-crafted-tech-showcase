@@ -11,7 +11,7 @@ import {
 import { useLanguage } from "@/components/LanguageProvider";
 import { StoreWhatsAppLink } from "@/components/StoreWhatsAppLink";
 import { ColorPicker, defaultColor } from "@/components/ColorPicker";
-import { formatBRL } from "@/lib/catalog";
+import { colorPhoto, formatBRL } from "@/lib/catalog";
 import type { AvailableProduct } from "@/lib/products";
 import earbudLeft from "@/assets/earbud-left-showcase.webp.asset.json";
 import earbudRight from "@/assets/earbud-right-showcase.webp.asset.json";
@@ -119,7 +119,7 @@ function BackgroundGradient({ isLeft }: { isLeft: boolean }) {
   );
 }
 
-function ProductVisual({ data, isLeft, reduced }: { data: ProductData; isLeft: boolean; reduced: boolean }) {
+function ProductVisual({ data, isLeft, reduced, color, photo }: { data: ProductData; isLeft: boolean; reduced: boolean; color: string | undefined; photo: string | undefined }) {
   const { t } = useLanguage();
   return (
     <motion.div layout="position" className="relative mx-auto shrink-0 pb-10">
@@ -144,10 +144,10 @@ function ProductVisual({ data, isLeft, reduced }: { data: ProductData; isLeft: b
         >
           <AnimatePresence mode="wait">
             <motion.img
-              key={data.id}
+              key={photo ?? data.id}
               data-testid="earbud-image"
-              src={data.image}
-              alt={`${t(data.label)} — Fone Inova TWS`}
+              src={photo ?? data.image}
+              alt={photo && color ? `${t("Estojo de carga")} — Fone Inova TWS (${t(color)})` : `${t(data.label)} — Fone Inova TWS`}
               variants={imageVariants(isLeft, reduced)}
               initial="initial"
               animate="animate"
@@ -156,7 +156,7 @@ function ProductVisual({ data, isLeft, reduced }: { data: ProductData; isLeft: b
               decoding="async"
               width={512}
               height={512}
-              className="size-full object-contain p-5 drop-shadow-[0_20px_50px_var(--surface-shadow)] motion-reduce:transform-none!"
+              className={`size-full object-contain ${photo ? "p-12 lg:p-16" : "p-5"} drop-shadow-[0_20px_50px_var(--surface-shadow)] motion-reduce:transform-none!`}
               draggable={false}
             />
           </AnimatePresence>
@@ -315,7 +315,7 @@ export default function SpatialProductShowcase({ product, onAdd }: { product: Av
           transition={{ type: "spring", bounce: 0, duration: reduced ? 0 : 0.8 }}
           className={`flex w-full flex-col items-center justify-center gap-14 lg:gap-24 ${isLeft ? "lg:flex-row" : "lg:flex-row-reverse"}`}
         >
-          <ProductVisual data={currentData} isLeft={isLeft} reduced={reduced} />
+          <ProductVisual data={currentData} isLeft={isLeft} reduced={reduced} color={color} photo={colorPhoto(product.colors, color, defaultColor(product.colors))} />
           <motion.div layout="position" className="w-full max-w-lg">
             <AnimatePresence mode="wait">
               <ProductDetails
