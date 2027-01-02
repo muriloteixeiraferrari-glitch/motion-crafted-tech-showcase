@@ -230,3 +230,9 @@
 - [ ] Meta aprovar unnixa_retirada_obrigado_v2 antes de qualquer envio do novo agradecimento
 - [x] Reforçar bloqueio compartilhado de reenvio e filtrar recuperação horária; 62 testes passaram
 - [x] Conferir confirmação automática/manual, aviso ao lojista, agradecimento, respostas, lembretes, rastreio, retorno assinado e recuperação; registros anteriores preservados
+
+## Authentication email templates (02/01/2027)
+- [x] Scaffold all six managed authentication emails and protected preview
+- [x] Apply Unnixa’s white, graphite and orange styling; install dependencies
+- [ ] Activate branded sending once notify.unnixa.com.br passes DNS checks in More → Emails
+- [ ] Publish the authentication email setup
